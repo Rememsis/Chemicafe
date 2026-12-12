@@ -9754,6 +9754,15 @@
           scheduleDraw();
           return;
         }
+        const atomicNum = element.number ?? element.atomicNumber ?? 0;
+        if (element.symbol === "At" || atomicNum >= 100) {
+          spectrumState = "empty";
+          renderSpectrumNote(element, charge, atomicNum >= 100
+            ? `No experimental visible spectrum lines are recorded in NIST ASD for ${element.name}.`
+            : `No visible spectrum lines (380–700 nm) are recorded in NIST ASD for ${element.name}.`);
+          scheduleDraw();
+          return;
+        }
         if (spectrumApiUnavailable) {
           spectrumState = "static";
           const knownSpectrum = charge === 0 ? visibleEmissionLines[element.symbol] : null;
