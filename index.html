@@ -1197,9 +1197,7 @@
     .quick-reference-table th { color: var(--muted); font-weight: 700; }
     .quick-reference-button { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--accent); background: var(--surface); font-size: 9px; font-weight: 680; cursor: pointer; }
     .quick-reference-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .tool-section-jumps { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
-    .tool-section-jumps a { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); background: var(--surface); font-size: 10px; text-decoration: none; }
-    .chemistry-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
+    .topic-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
     .advanced-tool-card { min-width: 0; padding: 17px; scroll-margin-top: 20px; }
     .chemical-library-card { grid-column: 1/-1; }
     .chemical-library-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(180px,1.3fr); gap: 10px; margin: 12px 0; }
@@ -1257,10 +1255,11 @@
     .redox-state-field { display: grid; gap: 4px; min-width: 92px; color: var(--muted); font-size: 10px; }
     .redox-state-field input { width: 100%; min-height: 32px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); }
     .curve-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .curve-tool-grid.single-curve { grid-template-columns: minmax(0,1fr); }
     .curve-tool-grid section { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
     .curve-tool-grid canvas { display: block; width: 100%; height: auto; margin: 5px 0 10px; border-radius: 8px; background: color-mix(in srgb,var(--surface) 85%,transparent); }
     .curve-tool-grid section > p { min-height: 30px; color: var(--ink); font-size: 10px; }
-    .college-cell-tool, #solubilityHeatCurveTool, #flameTestLab { grid-column: 1/-1; }
+    .college-cell-tool, #solubilityCurveTool, #heatingCurveTool, #flameTestLab { grid-column: 1/-1; }
     .galvanic-cell-diagram { position: relative; display: grid; grid-template-columns: minmax(100px,1fr) minmax(100px,1fr) minmax(100px,1fr); gap: 9px; align-items: center; min-height: 155px; margin: 14px 0 8px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb,var(--surface) 78%,transparent); }
     .cell-compartment { display: grid; place-content: center; gap: 8px; min-height: 94px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface-raised); font-size: 11px; text-align: center; }
     .cell-compartment span { color: var(--muted); font-size: 10px; }
@@ -1294,8 +1293,8 @@
       .navigation-setting-groups, .settings-customization-pair { grid-template-columns: 1fr; }
       .chemical-library-layout { grid-template-columns: 1fr; }
       .chemical-library-controls { grid-template-columns: 1fr; }
-      .chemistry-tool-grid { grid-template-columns: 1fr; }
-      .college-cell-tool, #solubilityHeatCurveTool, #flameTestLab { grid-column: auto; }
+      .topic-tool-grid { grid-template-columns: 1fr; }
+      .college-cell-tool, #solubilityCurveTool, #heatingCurveTool, #flameTestLab { grid-column: auto; }
     }
     @media (max-width: 520px) { .curve-tool-grid, .gas-simulator-layout { grid-template-columns: 1fr; } }
     @media (max-width: 620px) { .formula-inspect-grid { grid-template-columns: 1fr; } }
@@ -5800,8 +5799,7 @@
     </div>
     <div class="nav-section" id="studyNavSection" role="presentation">
       <span class="nav-section-label" aria-hidden="true">Study</span>
-      <button class="page-tab" id="virtualLabTab" type="button" role="tab" aria-label="Virtual lab" data-icon="⚗" aria-selected="false" aria-controls="virtualLabPage" tabindex="-1"><span class="page-tab-label">Virtual lab<span class="update-badge">Beta 2</span></span></button>
-      <button class="page-tab" id="chemistryToolsTab" type="button" role="tab" aria-label="Chemistry toolkit" data-icon="⚛" aria-selected="false" aria-controls="chemistryToolsPage" tabindex="-1"><span class="page-tab-label">Chemistry toolkit</span></button>
+      <button class="page-tab" id="virtualLabTab" type="button" role="tab" aria-label="Virtual lab" data-icon="⚗" aria-selected="false" aria-controls="virtualLabPage" tabindex="-1"><span class="page-tab-label">Virtual lab<span class="update-badge">Beta 3</span></span></button>
       <button class="page-tab" id="studyLessonsTab" type="button" role="tab" aria-label="Lessons" data-icon="📖" aria-selected="false" aria-controls="studyLessonsPage" tabindex="-1"><span class="page-tab-label">Lessons</span></button>
       <button class="page-tab" id="flashcardsTab" type="button" role="tab" aria-label="Flashcards" data-icon="▤" aria-selected="false" aria-controls="flashcardsPage" tabindex="-1"><span class="page-tab-label">Flashcards</span></button>
       <button class="page-tab" id="learningTab" type="button" role="tab" aria-label="Learning path" data-icon="➤" aria-selected="false" aria-controls="learningPage" tabindex="-1"><span class="page-tab-label">Learning path</span></button>
@@ -5903,7 +5901,41 @@
         <div class="legend" id="legend"></div>
       </div>
     </section>
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Element and compound reference tools">
+      <section class="chem-interactive advanced-tool-card chemical-library-card" id="chemicalLibrary" aria-labelledby="chemicalLibraryHeading">
+            <header class="advanced-tool-heading">
+              <div><p class="eyebrow">Browse the building blocks</p><h2 id="chemicalLibraryHeading">Chemical library</h2></div>
+              <span class="tool-level-tag" id="chemicalLibraryTotal"></span>
+            </header>
+            <p>Search elements, molecules, ions, and compounds. Click formulas for elements, molecules, and ions to inspect their molar mass, Lewis structure, and available 3D shape; compound formulas are reference-only.</p>
+            <div class="chemical-library-controls">
+              <label for="chemicalLibraryCategory">Category
+                <select id="chemicalLibraryCategory">
+                  <option value="all">All categories</option>
+                  <option value="element">Elements</option>
+                  <option value="molecule">Molecules</option>
+                  <option value="ion">Ions</option>
+                  <option value="compound">Compounds</option>
+                </select>
+              </label>
+              <label for="chemicalLibrarySearch">Search by name, symbol, or formula
+                <input id="chemicalLibrarySearch" type="search" autocomplete="off" placeholder="Try hydrogen, H⁺, water, or NaCl">
+              </label>
+            </div>
+            <div class="chemical-library-layout">
+              <div>
+                <div class="chemical-library-results" id="chemicalLibraryResults" role="list" aria-label="Chemical library results"></div>
+                <p class="chemical-library-status" id="chemicalLibraryStatus" role="status" aria-live="polite"></p>
+              </div>
+              <article class="chemical-library-detail" id="chemicalLibraryDetail" aria-live="polite">
+                <h3>Select a chemical</h3>
+                <p>Choose an entry to see its category, formula, and available reference details.</p>
+              </article>
+            </div>
+          </section>
+    </section>
+</main>
 
   <main id="bohrPage" role="tabpanel" aria-labelledby="bohrTab" hidden>
     <section class="intro thermo-intro">
@@ -5939,7 +5971,21 @@
       </aside>
     </section>
     <p class="electron-model-note">*Neutrons are estimated from the rounded standard atomic mass, not a selected isotope. Bohr diagrams are useful introductory models; electrons in atoms are described more accurately by quantum orbitals, not fixed circular paths.</p>
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Electron configuration tools">
+      <article class="chem-interactive advanced-tool-card" id="electronConfigurationTool">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">From shells to orbitals</p><h2>Electron configuration &amp; orbitals</h2></div><span class="tool-level-tag">High school+</span></header>
+              <p>Explore Aufbau filling, paired spins, Hund’s rule, and noble-gas shorthand for any element.</p>
+              <div class="advanced-tool-controls">
+                <label for="electronAtomicNumber">Atomic number<input id="electronAtomicNumber" type="number" min="1" max="118" value="26"></label>
+                <output id="electronElementName" for="electronAtomicNumber"></output>
+              </div>
+              <p class="electron-configuration-output" id="electronConfigurationOutput" aria-live="polite"></p>
+              <p class="electron-shorthand-output" id="electronShorthandOutput"></p>
+              <div class="orbital-box-grid" id="orbitalBoxGrid" aria-label="Orbital box diagram"></div>
+            </article>
+    </section>
+</main>
 
   <main id="lewisPage" role="tabpanel" aria-labelledby="lewisTab" hidden>
     <section class="intro thermo-intro">
@@ -6456,7 +6502,7 @@
       </div>
     </section>
     <p class="lab-footnote">Equipment descriptions are general. Verify compatibility, operating instructions, and hazards for your exact experiment with your instructor, procedure, equipment labels, and Safety Data Sheets.</p>
-  </main>
+</main>
 
   <main id="bondsPage" role="tabpanel" aria-labelledby="bondsTab" hidden>
     <section class="intro thermo-intro">
@@ -7032,192 +7078,7 @@
       </div>
       <p class="virtual-lab-caveat">Simulation only—no real materials or procedures. Precipitation uses classroom solubility rules; combustion and displacement predictions are simplified models. Other combinations are not covered, and reaction conditions are not modeled.</p>
     </section>
-  </main>
-
-  <main id="chemistryToolsPage" role="tabpanel" aria-labelledby="chemistryToolsTab" hidden>
-    <section class="intro thermo-intro">
-      <div>
-        <p class="eyebrow">Nine hands-on chemistry tools</p>
-        <h1>The Chemistry <em>Toolkit.</em></h1>
-        <p class="intro-copy">Practice naming, gases, electrons, calculations, reactions, and electrochemistry with interactive models you can explore at your own pace.</p>
-      </div>
-    </section>
-    <section class="chem-interactive advanced-tool-card chemical-library-card" id="chemicalLibrary" aria-labelledby="chemicalLibraryHeading">
-      <header class="advanced-tool-heading">
-        <div><p class="eyebrow">Browse the building blocks</p><h2 id="chemicalLibraryHeading">Chemical library</h2></div>
-        <span class="tool-level-tag" id="chemicalLibraryTotal"></span>
-      </header>
-      <p>Search elements, molecules, ions, and compounds. Click formulas for elements, molecules, and ions to inspect their molar mass, Lewis structure, and available 3D shape; compound formulas are reference-only.</p>
-      <div class="chemical-library-controls">
-        <label for="chemicalLibraryCategory">Category
-          <select id="chemicalLibraryCategory">
-            <option value="all">All categories</option>
-            <option value="element">Elements</option>
-            <option value="molecule">Molecules</option>
-            <option value="ion">Ions</option>
-            <option value="compound">Compounds</option>
-          </select>
-        </label>
-        <label for="chemicalLibrarySearch">Search by name, symbol, or formula
-          <input id="chemicalLibrarySearch" type="search" autocomplete="off" placeholder="Try hydrogen, H⁺, water, or NaCl">
-        </label>
-      </div>
-      <div class="chemical-library-layout">
-        <div>
-          <div class="chemical-library-results" id="chemicalLibraryResults" role="list" aria-label="Chemical library results"></div>
-          <p class="chemical-library-status" id="chemicalLibraryStatus" role="status" aria-live="polite"></p>
-        </div>
-        <article class="chemical-library-detail" id="chemicalLibraryDetail" aria-live="polite">
-          <h3>Select a chemical</h3>
-          <p>Choose an entry to see its category, formula, and available reference details.</p>
-        </article>
-      </div>
-    </section>
-    <nav class="tool-section-jumps" aria-label="Chemistry toolkit sections">
-      <a href="#section/chemicalLibrary">Chemical library</a>
-      <a href="#section/nomenclatureTrainer">Nomenclature</a>
-      <a href="#section/gasLawSimulator">Gas laws</a>
-      <a href="#section/electronConfigurationTool">Orbitals</a>
-      <a href="#section/dimensionalAnalysisTool">Dimensional analysis</a>
-      <a href="#section/significantFiguresTool">Significant figures</a>
-      <a href="#section/redoxTool">Redox</a>
-      <a href="#section/solubilityHeatCurveTool">Curves</a>
-      <a href="#section/galvanicCellTool">Galvanic cells</a>
-      <a href="#section/flameTestLab">Flame tests</a>
-    </nav>
-    <section class="chemistry-tool-grid" aria-label="Interactive chemistry tools">
-      <article class="chem-interactive advanced-tool-card" id="nomenclatureTrainer">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Name it · write it</p><h2>Formula naming &amp; nomenclature</h2></div><span class="tool-level-tag">All levels</span></header>
-        <p>Practice ionic formulas with the existing ion catalog. Prompts are generated from cations and anions, so every new round is a fresh combination.</p>
-        <div class="advanced-tool-controls">
-          <label>Practice direction<select id="nomenclatureDirection"><option value="formula">Formula → IUPAC name</option><option value="name">IUPAC name → formula</option></select></label>
-          <button type="button" class="quick-reference-button" id="nomenclatureNext">New question</button>
-        </div>
-        <p class="nomenclature-prompt" id="nomenclaturePrompt" aria-live="polite"></p>
-        <label class="advanced-tool-answer">Your answer<input id="nomenclatureAnswer" type="text" autocomplete="off" spellcheck="false"></label>
-        <div class="advanced-tool-controls"><button type="button" class="quick-reference-button" id="nomenclatureCheck">Check answer</button><span id="nomenclatureScore" role="status">0 correct</span></div>
-        <p class="advanced-tool-feedback" id="nomenclatureFeedback" aria-live="polite"></p>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card" id="gasLawSimulator">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Move the piston</p><h2>Gas laws · PV = nRT</h2></div><span class="tool-level-tag">All levels</span></header>
-        <p>Hold one state variable steady, move a second, and watch the third respond. The model uses ideal-gas behavior with a fixed amount of gas.</p>
-        <div class="gas-simulator-layout">
-          <div class="advanced-tool-controls gas-controls">
-            <label>Lock<select id="gasLockedVariable"><option value="P">Pressure</option><option value="V">Volume</option><option value="T">Temperature</option></select></label>
-            <label>Change<select id="gasDriverVariable"><option value="T">Temperature</option><option value="V">Volume</option><option value="P">Pressure</option></select></label>
-            <label id="gasDriverLabel" for="gasDriverValue">Temperature</label>
-            <input id="gasDriverValue" type="range" min="150" max="600" step="10" value="300">
-            <output id="gasDriverOutput" for="gasDriverValue">300 K</output>
-            <label>Locked value<input id="gasLockedValue" type="number" min="0.1" step="any" value="1"></label>
-            <label>Amount · n<input id="gasAmount" type="number" min="0.1" max="5" step="0.1" value="1"></label>
-          </div>
-          <div class="gas-visual-column">
-            <div class="gas-piston-cylinder" id="gasPistonCylinder" role="img" aria-label="Gas piston simulation">
-              <div class="gas-piston-head" id="gasPistonHead"></div>
-              <div class="gas-particles" id="gasParticles" aria-hidden="true"></div>
-            </div>
-            <p class="gas-state-readout" id="gasStateReadout" aria-live="polite"></p>
-            <p class="gas-collision-readout" id="gasCollisionReadout"></p>
-          </div>
-        </div>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card" id="electronConfigurationTool">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">From shells to orbitals</p><h2>Electron configuration &amp; orbitals</h2></div><span class="tool-level-tag">High school+</span></header>
-        <p>Explore Aufbau filling, paired spins, Hund’s rule, and noble-gas shorthand for any element.</p>
-        <div class="advanced-tool-controls">
-          <label for="electronAtomicNumber">Atomic number<input id="electronAtomicNumber" type="number" min="1" max="118" value="26"></label>
-          <output id="electronElementName" for="electronAtomicNumber"></output>
-        </div>
-        <p class="electron-configuration-output" id="electronConfigurationOutput" aria-live="polite"></p>
-        <p class="electron-shorthand-output" id="electronShorthandOutput"></p>
-        <div class="orbital-box-grid" id="orbitalBoxGrid" aria-label="Orbital box diagram"></div>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card" id="dimensionalAnalysisTool">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Build the factor chain</p><h2>Dimensional analysis</h2></div><span class="tool-level-tag">All levels</span></header>
-        <p>Add conversion blocks in sequence. Matching units are highlighted to show where they cancel.</p>
-        <div class="advanced-tool-controls">
-          <label>Sample mass · g<input id="dimensionMass" type="number" min="0.001" step="any" value="18"></label>
-          <label>Formula<input id="dimensionFormula" type="text" value="H2O" autocomplete="off" spellcheck="false"></label>
-        </div>
-        <div class="dimension-builder-actions"><button type="button" class="quick-reference-button" id="addMassToMole">Add g → mol</button><button type="button" class="quick-reference-button" id="addMoleToParticle" disabled>Add mol → particles</button><button type="button" class="quick-reference-button" id="resetDimensionChain">Reset chain</button></div>
-        <div class="dimension-factor-chain" id="dimensionFactorChain" aria-live="polite"></div>
-        <p class="advanced-tool-feedback" id="dimensionResult" role="status">Add a conversion factor to begin.</p>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card" id="significantFiguresTool">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Precision matters</p><h2>Significant figures &amp; scientific notation</h2></div><span class="tool-level-tag">All levels</span></header>
-        <p>See which digits count, then practice rounding a calculated result using the correct operation rule.</p>
-        <label class="advanced-tool-answer">Number to inspect<input id="sigFigHighlightInput" type="text" value="0.004560" inputmode="decimal" autocomplete="off"></label>
-        <p class="sig-fig-highlight" id="sigFigHighlight" aria-live="polite"></p>
-        <p class="advanced-tool-feedback" id="sigFigCount"></p>
-        <div class="sig-fig-practice">
-          <div class="advanced-tool-controls">
-            <label>First value<input id="sigFigOperandA" type="number" step="any" value="12.11"></label>
-            <label>Operation<select id="sigFigOperation"><option value="multiply">× Multiply</option><option value="divide">÷ Divide</option><option value="add">+ Add</option><option value="subtract">− Subtract</option></select></label>
-            <label>Second value<input id="sigFigOperandB" type="number" step="any" value="18.0"></label>
-          </div>
-          <button type="button" class="quick-reference-button" id="newSigFigProblem">New practice problem</button>
-          <p id="sigFigQuestion" aria-live="polite"></p>
-          <label class="advanced-tool-answer">Your rounded answer<input id="sigFigAnswer" type="text" inputmode="decimal"></label>
-          <button type="button" class="quick-reference-button" id="checkSigFigAnswer">Check rounding</button>
-          <p id="sigFigFeedback" class="advanced-tool-feedback" role="status"></p>
-        </div>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card" id="redoxTool">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Track the electron balance</p><h2>Redox &amp; oxidation numbers</h2></div><span class="tool-level-tag">High school+</span></header>
-        <p>Assign oxidation states using common rules and verify that the weighted sum matches the species charge.</p>
-        <div class="advanced-tool-controls"><label>Compound or ion<select id="redoxSpeciesSelect"></select></label><span id="redoxSpeciesCharge"></span></div>
-        <div class="redox-state-inputs" id="redoxStateInputs"></div>
-        <button type="button" class="quick-reference-button" id="checkOxidationStates">Check oxidation-state sum</button>
-        <p id="redoxFeedback" class="advanced-tool-feedback" role="status"></p>
-        <div class="college-redox-panel" id="halfReactionPanel" data-study-min-level="college">
-          <h3>College · half-reaction balancing</h3>
-          <p>Choose a standard reduction, select acidic or basic solution, and inspect its balanced half-reaction.</p>
-          <div class="advanced-tool-controls">
-            <label>Half-reaction<select id="halfReactionSpecies"><option value="permanganate">Permanganate → manganese</option><option value="dichromate">Dichromate → chromium</option></select></label>
-            <label>Solution<select id="halfReactionMedium"><option value="acidic">Acidic</option><option value="basic">Basic</option></select></label>
-          </div>
-          <button type="button" class="quick-reference-button" id="balanceHalfReaction">Show balanced half-reaction</button>
-          <p class="half-reaction-output" id="halfReactionOutput" aria-live="polite">Select conditions and balance a half-reaction.</p>
-        </div>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card" id="solubilityHeatCurveTool">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Read the changing curves</p><h2>Solubility &amp; heating curves</h2></div><span class="tool-level-tag">All levels</span></header>
-        <p>Compare representative solubility trends and follow the temperature plateaus as water changes phase.</p>
-        <div class="curve-tool-grid">
-          <section><h3>Solubility versus temperature</h3><canvas id="solubilityCurveCanvas" width="640" height="300" role="img" aria-label="Solubility curves for selected salts"></canvas>
-            <label>Temperature · °C<input id="solubilityTemperature" type="range" min="0" max="100" step="1" value="40"></label>
-            <label>Salt<select id="solubilitySalt"><option value="KNO3">Potassium nitrate · KNO₃</option><option value="NaCl">Sodium chloride · NaCl</option><option value="KCl">Potassium chloride · KCl</option><option value="NH4Cl">Ammonium chloride · NH₄Cl</option></select></label>
-            <p id="solubilityReadout" aria-live="polite"></p>
-          </section>
-          <section><h3>Water heating curve</h3><canvas id="heatingCurveCanvas" width="640" height="300" role="img" aria-label="Water heating curve showing melting and boiling plateaus"></canvas>
-            <label>Heat added<input id="heatingProgress" type="range" min="0" max="100" step="1" value="20"></label>
-            <p id="heatingReadout" aria-live="polite"></p>
-          </section>
-        </div>
-      </article>
-
-      <article class="chem-interactive advanced-tool-card college-cell-tool" id="galvanicCellTool" data-study-min-level="college">
-        <header class="advanced-tool-heading"><div><p class="eyebrow">Build a spontaneous cell</p><h2>Galvanic cell builder</h2></div><span class="study-level-badge">AP / College</span></header>
-        <p>Choose two standard half-cells. The higher reduction potential is the cathode; electrons travel from the anode through the wire to the cathode.</p>
-        <div class="advanced-tool-controls">
-          <label>Half-cell A<select id="galvanicHalfCellA"></select></label>
-          <label>Half-cell B<select id="galvanicHalfCellB"></select></label>
-        </div>
-        <div class="galvanic-cell-diagram" id="galvanicCellDiagram" role="img" aria-label="Galvanic cell electron and salt bridge ion flow">
-          <div class="cell-compartment" id="cellCompartmentA"><strong id="cellElectrodeA"></strong><span id="cellRoleA"></span></div>
-          <div class="cell-wire"><span class="electron-flow">e⁻ ⟶</span><span id="cellElectronCaption"></span></div>
-          <div class="cell-compartment" id="cellCompartmentB"><strong id="cellElectrodeB"></strong><span id="cellRoleB"></span></div>
-          <div class="salt-bridge-flow" id="saltBridgeFlow"></div>
-        </div>
-        <p id="galvanicPotential" class="advanced-tool-feedback" aria-live="polite"></p>
-      </article>
-
+    <section class="topic-tool-grid" aria-label="Virtual flame test and mystery lab">
       <article class="chem-interactive advanced-tool-card" id="flameTestLab">
         <header class="advanced-tool-heading"><div><p class="eyebrow">Observe · compare · identify</p><h2>Virtual flame test &amp; mystery lab</h2></div><span class="tool-level-tag">All levels</span></header>
         <p>Heat a known salt to compare its characteristic flame and emission lines, or challenge yourself to identify an unknown sample.</p>
@@ -7236,6 +7097,8 @@
       </article>
     </section>
   </main>
+
+  
 
   <main id="studyLessonsPage" role="tabpanel" aria-labelledby="studyLessonsTab" hidden>
     <section class="intro thermo-intro">
@@ -7419,7 +7282,7 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.0.1</p><h2>Bug Fix<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>Bug fix to spectrum not showing</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.0.1</p><h2>Bug Fix<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>Bug fix to spectrum not showing and improved Virtual Lab (Beta 3)</p></article>
       <article class="molecule-card update-entry"><p>Version 3.0.0</p><h2>UI Overhaul, Switched Domains, and 16+ New Features<span class="update-badge">MAJOR UPDATE</span></h2><p>Switch between Middle School, High School, and College difficulty levels from the Welcome popup or quick-switch pill to scale tool defaults, sync settings through your Save Code, and customize which topics appear in your sidebar. Every tool, lesson, and section now has its own offline-friendly mini link on Chemicafe so you can bookmark pages, share links, and use browser Back and Forward buttons without 404 errors. The Chemical Library lets you inspect element, molecule, and ion formulas for molar mass, Lewis structures, and available 3D shapes; compound formulas remain reference-only. Type formulas faster with a Smart Formula Keyboard featuring quick-tap symbol chips (₂, ₃, ⁺, ⁻, →, ·) and auto-subscripts, slide open a Quick Reference Drawer during quizzes for polyatomic ions, solubility rules, and metric prefixes, toggle a color-coded Periodic Trends Heatmap (atomic radius, electronegativity, ionization energy, and metal/nonmetal groups), and print or export clean reference sheets and Virtual Lab logs. This update also adds nine new interactive tools and labs: a Formula Naming and Nomenclature Trainer, Gas Laws Piston Simulator (PV = nRT), Electron Configuration and Orbital Visualizer, Step-by-Step Dimensional Analysis Builder, Sig Figs and Scientific Notation Trainer, Redox and Oxidation Number Assigner, Solubility and Heating Curve Graphers, Galvanic Cell Builder, and a Virtual Flame Test and Mystery Unknown Lab inside the Virtual Lab Sandbox.</p></article>
       <article class="molecule-card update-entry"><p>Version 2.3.2</p><h2>Translation Bug Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Improved Language translations and Bug fixes to every second lesson for each topic of the lesson plan not saving.</p></article>
       <article class="molecule-card update-entry"><p>Version 2.3.1</p><h2>Translation and Learning Path Bug Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Bug fixes to the Korean Language for translating wrong/improper version of Korean</p></article>
@@ -7973,7 +7836,44 @@
     <aside class="reaction-note">
       <strong>Reading equations:</strong> Reactants are written to the left of the arrow and products to the right. A balanced equation has the same number of each kind of atom on both sides; balance by changing coefficients, never the chemical formulas. Follow your instructor’s safety procedures—reaction examples are not instructions to perform them.
     </aside>
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Redox and electrochemistry tools">
+      <article class="chem-interactive advanced-tool-card" id="redoxTool">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">Track the electron balance</p><h2>Redox &amp; oxidation numbers</h2></div><span class="tool-level-tag">High school+</span></header>
+              <p>Assign oxidation states using common rules and verify that the weighted sum matches the species charge.</p>
+              <div class="advanced-tool-controls"><label>Compound or ion<select id="redoxSpeciesSelect"></select></label><span id="redoxSpeciesCharge"></span></div>
+              <div class="redox-state-inputs" id="redoxStateInputs"></div>
+              <button type="button" class="quick-reference-button" id="checkOxidationStates">Check oxidation-state sum</button>
+              <p id="redoxFeedback" class="advanced-tool-feedback" role="status"></p>
+              <div class="college-redox-panel" id="halfReactionPanel" data-study-min-level="college">
+                <h3>College · half-reaction balancing</h3>
+                <p>Choose a standard reduction, select acidic or basic solution, and inspect its balanced half-reaction.</p>
+                <div class="advanced-tool-controls">
+                  <label>Half-reaction<select id="halfReactionSpecies"><option value="permanganate">Permanganate → manganese</option><option value="dichromate">Dichromate → chromium</option></select></label>
+                  <label>Solution<select id="halfReactionMedium"><option value="acidic">Acidic</option><option value="basic">Basic</option></select></label>
+                </div>
+                <button type="button" class="quick-reference-button" id="balanceHalfReaction">Show balanced half-reaction</button>
+                <p class="half-reaction-output" id="halfReactionOutput" aria-live="polite">Select conditions and balance a half-reaction.</p>
+              </div>
+            </article>
+
+      <article class="chem-interactive advanced-tool-card college-cell-tool" id="galvanicCellTool" data-study-min-level="college">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">Build a spontaneous cell</p><h2>Galvanic cell builder</h2></div><span class="study-level-badge">AP / College</span></header>
+              <p>Choose two standard half-cells. The higher reduction potential is the cathode; electrons travel from the anode through the wire to the cathode.</p>
+              <div class="advanced-tool-controls">
+                <label>Half-cell A<select id="galvanicHalfCellA"></select></label>
+                <label>Half-cell B<select id="galvanicHalfCellB"></select></label>
+              </div>
+              <div class="galvanic-cell-diagram" id="galvanicCellDiagram" role="img" aria-label="Galvanic cell electron and salt bridge ion flow">
+                <div class="cell-compartment" id="cellCompartmentA"><strong id="cellElectrodeA"></strong><span id="cellRoleA"></span></div>
+                <div class="cell-wire"><span class="electron-flow">e⁻ ⟶</span><span id="cellElectronCaption"></span></div>
+                <div class="cell-compartment" id="cellCompartmentB"><strong id="cellElectrodeB"></strong><span id="cellRoleB"></span></div>
+                <div class="salt-bridge-flow" id="saltBridgeFlow"></div>
+              </div>
+              <p id="galvanicPotential" class="advanced-tool-feedback" aria-live="polite"></p>
+            </article>
+    </section>
+</main>
 
   <main id="stoichiometryPage" role="tabpanel" aria-labelledby="stoichiometryTab" hidden>
     <section class="intro thermo-intro">
@@ -8101,7 +8001,41 @@
       <button class="lesson-card-link" type="button" data-stoichiometry-quiz>Start the stoichiometry quiz</button>
       <button class="lesson-card-link" type="button" data-stoichiometry-reactions>Open the equation balancer</button>
     </section>
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Calculation practice tools">
+      <article class="chem-interactive advanced-tool-card" id="dimensionalAnalysisTool">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">Build the factor chain</p><h2>Dimensional analysis</h2></div><span class="tool-level-tag">All levels</span></header>
+              <p>Add conversion blocks in sequence. Matching units are highlighted to show where they cancel.</p>
+              <div class="advanced-tool-controls">
+                <label>Sample mass · g<input id="dimensionMass" type="number" min="0.001" step="any" value="18"></label>
+                <label>Formula<input id="dimensionFormula" type="text" value="H2O" autocomplete="off" spellcheck="false"></label>
+              </div>
+              <div class="dimension-builder-actions"><button type="button" class="quick-reference-button" id="addMassToMole">Add g → mol</button><button type="button" class="quick-reference-button" id="addMoleToParticle" disabled>Add mol → particles</button><button type="button" class="quick-reference-button" id="resetDimensionChain">Reset chain</button></div>
+              <div class="dimension-factor-chain" id="dimensionFactorChain" aria-live="polite"></div>
+              <p class="advanced-tool-feedback" id="dimensionResult" role="status">Add a conversion factor to begin.</p>
+            </article>
+
+      <article class="chem-interactive advanced-tool-card" id="significantFiguresTool">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">Precision matters</p><h2>Significant figures &amp; scientific notation</h2></div><span class="tool-level-tag">All levels</span></header>
+              <p>See which digits count, then practice rounding a calculated result using the correct operation rule.</p>
+              <label class="advanced-tool-answer">Number to inspect<input id="sigFigHighlightInput" type="text" value="0.004560" inputmode="decimal" autocomplete="off"></label>
+              <p class="sig-fig-highlight" id="sigFigHighlight" aria-live="polite"></p>
+              <p class="advanced-tool-feedback" id="sigFigCount"></p>
+              <div class="sig-fig-practice">
+                <div class="advanced-tool-controls">
+                  <label>First value<input id="sigFigOperandA" type="number" step="any" value="12.11"></label>
+                  <label>Operation<select id="sigFigOperation"><option value="multiply">× Multiply</option><option value="divide">÷ Divide</option><option value="add">+ Add</option><option value="subtract">− Subtract</option></select></label>
+                  <label>Second value<input id="sigFigOperandB" type="number" step="any" value="18.0"></label>
+                </div>
+                <button type="button" class="quick-reference-button" id="newSigFigProblem">New practice problem</button>
+                <p id="sigFigQuestion" aria-live="polite"></p>
+                <label class="advanced-tool-answer">Your rounded answer<input id="sigFigAnswer" type="text" inputmode="decimal"></label>
+                <button type="button" class="quick-reference-button" id="checkSigFigAnswer">Check rounding</button>
+                <p id="sigFigFeedback" class="advanced-tool-feedback" role="status"></p>
+              </div>
+            </article>
+    </section>
+</main>
 
   <main id="statesMatterPage" role="tabpanel" aria-labelledby="statesMatterTab" hidden>
     <section class="intro thermo-intro">
@@ -8201,7 +8135,44 @@
     <aside class="reaction-note">
       <strong>Beyond the familiar four:</strong> At extremely low temperatures, some materials form a Bose–Einstein condensate, a quantum state where many particles behave collectively. It is not a common everyday state. The particle diagrams above are schematic and not to scale.
     </aside>
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Gas and phase-change tools">
+      <article class="chem-interactive advanced-tool-card" id="gasLawSimulator">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">Move the piston</p><h2>Gas laws · PV = nRT</h2></div><span class="tool-level-tag">All levels</span></header>
+              <p>Hold one state variable steady, move a second, and watch the third respond. The model uses ideal-gas behavior with a fixed amount of gas.</p>
+              <div class="gas-simulator-layout">
+                <div class="advanced-tool-controls gas-controls">
+                  <label>Lock<select id="gasLockedVariable"><option value="P">Pressure</option><option value="V">Volume</option><option value="T">Temperature</option></select></label>
+                  <label>Change<select id="gasDriverVariable"><option value="T">Temperature</option><option value="V">Volume</option><option value="P">Pressure</option></select></label>
+                  <label id="gasDriverLabel" for="gasDriverValue">Temperature</label>
+                  <input id="gasDriverValue" type="range" min="150" max="600" step="10" value="300">
+                  <output id="gasDriverOutput" for="gasDriverValue">300 K</output>
+                  <label>Locked value<input id="gasLockedValue" type="number" min="0.1" step="any" value="1"></label>
+                  <label>Amount · n<input id="gasAmount" type="number" min="0.1" max="5" step="0.1" value="1"></label>
+                </div>
+                <div class="gas-visual-column">
+                  <div class="gas-piston-cylinder" id="gasPistonCylinder" role="img" aria-label="Gas piston simulation">
+                    <div class="gas-piston-head" id="gasPistonHead"></div>
+                    <div class="gas-particles" id="gasParticles" aria-hidden="true"></div>
+                  </div>
+                  <p class="gas-state-readout" id="gasStateReadout" aria-live="polite"></p>
+                  <p class="gas-collision-readout" id="gasCollisionReadout"></p>
+                </div>
+              </div>
+            </article>
+
+      <article class="chem-interactive advanced-tool-card" id="heatingCurveTool">
+        <header class="advanced-tool-heading"><div><p class="eyebrow">Follow energy through a phase change</p><h2>Water heating curve</h2></div><span class="tool-level-tag">All levels</span></header>
+        <p>Explore how water temperature changes as heat is added, including the plateaus during melting and boiling.</p>
+        <div class="curve-tool-grid single-curve">
+      <section><h3>Temperature vs. heat added</h3><canvas id="heatingCurveCanvas" width="640" height="300" role="img" aria-label="Water heating curve showing melting and boiling plateaus"></canvas>
+                  <label>Heat added<input id="heatingProgress" type="range" min="0" max="100" step="1" value="20"></label>
+                  <p id="heatingReadout" aria-live="polite"></p>
+                </section>
+        </div>
+      </article>
+    </section>
+</main>
 
   <main id="ionsPage" role="tabpanel" aria-labelledby="ionsTab" hidden>
     <section class="intro thermo-intro">
@@ -8286,7 +8257,22 @@
       </div>
     </section>
 
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Ionic compound tools">
+      <article class="chem-interactive advanced-tool-card" id="nomenclatureTrainer">
+              <header class="advanced-tool-heading"><div><p class="eyebrow">Name it · write it</p><h2>Formula naming &amp; nomenclature</h2></div><span class="tool-level-tag">All levels</span></header>
+              <p>Practice ionic formulas with the existing ion catalog. Prompts are generated from cations and anions, so every new round is a fresh combination.</p>
+              <div class="advanced-tool-controls">
+                <label>Practice direction<select id="nomenclatureDirection"><option value="formula">Formula → IUPAC name</option><option value="name">IUPAC name → formula</option></select></label>
+                <button type="button" class="quick-reference-button" id="nomenclatureNext">New question</button>
+              </div>
+              <p class="nomenclature-prompt" id="nomenclaturePrompt" aria-live="polite"></p>
+              <label class="advanced-tool-answer">Your answer<input id="nomenclatureAnswer" type="text" autocomplete="off" spellcheck="false"></label>
+              <div class="advanced-tool-controls"><button type="button" class="quick-reference-button" id="nomenclatureCheck">Check answer</button><span id="nomenclatureScore" role="status">0 correct</span></div>
+              <p class="advanced-tool-feedback" id="nomenclatureFeedback" aria-live="polite"></p>
+            </article>
+    </section>
+</main>
 
   <main id="acidsBasesPage" role="tabpanel" aria-labelledby="acidsBasesTab" hidden>
     <section class="intro thermo-intro">
@@ -8453,7 +8439,21 @@
         <p class="solution-caveat">Qualitative classroom rules only: this checker does not use Ksp, concentrations, temperature, or complex-ion formation. “No precipitate” assumes ordinary dilute aqueous conditions.</p>
       </article>
     </section>
-  </main>
+  
+    <section class="topic-tool-grid" aria-label="Solubility tools">
+      <article class="chem-interactive advanced-tool-card" id="solubilityCurveTool">
+        <header class="advanced-tool-heading"><div><p class="eyebrow">Read the changing curve</p><h2>Solubility curve explorer</h2></div><span class="tool-level-tag">All levels</span></header>
+        <p>Compare how the solubility of selected salts changes as temperature increases.</p>
+        <div class="curve-tool-grid single-curve">
+      <section><h3>Solubility versus temperature</h3><canvas id="solubilityCurveCanvas" width="640" height="300" role="img" aria-label="Solubility curves for selected salts"></canvas>
+                  <label>Temperature · °C<input id="solubilityTemperature" type="range" min="0" max="100" step="1" value="40"></label>
+                  <label>Salt<select id="solubilitySalt"><option value="KNO3">Potassium nitrate · KNO₃</option><option value="NaCl">Sodium chloride · NaCl</option><option value="KCl">Potassium chloride · KCl</option><option value="NH4Cl">Ammonium chloride · NH₄Cl</option></select></label>
+                  <p id="solubilityReadout" aria-live="polite"></p>
+                </section>
+        </div>
+      </article>
+    </section>
+</main>
 
   <dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailSymbol">
     <article class="detail-panel" id="detailPanel" aria-live="polite" aria-label="Selected element details"></article>
@@ -15506,8 +15506,7 @@
       ]},
       {label:"Study",items:[
         {key:"virtualLabTab",elementId:"virtualLabTab",label:"Virtual Lab"},
-        {key:"chemistryToolsTab",elementId:"chemistryToolsTab",label:"Chemistry Toolkit"},
-        {key:"studyLessonsTab",elementId:"studyLessonsTab",label:"Lessons"},
+                {key:"studyLessonsTab",elementId:"studyLessonsTab",label:"Lessons"},
         {key:"flashcardsTab",elementId:"flashcardsTab",label:"Flashcards"},
         {key:"learningTab",elementId:"learningTab",label:"Learning Path"},
         {key:"lessonsTab",elementId:"lessonsTab",label:"Practice Quizzes"},
@@ -17144,7 +17143,7 @@
       builder:"axe-builder",thermo:"thermochemistry",lab:"science-lab",bonds:"bond-types",
       properties:"properties",reactions:"chemical-reactions",stoichiometry:"stoichiometry",
       statesMatter:"states-of-matter",ions:"ions",acidsBases:"acids-bases",solutions:"solutions",
-      virtualLab:"virtual-lab",chemistryTools:"chemistry-toolkit",studyLessons:"topic-lessons",flashcards:"flashcards",learning:"learning-path",
+      virtualLab:"virtual-lab",studyLessons:"topic-lessons",flashcards:"flashcards",learning:"learning-path",
       lessons:"practice-quizzes",chemai:"chema",updates:"updates",feedback:"feedback",about:"about",
       support:"support",settings:"settings"
     };
@@ -17164,7 +17163,7 @@
       }
       const currentTab=document.querySelector(".page-tab[aria-selected=\"true\"]");
       const pageChanged=currentTab?.id!==`${tab}Tab`;
-      ["periodic","bohr","lewis","molecule","builder","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","chemistryTools","studyLessons","flashcards","learning","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
+      ["periodic","bohr","lewis","molecule","builder","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
         const selected = name===tab;
         document.getElementById(`${name}Tab`).setAttribute("aria-selected",String(selected));
         document.getElementById(`${name}Tab`).tabIndex = selected ? 0 : -1;
@@ -17515,7 +17514,6 @@
     document.getElementById("thermoTab").addEventListener("click",()=>setPageTab("thermo"));
     document.getElementById("labTab").addEventListener("click",()=>setPageTab("lab"));
     document.getElementById("virtualLabTab").addEventListener("click",()=>setPageTab("virtualLab"));
-    document.getElementById("chemistryToolsTab").addEventListener("click",()=>setPageTab("chemistryTools"));
     document.getElementById("bondsTab").addEventListener("click",()=>setPageTab("bonds"));
     document.getElementById("propertiesTab").addEventListener("click",()=>setPageTab("properties"));
     document.getElementById("studyLessonsTab").addEventListener("click",()=>setPageTab("studyLessons"));
@@ -19552,7 +19550,7 @@
       });
     }
 
-    function initializeChemistryToolkit() {
+    function initializeInteractiveTools() {
       const byId=id=>document.getElementById(id);
       const formatSubscripts=value=>String(value).replace(/\d+/g,digits=>digits.replace(/\d/g,digit=>"₀₁₂₃₄₅₆₇₈₉"[Number(digit)]));
       const normalizeAnswer=value=>String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[\s()[\]·.]/g,"");
@@ -20119,7 +20117,7 @@
       });
     }
 
-    initializeChemistryToolkit();
+    initializeInteractiveTools();
     initializeGlobalSearch();
     initializeFlashcards();
     initializeStudyLevel();
