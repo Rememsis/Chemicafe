@@ -9270,11 +9270,106 @@
       No:[2,3], Lr:[3], Rf:[4], Db:[5], Sg:[6], Bh:[7], Hs:[8], Nh:[1,3], Fl:[2,4],
       Mc:[1,3], Lv:[2,4], Ts:[-1,1],       Og:[]
     };
+    // Curated neutral-atom air wavelengths from NIST ASD 5.12, selected by relative intensity.
     const visibleEmissionLines = {
       H: {source: "Hydrogen Balmer series", wavelengths: [410.174, 434.047, 486.135, 656.281]},
       He: {source: "Neutral helium", wavelengths: [447.148, 501.568, 587.562, 667.815]},
       Na: {source: "Neutral sodium D lines", wavelengths: [588.995, 589.592]},
-      Hg: {source: "Neutral mercury", wavelengths: [404.656, 435.833, 546.074, 576.960, 579.066]}
+      Hg: {source: "Neutral mercury", wavelengths: [404.656, 435.833, 546.074, 576.960, 579.066]},
+      Li: {source: "NIST ASD (strong visible lines)", wavelengths: [391.53, 413.256, 427.307, 460.283, 610.354, 670.776]},
+      Be: {source: "NIST ASD (strong visible lines)", wavelengths: [381.3454, 440.7935, 457.26661, 656.4521, 678.6559, 698.2749]},
+      B: {source: "NIST ASD (strong visible lines)", wavelengths: [417.896, 581.84, 582.107, 582.233, 594.263, 624.457]},
+      C: {source: "NIST ASD (strong visible lines)", wavelengths: [477.17335, 493.20255, 505.21492, 538.03308, 601.322, 658.7608]},
+      N: {source: "NIST ASD (strong visible lines)", wavelengths: [496.398, 575.25, 646.844, 648.27, 648.375, 648.48]},
+      O: {source: "NIST ASD (strong visible lines)", wavelengths: [533.074, 615.677, 615.818, 645.36, 645.444, 645.598]},
+      F: {source: "NIST ASD (strong visible lines)", wavelengths: [623.9651, 634.8508, 641.3651, 683.4264, 685.603, 690.2475]},
+      Ne: {source: "NIST ASD (strong visible lines)", wavelengths: [470.43949, 471.20633, 540.05616, 585.24878, 640.2248, 692.94672]},
+      Mg: {source: "NIST ASD (strong visible lines)", wavelengths: [383.23037, 383.82918, 516.73216, 517.26843, 518.36042, 552.84047]},
+      Al: {source: "NIST ASD (strong visible lines)", wavelengths: [394.40058, 396.152, 555.7063, 555.7948, 669.6015, 669.8673]},
+      Si: {source: "NIST ASD (strong visible lines)", wavelengths: [390.5523, 570.8397, 594.8545, 615.5134, 623.732, 625.4188]},
+      P: {source: "NIST ASD (strong visible lines)", wavelengths: [516.229, 534.5851, 547.7672, 609.769, 619.9024, 621.0499]},
+      S: {source: "NIST ASD (strong visible lines)", wavelengths: [469.413, 469.545, 570.611, 605.266, 674.879, 675.716]},
+      Cl: {source: "NIST ASD (strong visible lines)", wavelengths: [611.443, 614.0245, 619.4757, 639.866, 693.2903, 698.1886]},
+      Ar: {source: "NIST ASD (strong visible lines)", wavelengths: [415.859, 419.8317, 420.0674, 425.9362, 427.2169, 696.5431]},
+      K: {source: "NIST ASD (strong visible lines)", wavelengths: [404.4136, 404.7208, 580.1752, 583.1887, 691.1084, 693.8767]},
+      Ca: {source: "NIST ASD (strong visible lines)", wavelengths: [422.673, 445.478, 585.745, 643.907, 646.257, 649.378]},
+      Sc: {source: "NIST ASD (strong visible lines)", wavelengths: [673.788, 673.945, 681.711, 681.949, 682.951, 683.502]},
+      Ti: {source: "NIST ASD (strong visible lines)", wavelengths: [498.1731, 503.9955, 506.4652, 517.374, 519.2969, 521.0384]},
+      V: {source: "NIST ASD (strong visible lines)", wavelengths: [411.17787, 411.51778, 437.92298, 438.47122, 438.99791, 440.85139]},
+      Cr: {source: "NIST ASD (strong visible lines)", wavelengths: [520.44981, 520.60229, 520.84094, 529.82715, 534.57959, 540.97834]},
+      Mn: {source: "NIST ASD (strong visible lines)", wavelengths: [380.672, 382.351, 403.076, 403.307, 403.449, 404.136]},
+      Fe: {source: "NIST ASD (strong visible lines)", wavelengths: [382.44435, 385.63713, 387.8573, 389.97071, 393.02964, 526.9537]},
+      Co: {source: "NIST ASD (strong visible lines)", wavelengths: [384.547, 387.312, 387.396, 389.408, 399.531, 412.132]},
+      Ni: {source: "NIST ASD (strong visible lines)", wavelengths: [380.714, 383.169, 385.83, 397.356, 440.155, 547.691]},
+      Cu: {source: "NIST ASD (strong visible lines)", wavelengths: [406.2641, 465.1124, 510.5541, 515.3235, 521.8202, 529.2517]},
+      Zn: {source: "NIST ASD (strong visible lines)", wavelengths: [462.98081, 468.01359, 472.21569, 481.05321, 530.864, 577.21]},
+      Ga: {source: "NIST ASD (strong visible lines)", wavelengths: [403.2984, 417.2042, 535.349, 535.9205, 639.6561, 641.3447]},
+      Ge: {source: "NIST ASD (strong visible lines)", wavelengths: [422.65625, 468.58286, 556.4742, 560.7012, 569.1958, 580.2093]},
+      As: {source: "NIST ASD (strong visible lines)", wavelengths: [506.898, 512.134, 514.163, 540.813, 545.132]},
+      Se: {source: "NIST ASD (strong visible lines)", wavelengths: [432.87, 473.08, 473.9, 474.22, 632.56, 683.13]},
+      Br: {source: "NIST ASD (strong visible lines)", wavelengths: [447.772, 614.8598, 635.073, 654.4571, 655.9799, 663.1619]},
+      Kr: {source: "NIST ASD (strong visible lines)", wavelengths: [427.39694, 431.95795, 437.61216, 446.369, 557.02894, 587.0916]},
+      Rb: {source: "NIST ASD (strong visible lines)", wavelengths: [420.1792, 421.5524, 543.15321, 607.07547, 620.63092, 629.83252]},
+      Sr: {source: "NIST ASD (strong visible lines)", wavelengths: [460.7331, 483.2043, 525.6899, 640.8463, 679.1022, 687.8313]},
+      Y: {source: "NIST ASD (strong visible lines)", wavelengths: [404.76284, 407.7359, 410.2364, 412.8304, 414.2841, 416.75131]},
+      Zr: {source: "NIST ASD (strong visible lines)", wavelengths: [383.596, 386.387, 389.032, 389.138, 407.27, 468.78]},
+      Nb: {source: "NIST ASD (strong visible lines)", wavelengths: [405.894, 407.973, 410.092, 412.381, 415.258, 416.366]},
+      Mo: {source: "NIST ASD (strong visible lines)", wavelengths: [386.4103, 390.2953, 414.355, 418.8323, 550.6493, 553.3031]},
+      Tc: {source: "NIST ASD (strong visible lines)", wavelengths: [398.4967, 403.1626, 404.9108, 408.8707, 409.5668, 485.3588]},
+      Ru: {source: "NIST ASD (strong visible lines)", wavelengths: [392.592, 408.06, 419.99, 421.206, 429.771, 455.451]},
+      Rh: {source: "NIST ASD (strong visible lines)", wavelengths: [382.226, 382.848, 385.652, 395.886, 421.114, 437.48]},
+      Pd: {source: "NIST ASD (strong visible lines)", wavelengths: [383.2286, 389.41988, 395.86232, 408.73434, 421.29537, 447.35857]},
+      Ag: {source: "NIST ASD (strong visible lines)", wavelengths: [381.0941, 405.5476, 421.096, 466.8477, 520.9078, 546.5497]},
+      Cd: {source: "NIST ASD (strong visible lines)", wavelengths: [467.81493, 479.99123, 508.58217, 609.91421, 611.1495, 643.84695]},
+      In: {source: "NIST ASD (strong visible lines)", wavelengths: [410.1745, 451.1299, 525.432, 526.274, 570.991, 572.768]},
+      Sn: {source: "NIST ASD (strong visible lines)", wavelengths: [380.10108, 452.47344, 563.16758, 605.46738, 606.9117, 614.96035]},
+      Sb: {source: "NIST ASD (strong visible lines)", wavelengths: [403.35367, 549.02252, 555.60111, 560.20656, 563.19365, 573.034]},
+      Te: {source: "NIST ASD (strong visible lines)", wavelengths: [634.952, 661.34, 669.014, 679, 683.765, 685.388]},
+      I: {source: "NIST ASD (strong visible lines)", wavelengths: [511.92782, 602.40689, 619.1875, 633.7846, 658.37265, 661.96395]},
+      Xe: {source: "NIST ASD (strong visible lines)", wavelengths: [473.41518, 480.7019, 482.9708, 491.6507, 492.3152, 631.8062]},
+      Cs: {source: "NIST ASD (strong visible lines)", wavelengths: [387.61486, 388.86114, 411.11641, 670.76859, 672.32838, 674.3969]},
+      Ba: {source: "NIST ASD (strong visible lines)", wavelengths: [553.5481, 611.0783, 634.168, 648.2908, 649.876, 652.7311]},
+      La: {source: "NIST ASD (strong visible lines)", wavelengths: [517.731, 521.186, 523.427, 545.515, 550.134, 624.993]},
+      Ce: {source: "NIST ASD (strong visible lines)", wavelengths: [515.969, 516.148, 522.346, 524.592, 569.699, 569.923]},
+      Pr: {source: "NIST ASD (strong visible lines)", wavelengths: [469.577, 473.669, 493.974, 495.137, 504.552, 513.344]},
+      Nd: {source: "NIST ASD (strong visible lines)", wavelengths: [462.194, 463.424, 464.11, 468.345, 488.381, 492.453]},
+      Pm: {source: "NIST ASD (strong visible lines)", wavelengths: [462.441, 472.836, 478.129, 480.136, 481.196, 652.045]},
+      Sm: {source: "NIST ASD (strong visible lines)", wavelengths: [429.674, 433.614, 447.089, 471.61, 472.842, 484.17]},
+      Eu: {source: "NIST ASD (strong visible lines)", wavelengths: [459.403, 462.722, 466.188, 521.51, 535.761, 583.098]},
+      Gd: {source: "NIST ASD (strong visible lines)", wavelengths: [405.364, 405.822, 407.87, 417.554, 419.078, 422.585]},
+      Tb: {source: "NIST ASD (strong visible lines)", wavelengths: [383.026, 390.133, 406.158, 431.883, 432.643, 433.841]},
+      Dy: {source: "NIST ASD (strong visible lines)", wavelengths: [404.597, 416.797, 418.682, 419.484, 421.172, 421.809]},
+      Ho: {source: "NIST ASD (strong visible lines)", wavelengths: [404.081, 405.393, 410.384, 410.862, 412.716, 416.303]},
+      Er: {source: "NIST ASD (strong visible lines)", wavelengths: [386.285, 389.268, 393.701, 400.796, 408.763, 415.111]},
+      Tm: {source: "NIST ASD (strong visible lines)", wavelengths: [388.3132, 388.7348, 409.4187, 410.5841, 418.7615, 420.3727]},
+      Yb: {source: "NIST ASD (strong visible lines)", wavelengths: [398.799, 399.088, 457.621, 493.55, 555.647, 679.96]},
+      Lu: {source: "NIST ASD (strong visible lines)", wavelengths: [384.118, 412.473, 451.857, 465.802, 513.509, 600.452]},
+      Hf: {source: "NIST ASD (strong visible lines)", wavelengths: [380.038, 382.0728, 384.919, 389.9937, 395.1822, 417.4348]},
+      Ta: {source: "NIST ASD (strong visible lines)", wavelengths: [406.1399, 451.0982, 457.4306, 468.1875, 515.6562, 648.537]},
+      W: {source: "NIST ASD (strong visible lines)", wavelengths: [381.748, 386.7986, 400.87506, 407.4358, 429.4606, 484.381]},
+      Re: {source: "NIST ASD (strong visible lines)", wavelengths: [413.645, 422.746, 451.331, 488.914, 527.095, 527.556]},
+      Os: {source: "NIST ASD (strong visible lines)", wavelengths: [411.202, 413.578, 417.323, 421.186, 426.085, 442.047]},
+      Ir: {source: "NIST ASD (strong visible lines)", wavelengths: [380.012, 390.251, 391.538, 393.484, 397.631, 399.212]},
+      Pt: {source: "NIST ASD (strong visible lines)", wavelengths: [381.86874, 396.6357, 416.45491, 443.0188, 530.1013, 676.0003]},
+      Au: {source: "NIST ASD (strong visible lines)", wavelengths: [389.786, 404.093, 406.507, 460.751, 479.258, 627.817]},
+      Tl: {source: "NIST ASD (strong visible lines)", wavelengths: [435.99, 535.046, 654.984, 671.38]},
+      Pb: {source: "NIST ASD (strong visible lines)", wavelengths: [401.96321, 405.78067, 406.2136, 416.80328, 520.14371, 600.18624]},
+      Bi: {source: "NIST ASD (strong visible lines)", wavelengths: [388.817, 412.1704, 430.836, 449.301, 472.2528, 555.205]},
+      Po: {source: "NIST ASD (strong visible lines)", wavelengths: [386.193, 417.052, 449.321, 461.144, 487.624, 532.323]},
+      Rn: {source: "NIST ASD (strong visible lines)", wavelengths: [430.776, 434.96, 445.925, 450.848, 457.772, 460.938]},
+      Fr: {source: "NIST ASD (strong visible lines)", wavelengths: [422.5655, 432.5361, 494.6157, 495.9144, 496.9031, 497.4988]},
+      Ra: {source: "NIST ASD (strong visible lines)", wavelengths: [482.59281, 540.023, 540.681, 555.585, 566.081, 620.03]},
+      Ac: {source: "NIST ASD (strong visible lines)", wavelengths: [384.304, 388.5559, 417.998, 446.273, 471.6581, 525.824]},
+      Th: {source: "NIST ASD (strong visible lines)", wavelengths: [395.03951, 572.01827, 576.05506, 618.26216, 645.72824, 658.39058]},
+      Pa: {source: "NIST ASD (strong visible lines)", wavelengths: [387.335, 393.183, 398.223, 603.578, 616.256, 694.572]},
+      U: {source: "NIST ASD (strong visible lines)", wavelengths: [381.199, 383.963, 387.103, 394.382, 404.275, 415.397]},
+      Np: {source: "NIST ASD (strong visible lines)", wavelengths: [398.689, 504.466, 560.17, 565.275, 693.031, 697.209]},
+      Pu: {source: "NIST ASD (strong visible lines)", wavelengths: [380.593, 381.14, 382.757, 383.552, 383.696, 383.892]},
+      Am: {source: "NIST ASD (strong visible lines)", wavelengths: [426.555, 428.926, 466.279, 468.165, 470.68, 605.464]},
+      Cm: {source: "NIST ASD (strong visible lines)", wavelengths: [381.63, 382.514, 383.332, 383.759, 384.2, 384.992]},
+      Bk: {source: "NIST ASD (strong visible lines)", wavelengths: [380.235, 381.529, 382.519, 382.741, 383.055, 384.219]},
+      Cf: {source: "NIST ASD (strong visible lines)", wavelengths: [409.912, 424.238, 432.903, 433.522, 517.396, 517.908]},
+      Es: {source: "NIST ASD (strong visible lines)", wavelengths: [516.174, 520.44, 561.551]}
     };
     const nobleGasShells = {
       He: [2],
@@ -9328,6 +9423,9 @@
     let atomView = "structure";
     let spectrumAbortController = null;
     const spectrumCache = new Map();
+    const spectrumApiUnavailable = location.protocol === "file:"
+      || location.hostname === "chemicafe.org"
+      || location.hostname === "www.chemicafe.org";
     document.getElementById("detailDialog").addEventListener("close", () => {
       cancelAnimationFrame(atomFrame);
       atomFrame = 0;
@@ -9491,7 +9589,9 @@
         button.setAttribute("aria-pressed", String(button.dataset.view === view));
       });
       document.querySelector(".atom-view-title").textContent = views[view][0];
-      document.querySelector(".atom-caption").textContent = views[view][1];
+      document.querySelector(".atom-caption").textContent = view === "spectrum" && spectrumApiUnavailable
+        ? "Curated wavelengths · open NIST ASD for the full line list"
+        : views[view][1];
       const orbitalSelect = document.querySelector(".orbital-select");
       document.querySelector(".atom-stage-caption").textContent = view === "orbitals"
         ? (orbitalSelect.disabled ? "No electrons in this ion" : `${orbitalSelect.value || "Selected orbital"} · angular form`)
@@ -9651,6 +9751,15 @@
         if (charge < 0) {
           spectrumState = "unsupported";
           renderSpectrumNote(element, charge, "Negative-ion lines are not queried here; the NIST link opens neutral-atom data.");
+          scheduleDraw();
+          return;
+        }
+        if (spectrumApiUnavailable) {
+          spectrumState = "static";
+          const knownSpectrum = charge === 0 ? visibleEmissionLines[element.symbol] : null;
+          renderSpectrumNote(element, charge, knownSpectrum
+            ? `${knownSpectrum.source} · curated wavelengths; live NIST data is unavailable on static hosting.`
+            : "Live NIST data is unavailable on static hosting; use the external line-list link.");
           scheduleDraw();
           return;
         }
@@ -9892,6 +10001,10 @@
                 ? `No experimental visible spectrum lines (380–700 nm) are recorded in NIST ASD for ${element.name}.`
                 : spectrumState === "error"
                   ? `Could not reach NIST ASD for ${element.name}.`
+                  : spectrumState === "static"
+                    ? knownSpectrum
+                      ? `${knownSpectrum.source} · curated subset; live NIST data is unavailable on static hosting.`
+                      : `Live NIST data is unavailable on static hosting for ${element.name}.`
                   : charge > 0
                     ? "Loading the selected ion's reference spectrum from NIST ASD."
                     : knownSpectrum
@@ -9906,6 +10019,8 @@
               ? "No NIST reference lines recorded for this visible range."
               : spectrumState === "unsupported"
                 ? "Negative-ion lines are not shown in this view."
+                : spectrumState === "static"
+                  ? "No bundled spectrum is available for this species."
                 : spectrumState === "error"
                   ? "NIST data could not be loaded."
                   : "Loading NIST Atomic Spectra Database lines…";
