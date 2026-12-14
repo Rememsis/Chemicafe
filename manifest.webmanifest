@@ -1,0 +1,17 @@
+{
+  "name": "Chemicafe",
+  "short_name": "Chemicafe",
+  "description": "A chemistry study app for exploring chemistry topics and interactive models.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101311",
+  "theme_color": "#101311",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
