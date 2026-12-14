@@ -148,6 +148,26 @@
 
     html { background: var(--page); scroll-behavior: smooth; }
 
+    :root[data-reduce-motion="on"] *,
+    :root[data-reduce-motion="on"] *::before,
+    :root[data-reduce-motion="on"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     body {
       margin: 0;
       color: var(--ink);
@@ -738,6 +758,13 @@
     .virtual-lab-equation-block > span { color: #7f8a7e; font-size: 8px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
     .virtual-lab-equation { min-height: 19px; margin: 5px 0 0; color: #d8e5ce; font: 650 10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap: anywhere; }
     .virtual-lab-caveat { margin: 10px 0 0; color: #7f897c; font-size: 8px; line-height: 1.6; }
+    @media (min-width: 1100px) {
+      .settings-layout[aria-label="Display customization"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 1380px;
+      }
+    }
+
     @media (max-width: 760px) {
       .virtual-lab-layout { grid-template-columns: 1fr; }
     }
@@ -1163,10 +1190,16 @@
     .settings-customization-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; max-width: 980px; margin-top: 12px; }
     .settings-customization-pair > .settings-layout { grid-template-columns: minmax(0,1fr); max-width: none; margin-top: 0; }
     .navigation-settings-layout { margin-top: 12px; }
-    .navigation-setting-groups { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
-    .navigation-setting-group { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 11px; }
-    .navigation-setting-group legend { padding: 0 5px; color: var(--accent); font-size: 10px; font-weight: 720; }
-    .navigation-setting-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+    .navigation-settings-layout .settings-card { padding: 14px; }
+    .navigation-settings-layout .settings-description { margin: 5px 0 8px; line-height: 1.45; }
+    .navigation-setting-groups { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
+    .navigation-setting-group { min-width: 0; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 9px; }
+    .navigation-setting-group legend { padding: 0 4px; color: var(--accent); font-size: 9px; font-weight: 720; }
+    .navigation-setting-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+    .navigation-setting-list .header-visibility-option { align-items: center; min-height: 34px; gap: 6px; padding: 6px 7px; border-radius: 8px; }
+    .navigation-setting-list .header-visibility-option input { margin-top: 0; }
+    .navigation-setting-list .header-visibility-option strong { font-size: 9px; line-height: 1.25; }
+    .navigation-settings-layout .settings-reset { margin-top: 8px; padding: 7px 9px; }
     .navigation-setting-group .header-visibility-option strong { overflow-wrap: anywhere; }
     .study-content-selection-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
     .study-content-selection-group { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 11px; }
@@ -1314,6 +1347,7 @@
     @media (max-width: 620px) { .header-visibility-list { grid-template-columns: 1fr; } }
     @media (max-width: 760px) {
       .navigation-setting-groups, .settings-customization-pair { grid-template-columns: 1fr; }
+      .navigation-setting-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
       .chemical-library-layout { grid-template-columns: 1fr; }
       .chemical-library-controls { grid-template-columns: 1fr; }
       .topic-tool-grid { grid-template-columns: 1fr; }
@@ -1586,11 +1620,25 @@
     .guide-actions { align-items: center; }
     .guide-actions .guide-next { border-color: transparent; color: var(--accent-ink); background: var(--accent); box-shadow: 0 5px 16px color-mix(in srgb,var(--accent) 18%,transparent); }
     .guide-actions .guide-next:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .guide-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .guide-close { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: rgba(255,255,255,.035); font-size: 16px; line-height: 1; cursor: pointer; }
+    .guide-close:hover { border-color: color-mix(in srgb,var(--accent) 45%,var(--line)); color: var(--accent); }
+    .guide-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .guide-progress-row .guide-progress { margin: 0; }
+    .guide-dots { display: flex; align-items: center; gap: 5px; }
+    .guide-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb,var(--muted) 55%,transparent); cursor: pointer; transition: width .18s var(--motion-ease), background .18s var(--motion-ease); }
+    .guide-dot[aria-current="step"] { width: 18px; background: var(--accent); }
+    .guide-dialog[data-placement="bottom"] { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+    .guide-dialog[data-placement="top"] { border-top-left-radius: 18px; border-top-right-radius: 18px; }
+    .tour-highlight { scroll-margin: 120px; }
     @media (max-width: 560px) {
       .learning-back-to-top { right: max(66px,calc(env(safe-area-inset-right) + 54px)); bottom: 14px; }
-      .guide-dialog[open] { width: min(340px,calc(100vw - 20px)); max-height: min(56vh,420px); }
-      .guide-dialog .welcome-content { padding: 20px 18px 18px; }
+      .guide-dialog[open] { left: 10px !important; right: 10px; bottom: max(10px,env(safe-area-inset-bottom)); top: auto !important; width: auto; max-height: min(48vh,390px); border-radius: 18px; }
+      .guide-dialog .welcome-content { padding: 18px 16px 16px; }
       .guide-description { min-height: 0; }
+      .guide-actions { gap: 7px; }
+      .guide-actions button { min-height: 40px; }
+      .guide-hint { display: none; }
     }
     .update-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .update-release-date { display: block; margin-top: 12px; color: var(--accent); font-size: 9px; font-weight: 680; letter-spacing: .08em; }
@@ -5738,6 +5786,110 @@
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
+    :root[data-reduce-lag="on"] *,
+    :root[data-reduce-lag="on"] *::before,
+    :root[data-reduce-lag="on"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    :root[data-reduce-lag="on"] * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    :root[data-reduce-lag="on"] .element,
+    :root[data-reduce-lag="on"] .table-shell,
+    :root[data-reduce-lag="on"] .toolbar,
+    :root[data-reduce-lag="on"] .molecule-card,
+    :root[data-reduce-lag="on"] .topbar,
+    :root[data-reduce-lag="on"] .page-tabs,
+    :root[data-reduce-lag="on"] .intro {
+      box-shadow: none !important;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        min-width: 320px;
+        overflow-x: hidden;
+      }
+
+      main,
+      main[role="tabpanel"],
+      body.nav-collapsed main {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin-left: 0;
+      }
+
+      .table-shell {
+        width: 100%;
+        max-width: 100%;
+        margin-inline: 0;
+        overscroll-behavior-inline: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+      }
+
+      .table-inner {
+        width: 1120px;
+        min-width: 1120px;
+      }
+
+      .group-labels,
+      .periodic-grid {
+        gap: 5px;
+      }
+
+      .toolbar {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .toolbar-left,
+      .toolbar-right {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .settings-layout,
+      .settings-customization-pair,
+      .header-settings-layout,
+      .navigation-settings-layout,
+      .save-code-layout {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .topbar {
+        gap: 5px;
+      }
+
+      .brand-name {
+        max-width: 92px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .topbar-right {
+        gap: 4px;
+      }
+
+      .language-select {
+        width: 64px;
+        max-width: 64px;
+      }
+
+      .table-inner {
+        width: 1080px;
+        min-width: 1080px;
+      }
+    }
   </style>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W24Z5TSD"></script>
   <script>
@@ -7576,6 +7728,11 @@
             <button class="settings-reset" id="removeInterfaceImage" type="button">Remove background image</button>
           </div>
         </div>
+        <button class="settings-reset" id="resetSettings" type="button">Reset display settings</button>
+        <p class="settings-save-status" id="displaySettingsStatus" role="status" aria-live="polite"></p>
+      </article>
+      <article class="molecule-card settings-card">
+        <h2>Effects and performance</h2>
         <div class="settings-field settings-toggle-field">
           <div class="settings-toggle-copy">
             <label id="glassEffectsLabel" for="glassEffectsToggle">Liquid glass effects</label>
@@ -7586,14 +7743,23 @@
             <span class="glass-toggle-track" aria-hidden="true"></span>
           </label>
         </div>
+        <div class="settings-field settings-toggle-field">
+          <div class="settings-toggle-copy">
+            <label id="reduceLagLabel" for="reduceLagToggle">Reduce lag</label>
+            <p class="settings-description">Disable expensive glass effects and interface animations to improve performance on slower devices.</p>
+          </div>
+          <label class="glass-toggle">
+            <input id="reduceLagToggle" type="checkbox" role="switch" aria-labelledby="reduceLagLabel">
+            <span class="glass-toggle-track" aria-hidden="true"></span>
+          </label>
+        </div>
         <div class="settings-field">
           <label for="glassTransparency">Glass transparency</label>
           <output id="glassTransparencyValue" for="glassTransparency">0%</output>
           <input id="glassTransparency" type="range" min="0" max="45" step="5" value="0">
           <p class="settings-description">Makes glass surfaces more transparent while keeping text fully opaque.</p>
         </div>
-        <button class="settings-reset" id="resetSettings" type="button">Reset display settings</button>
-        <p class="settings-save-status" id="displaySettingsStatus" role="status" aria-live="polite"></p>
+        <button class="settings-reset" id="replaySiteGuide" type="button">Replay the site guide</button>
       </article>
     </section>
     <div class="settings-customization-pair">
@@ -8679,8 +8845,14 @@
   <dialog class="guide-dialog" id="guideDialog" aria-labelledby="guideTitle" aria-describedby="guideDescription">
     <div class="welcome-content">
       <div id="guideContent">
-      <p class="welcome-kicker" id="guideKicker">Getting started</p>
-      <p class="guide-progress" id="guideProgress" aria-live="polite"></p>
+      <div class="guide-dialog-header">
+        <p class="welcome-kicker" id="guideKicker">Getting started</p>
+        <button type="button" class="guide-close" id="guideClose" aria-label="Close guided tour">×</button>
+      </div>
+      <div class="guide-progress-row">
+        <p class="guide-progress" id="guideProgress" aria-live="polite"></p>
+        <div class="guide-dots" id="guideDots" aria-label="Choose a tour step"></div>
+      </div>
       <div class="guide-progress-track" role="progressbar" aria-label="Tour progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="1">
         <div class="guide-progress-fill" id="guideProgressFill"></div>
       </div>
@@ -9073,12 +9245,13 @@
       item.addEventListener("click", () => {
         const category = title === "57–71" ? "Lanthanide" : "Actinide";
         setCategory(category);
-        document.querySelector(".table-shell").scrollIntoView({behavior: "smooth", block: "nearest"});
+        document.querySelector(".table-shell").scrollIntoView({behavior: isReduceLagEnabled() ? "auto" : "smooth", block: "nearest"});
       });
       grid.append(item);
     }
 
     function renderElements() {
+      grid.replaceChildren();
       elements.forEach(element => {
         const tile = document.createElement("button");
         tile.type = "button";
@@ -14682,7 +14855,7 @@
     }
 
     function celebrateLearningCompletion() {
-      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if(isReduceLagEnabled()) {
         if(completionConfettiFrame!==null)cancelAnimationFrame(completionConfettiFrame);
         completionConfettiFrame=null;
         completionConfettiCanvas?.remove();
@@ -16434,7 +16607,7 @@
       };
       window.addEventListener("scroll",updateBackToTop,{passive:true});
       document.getElementById("learningTab").addEventListener("click",updateBackToTop);
-      backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+      backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:isReduceLagEnabled()?"auto":"smooth"}));
       updateBackToTop();
       document.getElementById("learningPathUnits").addEventListener("click",event=>{
         const button=event.target.closest("[data-unit-select]");
@@ -16538,7 +16711,7 @@
       arctic: {background:"#0a141e"},
       ember: {background:"#1b100b"},
     };
-    const defaultDisplaySettings = {theme:"classic",background:"#101311",textScale:1,elementScale:1,modelScale:1,glass:true,glassTransparency:0,interfaceTintColor:"#000000",interfaceTintStrength:50};
+    const defaultDisplaySettings = {theme:"classic",background:"#101311",textScale:1,elementScale:1,modelScale:1,glass:true,reduceLag:false,glassTransparency:0,interfaceTintColor:"#000000",interfaceTintStrength:50};
     let displaySettings = {...defaultDisplaySettings};
     const headerSettingsKey="Chemicafe-header-settings-v1";
     const defaultHeaderSettings={search:true,tagline:true,language:true,popout:true,reset:true};
@@ -16932,6 +17105,7 @@
           elementScale: isInRange(parsed.elementScale,.75,1.3) ? parsed.elementScale : 1,
           modelScale: isInRange(parsed.modelScale,.75,1.25) ? parsed.modelScale : 1,
           glass: typeof parsed.glass === "boolean" ? parsed.glass : true,
+          reduceLag: typeof parsed.reduceLag === "boolean" ? parsed.reduceLag : (typeof parsed.reduceMotion === "boolean" ? parsed.reduceMotion : false),
           glassTransparency: isInRange(parsed.glassTransparency,0,45) ? parsed.glassTransparency : 0,
           interfaceTintColor: typeof parsed.interfaceTintColor==="string"&&/^#[\da-f]{6}$/i.test(parsed.interfaceTintColor)?parsed.interfaceTintColor:"#000000",
           interfaceTintStrength: isInRange(parsed.interfaceTintStrength,0,80)?parsed.interfaceTintStrength:50
@@ -17355,7 +17529,7 @@
       if(value.lessonChallenges.version!==1)throw new Error("Quiz results use an unsupported format.");
       const challengeCompleted=validateSaveCodeCompletions(value.lessonChallenges.completed,challengeBanks,"Quiz results");
       const challengeRun=validateSaveCodeRun(value.lessonChallenges.run,challengeBanks,challengeCompleted,"Quiz");
-      assertSaveCodeObject(value.displaySettings,"Display settings",["theme","background","textScale","elementScale","modelScale","glass","jiggle","jiggleIntensity","glassTransparency","reduceMotion","interfaceTintColor","interfaceTintStrength"]);
+      assertSaveCodeObject(value.displaySettings,"Display settings",["theme","background","textScale","elementScale","modelScale","glass","jiggle","jiggleIntensity","glassTransparency","reduceLag","reduceMotion","interfaceTintColor","interfaceTintStrength"]);
       const settings=value.displaySettings;
       if(!Object.hasOwn(displayThemes,settings.theme)||typeof settings.background!=="string"||!/^#[\da-f]{6}$/i.test(settings.background)
         ||!Number.isFinite(settings.textScale)||settings.textScale<.85||settings.textScale>1.25
@@ -17365,6 +17539,7 @@
         ||("glassTransparency" in settings&&(!Number.isFinite(settings.glassTransparency)||settings.glassTransparency<0||settings.glassTransparency>45))
         ||("interfaceTintColor" in settings&&(typeof settings.interfaceTintColor!=="string"||!/^#[\da-f]{6}$/i.test(settings.interfaceTintColor)))
         ||("interfaceTintStrength" in settings&&(!Number.isFinite(settings.interfaceTintStrength)||settings.interfaceTintStrength<0||settings.interfaceTintStrength>80))
+        ||("reduceLag" in settings&&typeof settings.reduceLag!=="boolean")
         ||("reduceMotion" in settings&&typeof settings.reduceMotion!=="boolean")) {
         throw new Error("Display settings are invalid.");
       }
@@ -17378,8 +17553,6 @@
         ||(streak.lastStudyDate!==null&&streak.current<1)) {
         throw new Error("Study streak data is invalid.");
       }
-      const settingsWithoutReduceMotion={...settings};
-      delete settingsWithoutReduceMotion.reduceMotion;
       return {
         version:1,
         learningProgress:{
@@ -17388,8 +17561,9 @@
         },
         lessonChallenges:{version:1,completed:challengeCompleted,run:challengeRun},
         displaySettings:{
-          ...settingsWithoutReduceMotion,
+          ...settings,
           glass:settings.glass!==false,
+          reduceLag:settings.reduceLag===true||(settings.reduceLag===undefined&&settings.reduceMotion===true),
           glassTransparency:settings.glassTransparency??defaultDisplaySettings.glassTransparency,
           interfaceTintColor:settings.interfaceTintColor??defaultDisplaySettings.interfaceTintColor,
           interfaceTintStrength:settings.interfaceTintStrength??defaultDisplaySettings.interfaceTintStrength
@@ -17576,10 +17750,15 @@
       }
     }
 
+    function isReduceLagEnabled() {
+      return displaySettings.reduceLag || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
     function applyDisplaySettings() {
       const root = document.documentElement;
       root.dataset.theme = displaySettings.theme;
       root.dataset.glass = displaySettings.glass ? "on" : "off";
+      root.dataset.reduceLag = displaySettings.reduceLag ? "on" : "off";
       root.style.setProperty("--interface-background-image",interfaceBackgroundImage?`url("${interfaceBackgroundImage}")`:"none");
       const tintColor=displaySettings.interfaceTintColor;
       const tintRgb=[0,2,4].map(index=>parseInt(tintColor.slice(index+1,index+3),16));
@@ -17594,6 +17773,7 @@
       document.getElementById("themeSelect").value = displaySettings.theme;
       document.getElementById("backgroundColor").value = displaySettings.background;
       document.getElementById("glassEffectsToggle").checked = displaySettings.glass;
+      document.getElementById("reduceLagToggle").checked = displaySettings.reduceLag;
       for (const [key,label] of [["textScale","textScaleValue"],["elementScale","elementScaleValue"],["modelScale","modelScaleValue"]]) {
         document.getElementById(key).value = String(displaySettings[key]);
         document.getElementById(label).textContent = `${Math.round(displaySettings[key]*100)}%`;
@@ -17637,6 +17817,11 @@
       });
       document.getElementById("glassEffectsToggle").addEventListener("change",event=>{
         displaySettings.glass = event.currentTarget.checked;
+        applyDisplaySettings();
+        saveDisplaySettings();
+      });
+      document.getElementById("reduceLagToggle").addEventListener("change",event=>{
+        displaySettings.reduceLag = event.currentTarget.checked;
         applyDisplaySettings();
         saveDisplaySettings();
       });
@@ -18509,7 +18694,7 @@
       if(pageChanged) {
         activePageTransition?.cancel();
         activePageTransition=null;
-        if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if(!isReduceLagEnabled()) {
           activePageTransition=document.getElementById(`${tab}Page`).animate(
             [{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],
             {duration:280,easing:"cubic-bezier(.22,.75,.22,1)"}
@@ -18546,7 +18731,7 @@
           const tabId=page?.getAttribute("aria-labelledby");
           const pageTab=tabId?.replace(/Tab$/,"");
           if(!pageTab||!setPageTab(pageTab,{updateRoute:false}))return;
-          requestAnimationFrame(()=>card.scrollIntoView({block:"center",behavior:"smooth"}));
+          requestAnimationFrame(()=>card.scrollIntoView({block:"center",behavior:isReduceLagEnabled()?"auto":"smooth"}));
           return;
         }
         const sectionMatch=route.match(/^section\/([A-Za-z][\w-]*)$/);
@@ -18562,7 +18747,7 @@
         const tabId=page?.getAttribute("aria-labelledby");
         const pageTab=tabId?.replace(/Tab$/,"");
         if(pageTab&&!setPageTab(pageTab,{updateRoute:false}))return;
-        requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:"smooth"}));
+        requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:isReduceLagEnabled()?"auto":"smooth"}));
       } finally {
         handlingPageRoute=false;
       }
@@ -18787,7 +18972,7 @@
           if(!focusTarget)return;
           focusTarget.setAttribute("tabindex","-1");
           focusTarget.focus({preventScroll:true});
-          focusTarget.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+          focusTarget.scrollIntoView({behavior:isReduceLagEnabled()?"auto":"smooth",block:"start"});
         });
       };
 
@@ -19978,15 +20163,15 @@
     }
 
     const allFirstTimeGuideSteps=[
-      {tab:"periodic",target:"#periodicPage .intro",title:"Explore the periodic table",description:"Search or filter the 118 elements, then select one to explore its properties, isotopes, and atomic model."},
-      {tab:"molecule",target:"#moleculePage .intro",title:"See how molecules take shape",description:"Explore interactive molecular models, Lewis structures, VSEPR shapes, polarity, and intermolecular forces."},
-      {tab:"learning",target:"#learningPage .intro",title:"Build your chemistry skills",description:"Follow the learning path one topic at a time, or open practice quizzes to test what you know."},
-      {tab:"lab",target:"#labPage .lab-alert",title:"Get familiar with the science lab",description:"Review safety reminders and browse common equipment before starting a lab activity. Always follow your instructor’s directions."},
-      {tab:"properties",target:"#propertiesPage .chem-interactive",title:"Explore material properties",description:"Compare physical and chemical properties, then try the quick activity to practice identifying properties and changes."},
-      {tab:"reactions",target:"#reactionsPage .equation-balancer",title:"Balance a chemical equation",description:"Enter formulas with + between substances and an arrow between sides. Try an example, then balance it to see the smallest whole-number coefficients."},
-      {tab:"virtualLab",target:"#virtualLabPage .virtual-bench-panel",title:"Predict reactions in the virtual lab",description:"Choose two reactants and predict whether they react. Explore balanced equations and observations for supported pairs."},
-      {tab:"studyLessons",target:"#studyLessonsPage .study-lesson-grid",title:"Learn at your own pace",description:"Browse the topic lessons for key rules and examples. Choose Practice this topic when you’re ready to check your understanding."},
-      {tab:"chemai",target:"#chemaiPage .chema-layout",title:"Meet your study buddy",description:"Ask Chema a chemistry question or choose a suggested prompt for an explanation based on this guide."}
+      {tab:"periodic",target:"#periodicPage .intro",kicker:"Explore",title:"Explore the periodic table",description:"Search or filter all 118 elements, then select a tile to inspect its properties, isotopes, configuration, and atomic model."},
+      {tab:"molecule",target:"#moleculePage .intro",kicker:"Visualize",title:"See how molecules take shape",description:"Rotate 3D structures and compare Lewis diagrams, VSEPR shapes, polarity, and intermolecular forces."},
+      {tab:"learning",target:"#learningPage .intro",kicker:"Practice",title:"Build your chemistry skills",description:"Follow the learning path one topic at a time, or open practice quizzes to test what you know."},
+      {tab:"lab",target:"#labPage .lab-alert",kicker:"Stay safe",title:"Get familiar with the science lab",description:"Review safety reminders and equipment before an activity. Always follow your instructor’s directions."},
+      {tab:"properties",target:"#propertiesPage .chem-interactive",kicker:"Compare",title:"Explore material properties",description:"Compare physical and chemical properties, then test your ability to classify observable changes."},
+      {tab:"reactions",target:"#reactionsPage .equation-balancer",kicker:"Balance",title:"Balance a chemical equation",description:"Enter formulas with + between substances and an arrow between sides. See the smallest whole-number coefficients."},
+      {tab:"virtualLab",target:"#virtualLabPage .virtual-bench-panel",kicker:"Experiment",title:"Predict reactions in the virtual lab",description:"Choose reactants and predict whether they react. Explore supported equations and observations safely."},
+      {tab:"studyLessons",target:"#studyLessonsPage .study-lesson-grid",kicker:"Study",title:"Learn at your own pace",description:"Browse focused lessons for rules and examples, then start a practice set for that topic."},
+      {tab:"chemai",target:"#chemaiPage .chema-layout",kicker:"Ask for help",title:"Meet your study buddy",description:"Ask Chema a chemistry question or choose a suggested prompt for a clear explanation."}
     ];
     let firstTimeGuideSteps=allFirstTimeGuideSteps;
     let activeGuideStep=0;
@@ -19997,6 +20182,12 @@
       const dialog=document.getElementById("guideDialog");
       const target=highlightedGuideTarget;
       if(!dialog.open||!target)return;
+      if(window.matchMedia("(max-width: 560px)").matches) {
+        dialog.dataset.placement="bottom";
+        dialog.style.removeProperty("left");
+        dialog.style.removeProperty("top");
+        return;
+      }
       const targetBounds=target.getBoundingClientRect();
       const dialogBounds=dialog.getBoundingClientRect();
       const gap=12;
@@ -20007,6 +20198,7 @@
       let top=targetBounds.bottom+gap;
       if(top+dialogBounds.height>window.innerHeight-margin)top=targetBounds.top-dialogBounds.height-gap;
       top=Math.max(margin,Math.min(top,window.innerHeight-dialogBounds.height-margin));
+      dialog.dataset.placement=top<targetBounds.top?"top":"bottom";
       dialog.style.left=`${left}px`;
       dialog.style.top=`${top}px`;
     }
@@ -20032,7 +20224,7 @@
         resetGuideDialog();
         guideClosing=false;
       };
-      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if(isReduceLagEnabled()) {
         finish();
       } else {
         const animation=dialog.animate(
@@ -20060,17 +20252,32 @@
       progressTrack.setAttribute("aria-valuenow",String(activeGuideStep+1));
       progressTrack.setAttribute("aria-label",translateValue("Tour progress"));
       document.getElementById("guideProgressFill").style.width=`${((activeGuideStep+1)/firstTimeGuideSteps.length)*100}%`;
+      document.getElementById("guideKicker").textContent=translateValue(step.kicker||"Getting started");
       document.getElementById("guideTitle").textContent=step.title;
       document.getElementById("guideDescription").textContent=step.description;
       document.getElementById("guideBack").disabled=activeGuideStep===0;
       document.getElementById("guideNext").textContent=translateValue(activeGuideStep===firstTimeGuideSteps.length-1?"Finish guide":"Next");
+      const dots=document.getElementById("guideDots");
+      dots.replaceChildren();
+      firstTimeGuideSteps.forEach((guideStep,index)=>{
+        const dot=document.createElement("button");
+        dot.type="button";
+        dot.className="guide-dot";
+        dot.setAttribute("aria-label",translateValue(`Go to step ${index+1}: ${guideStep.title}`));
+        if(index===activeGuideStep)dot.setAttribute("aria-current","step");
+        dot.addEventListener("click",()=>{
+          activeGuideStep=index;
+          renderFirstTimeGuideStep();
+        });
+        dots.append(dot);
+      });
       setPageTab(step.tab);
       clearGuideHighlight();
       highlightedGuideTarget=document.querySelector(step.target);
       if(!highlightedGuideTarget)throw new Error(`Could not find guided tour target: ${step.target}`);
       highlightedGuideTarget.classList.add("tour-highlight");
-      highlightedGuideTarget.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-      if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      highlightedGuideTarget.scrollIntoView({block:"center",behavior:isReduceLagEnabled()?"auto":"smooth"});
+      if(!isReduceLagEnabled()) {
         document.getElementById("guideContent").animate(
           [{opacity:.45,transform:"translateY(8px) scale(.99)"},{opacity:1,transform:"translateY(0) scale(1)"}],
           {duration:230,easing:"cubic-bezier(.22,.75,.22,1)"}
@@ -20097,7 +20304,7 @@
       renderFirstTimeGuideStep();
       guideClosing=false;
       dialog.show();
-      if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if(!isReduceLagEnabled()) {
         dialog.animate(
           [{opacity:0,transform:"scale(.96) translateY(10px)"},{opacity:1,transform:"scale(1) translateY(0)"}],
           {duration:240,easing:"cubic-bezier(.22,.75,.22,1)"}
@@ -20112,6 +20319,7 @@
       window.addEventListener("resize",positionGuideDialog);
       window.addEventListener("scroll",positionGuideDialog,true);
       document.getElementById("guideSkip").addEventListener("click",closeFirstTimeGuide);
+      document.getElementById("guideClose").addEventListener("click",closeFirstTimeGuide);
       document.getElementById("guideBack").addEventListener("click",()=>{
         if(activeGuideStep===0)return;
         activeGuideStep--;
@@ -20146,6 +20354,7 @@
         markFirstTimeGuideSeen();
         window.dispatchEvent(new Event("Chemicafe-onboarding-complete"));
       });
+      document.getElementById("replaySiteGuide").addEventListener("click",startFirstTimeGuide);
     }
 
     initializeFirstTimeGuide();
