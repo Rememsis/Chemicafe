@@ -7801,6 +7801,8 @@
         <div class="save-code-actions">
           <button id="generateSaveCode" type="button">Generate code</button>
           <button id="copySaveCode" type="button" disabled>Copy code</button>
+          <button id="saveLocalBackup" type="button">Save locally</button>
+          <button id="loadLocalBackup" type="button">Load local save</button>
         </div>
         <p class="save-code-status" id="exportSaveCodeStatus" role="status" aria-live="polite"></p>
       </article>
@@ -17704,6 +17706,84 @@
     function initializeSaveCodes() {
       const exportField=document.getElementById("exportSaveCode");
       const exportStatus=document.getElementById("exportSaveCodeStatus");
+      const localBackupKey="Chemicafe-local-save-v1";
+      const saveLocalBackupButton=document.getElementById("saveLocalBackup");
+      const loadLocalBackupButton=document.getElementById("loadLocalBackup");
+
+      function readLocalBackup() {
+        const raw=localStorage.getItem(localBackupKey);
+        if(raw===null)throw new Error("No local save exists on this device.");
+        const backup=JSON.parse(raw);
+        if(!backup||backup.version!==1||typeof backup.savedAt!=="string"||!Array.isArray(backup.entries)) {
+          throw new Error("The local save is invalid.");
+        }
+        if(backup.entries.length>500)throw new Error("The local save contains too much data.");
+        for(const entry of backup.entries) {
+          if(!entry||typeof entry.key!=="string"||!entry.key.startsWith("Chemicafe-")||typeof entry.value!=="string") {
+            throw new Error("The local save contains invalid data.");
+          }
+        }
+        return backup;
+      }
+
+      function updateLocalBackupButton() {
+        loadLocalBackupButton.disabled=localStorage.getItem(localBackupKey)===null;
+      }
+
+      saveLocalBackupButton.addEventListener("click",()=>{
+        try {
+          const entries=[];
+          for(let index=0;index<localStorage.length;index++) {
+            const key=localStorage.key(index);
+            if(key&&key.startsWith("Chemicafe-")&&key!==localBackupKey) {
+              const value=localStorage.getItem(key);
+              if(value!==null)entries.push({key,value});
+            }
+          }
+          if(entries.length===0)throw new Error("There is no Chemicafe progress or settings to save.");
+          const backup={version:1,savedAt:new Date().toISOString(),entries};
+          localStorage.setItem(localBackupKey,JSON.stringify(backup));
+          updateLocalBackupButton();
+          exportStatus.dataset.state="saved";
+          exportStatus.textContent=translateValue("Progress and settings saved locally on this device.");
+        } catch(error) {
+          console.error("Could not save a local backup.",error);
+          exportStatus.dataset.state="error";
+          exportStatus.textContent=`${translateValue("Local save failed:")} ${translateValue(error.message)}`;
+        }
+      });
+
+      loadLocalBackupButton.addEventListener("click",()=>{
+        try {
+          const backup=readLocalBackup();
+          const previous=new Map();
+          const keys=[];
+          for(let index=0;index<localStorage.length;index++) {
+            const key=localStorage.key(index);
+            if(key&&key.startsWith("Chemicafe-")&&key!==localBackupKey)keys.push(key);
+          }
+          keys.forEach(key=>previous.set(key,localStorage.getItem(key)));
+          try {
+            keys.forEach(key=>localStorage.removeItem(key));
+            backup.entries.forEach(({key,value})=>localStorage.setItem(key,value));
+          } catch(storageError) {
+            keys.forEach(key=>localStorage.removeItem(key));
+            previous.forEach((value,key)=>{
+              if(value!==null)localStorage.setItem(key,value);
+            });
+            throw storageError;
+          }
+          exportStatus.dataset.state="saved";
+          exportStatus.textContent=translateValue("Local save loaded. Reloading the page…");
+          window.setTimeout(()=>window.location.reload(),250);
+        } catch(error) {
+          console.error("Could not load the local backup.",error);
+          exportStatus.dataset.state="error";
+          exportStatus.textContent=`${translateValue("Local load failed:")} ${translateValue(error.message)}`;
+        }
+      });
+
+      updateLocalBackupButton();
       document.getElementById("generateSaveCode").addEventListener("click",()=>{
         exportField.value="";
         document.getElementById("copySaveCode").disabled=true;
