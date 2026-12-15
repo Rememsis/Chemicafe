@@ -41,7 +41,7 @@ module.exports = async function handler(request, response) {
     en_unit: "0",
     output: "0",
     bibrefs: "1",
-    page_size: "15",
+    page_size: "1000",
     show_obs_wl: "1",
     show_calc_wl: "1",
     unc_out: "1",

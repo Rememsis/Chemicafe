@@ -2420,7 +2420,10 @@
       outline-color: color-mix(in srgb, var(--accent) 82%, white);
     }
     .element.is-match { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 80%, white), 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
-    .element-name, .element-mass, .element-position { display: none; }
+    .element-name, .element-mass, .element-position, .element-group, .element-category,
+    .element-shells, .element-valence, .element-configuration, .element-density,
+    .element-electronegativity, .element-ionization, .element-radius,
+    .element-trend-value { display: none; }
     .periodic-grid[data-density="full"] { grid-template-rows: repeat(9, minmax(calc(64px * var(--element-scale)), 1fr)); }
     .periodic-grid[data-density="full"] .element {
       min-height: calc(64px * var(--element-scale));
@@ -2448,16 +2451,47 @@
       font-size: calc(6px * var(--element-scale));
       line-height: 1;
     }
+    .periodic-grid[data-density="full"] :is(.element-group,.element-category,.element-shells,.element-valence,.element-configuration,.element-density,.element-electronegativity,.element-ionization,.element-radius) {
+      display: block;
+      max-width: 100%;
+      color: rgba(255,255,255,.78);
+      font-size: calc(5.5px * var(--element-scale));
+      line-height: 1.05;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .periodic-grid.trend-enabled .element-trend-value:not([hidden]) {
+      display: block;
+    }
     .periodic-grid[data-density="custom"] { grid-template-rows: repeat(9,minmax(calc(64px * var(--element-scale)),1fr)); }
     .periodic-grid[data-density="custom"] .element { min-height: calc(64px * var(--element-scale)); gap: 2px; padding: 6px 3px 4px; }
     .periodic-grid[data-density="custom"] .atomic-number,
     .periodic-grid[data-density="custom"] .element-name,
     .periodic-grid[data-density="custom"] .element-mass,
-    .periodic-grid[data-density="custom"] .element-position { display: none; }
+    .periodic-grid[data-density="custom"] .element-position,
+    .periodic-grid[data-density="custom"] .element-group,
+    .periodic-grid[data-density="custom"] .element-category,
+    .periodic-grid[data-density="custom"] .element-shells,
+    .periodic-grid[data-density="custom"] .element-valence,
+    .periodic-grid[data-density="custom"] .element-configuration,
+    .periodic-grid[data-density="custom"] .element-density,
+    .periodic-grid[data-density="custom"] .element-electronegativity,
+    .periodic-grid[data-density="custom"] .element-ionization,
+    .periodic-grid[data-density="custom"] .element-radius { display: none; }
     .periodic-grid[data-density="custom"][data-fields~="number"] .atomic-number,
     .periodic-grid[data-density="custom"][data-fields~="name"] .element-name,
     .periodic-grid[data-density="custom"][data-fields~="mass"] .element-mass,
-    .periodic-grid[data-density="custom"][data-fields~="period"] .element-position { display: block; }
+    .periodic-grid[data-density="custom"][data-fields~="period"] .element-position,
+    .periodic-grid[data-density="custom"][data-fields~="group"] .element-group,
+    .periodic-grid[data-density="custom"][data-fields~="category"] .element-category,
+    .periodic-grid[data-density="custom"][data-fields~="shells"] .element-shells,
+    .periodic-grid[data-density="custom"][data-fields~="valence"] .element-valence,
+    .periodic-grid[data-density="custom"][data-fields~="configuration"] .element-configuration,
+    .periodic-grid[data-density="custom"][data-fields~="density"] .element-density,
+    .periodic-grid[data-density="custom"][data-fields~="electronegativity"] .element-electronegativity,
+    .periodic-grid[data-density="custom"][data-fields~="ionization"] .element-ionization,
+    .periodic-grid[data-density="custom"][data-fields~="radius"] .element-radius { display: block; }
     .periodic-grid[data-density="custom"][data-fields~="name"] .element-name {
       margin-top: 1px;
       color: rgba(255,255,255,.92);
@@ -2466,6 +2500,35 @@
     }
     .periodic-grid[data-density="custom"][data-fields~="mass"] .element-mass { color: rgba(255,255,255,.84); font-size: calc(7px * var(--element-scale)); line-height: 1; font-variant-numeric: tabular-nums; }
     .periodic-grid[data-density="custom"][data-fields~="period"] .element-position { color: rgba(255,255,255,.72); font-size: calc(6px * var(--element-scale)); line-height: 1; }
+    .periodic-grid[data-density="custom"] :is(.element-group,.element-category,.element-shells,.element-valence,.element-configuration,.element-density,.element-electronegativity,.element-ionization,.element-radius) {
+      max-width: 100%;
+      color: rgba(255,255,255,.82);
+      font-size: calc(6px * var(--element-scale));
+      line-height: 1.05;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .element-trend-value {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      left: 4px;
+      z-index: 2;
+      min-height: 12px;
+      padding: 2px 3px;
+      border-radius: 5px;
+      color: #fff;
+      background: rgba(4,8,7,.72);
+      box-shadow: 0 2px 8px rgba(0,0,0,.24);
+      font-size: calc(6px * var(--element-scale));
+      font-weight: 750;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     #periodicPage:not([hidden]) ~ #contactNudge { width: min(250px,calc(100vw - 32px)); }
     #periodicPage:not([hidden]) ~ #contactNudge .contact-nudge-card {
       padding: 13px;
@@ -2843,8 +2906,10 @@
     .atom-canvas-wrap {
       border: 1px solid rgba(255,255,255,.09);
       border-radius: 20px;
-      background: radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 7%,transparent),transparent 68%);
-      box-shadow: inset 0 1px rgba(255,255,255,.06);
+      background:
+        radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 8%,transparent),transparent 58%),
+        #050606;
+      box-shadow: inset 0 1px rgba(255,255,255,.055), inset 0 0 48px rgba(0,0,0,.38);
     }
     .atom-dock {
       border-color: color-mix(in srgb,var(--accent) 20%,rgba(255,255,255,.12));
@@ -2870,15 +2935,327 @@
     :root[data-glass="off"] .detail-info-card { border-color: var(--line); background: var(--surface); box-shadow: none; }
     :root[data-glass="off"] .atom-section { background: var(--surface); }
     :root[data-glass="off"] .atom-canvas-wrap { background: var(--surface-raised); box-shadow: none; }
+    :root[data-glass="off"] .atom-canvas-wrap,
+    .atom-canvas-wrap[data-view="spectrum"],
+    .atom-canvas-wrap[data-view="orbitals"],
+    .atom-canvas-wrap[data-view="structure"] {
+      background:
+        radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),
+        #050606;
+    }
     :root[data-glass="off"] .atom-dock { background: var(--surface); box-shadow: none; }
+
+    #detailDialog {
+      width: min(1180px,calc(100vw - 36px));
+      height: min(820px,calc(100dvh - 36px));
+      border-radius: 26px;
+    }
+    #detailPanel {
+      grid-template-columns: minmax(330px,390px) minmax(0,1fr);
+    }
+    .detail-side {
+      border-right: 1px solid color-mix(in srgb,var(--accent) 15%,var(--line));
+    }
+    .detail-top {
+      flex-basis: 118px;
+      min-height: 118px;
+      align-items: center;
+      padding: 18px 20px;
+    }
+    .detail-identity {
+      min-width: 0;
+      align-items: center;
+    }
+    .detail-number {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      flex: 0 0 42px;
+      place-items: center;
+      border: 1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+      border-radius: 12px;
+      color: var(--accent);
+      background: color-mix(in srgb,var(--accent) 9%,transparent);
+      font-size: 13px;
+      font-weight: 760;
+    }
+    .detail-symbol-block {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .detail-symbol {
+      flex: 0 0 auto;
+      margin: 0;
+      font-size: 58px;
+    }
+    .detail-kicker {
+      max-width: 150px;
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 8px;
+      line-height: 1.35;
+    }
+    .detail-name {
+      max-width: 150px;
+      font-size: 17px;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+    .detail-header-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 7px;
+    }
+    .detail-copy {
+      min-width: 38px;
+      height: 34px;
+      padding: 0 8px;
+      border: 1px solid color-mix(in srgb,var(--accent) 24%,var(--line));
+      border-radius: 10px;
+      color: var(--accent);
+      background: color-mix(in srgb,var(--accent) 8%,transparent);
+      font-size: 11px;
+      font-weight: 760;
+      cursor: pointer;
+    }
+    .detail-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+    .detail-side-content {
+      gap: 9px;
+      padding: 12px;
+    }
+    .detail-hero-card,
+    .detail-info-card,
+    .detail-story-card {
+      border: 1px solid color-mix(in srgb,var(--accent) 15%,var(--line));
+      border-radius: 15px;
+      background: color-mix(in srgb,var(--surface-raised) 78%,transparent);
+    }
+    .detail-hero-card {
+      padding: 12px;
+    }
+    .detail-position-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 6px;
+    }
+    .detail-position-grid div {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255,255,255,.025);
+    }
+    .detail-position-grid div:last-child {
+      grid-column: 1 / -1;
+    }
+    .detail-position-grid span {
+      display: block;
+      color: var(--muted);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .detail-position-grid strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 10px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .detail-particle-stats {
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+    .detail-particle-stats b {
+      font-size: 17px;
+    }
+    .detail-card-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .detail-card-heading span {
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 720;
+    }
+    .detail-card-heading small {
+      color: var(--muted);
+      font-size: 8px;
+    }
+    .detail-nuclide-card,
+    .detail-facts-card,
+    .detail-story-card {
+      padding: 11px;
+    }
+    .nuclide-controls {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 7px;
+    }
+    .nuclide-field label {
+      font-size: 8px;
+    }
+    .nuclide-field select {
+      height: 34px;
+    }
+    .detail-info-row {
+      padding: 6px 0;
+    }
+    .detail-extra-copy {
+      margin: 7px 0 0;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+    .detail-extra-copy strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+    .detail-story-kicker {
+      color: var(--accent);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .detail-story-card p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.55;
+    }
+    .atom-section {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0,1fr) auto;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      padding: 16px 18px 14px;
+    }
+    .atom-heading {
+      min-height: 54px;
+    }
+    .atom-heading-kicker {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--accent);
+      font-size: 8px;
+      font-weight: 720;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .detail-element-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .detail-element-nav button {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: color-mix(in srgb,var(--surface-raised) 78%,transparent);
+      cursor: pointer;
+    }
+    .detail-element-nav button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .detail-element-nav span {
+      min-width: 54px;
+      color: var(--muted);
+      font-size: 9px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .atom-canvas-wrap {
+      height: auto;
+      min-height: 420px;
+      margin: 8px 0;
+    }
+    .atom-stage-footer {
+      display: grid;
+      grid-template-columns: auto minmax(220px,1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+    }
+    .atom-dock {
+      justify-self: center;
+    }
+    .atom-canvas-wrap[data-view="spectrum"] {
+      cursor: ew-resize;
+      touch-action: pan-x;
+    }
+    .atom-canvas-wrap[data-view="spectrum"] .atom-hint {
+      right: 50%;
+      bottom: 54px;
+      transform: translateX(50%);
+    }
+    .spectrum-slider {
+      position: absolute;
+      z-index: 4;
+      right: 28px;
+      bottom: 24px;
+      left: 28px;
+      width: calc(100% - 56px);
+      height: 18px;
+      margin: 0;
+      opacity: .82;
+      accent-color: var(--accent);
+    }
+    .spectrum-slider[hidden] {
+      display: none;
+    }
+    .spectrum-tooltip {
+      position: absolute;
+      z-index: 8;
+      min-width: 82px;
+      padding: 7px 9px;
+      border: 1px solid color-mix(in srgb,var(--accent) 38%,var(--line));
+      border-radius: 9px;
+      color: var(--ink);
+      background: color-mix(in srgb,#050606 92%,var(--surface));
+      box-shadow: 0 10px 28px rgba(0,0,0,.48);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+      pointer-events: none;
+      transform: translate(-50%,-100%);
+      white-space: nowrap;
+    }
+    .spectrum-tooltip strong {
+      display: block;
+      color: var(--accent);
+      font-size: 12px;
+    }
+    .spectrum-tooltip span {
+      color: #aeb6b0;
+      font-size: 8px;
+    }
 
     @media (max-width: 760px) {
       #detailDialog {
-        width: min(620px,calc(100vw - 20px));
+        width: min(680px,calc(100vw - 16px));
         height: auto;
-        max-height: calc(100dvh - 24px);
+        max-height: calc(100dvh - 16px);
         overflow-y: auto;
-        border-radius: 24px;
+        border-radius: 22px;
       }
       #detailPanel {
         display: block;
@@ -2889,9 +3266,10 @@
         overflow: visible;
       }
       .detail-side { border-right: 0; border-bottom: 1px solid var(--line); }
-      .detail-top { min-height: 82px; flex-basis: auto; padding: 12px 16px; }
-      .detail-symbol { font-size: 48px; }
-      .detail-name { font-size: 18px; }
+      .detail-top { min-height: 92px; flex-basis: auto; padding: 12px 14px; }
+      .detail-symbol { font-size: 44px; }
+      .detail-name { max-width: 118px; font-size: 15px; }
+      .detail-kicker { max-width: 118px; }
       .detail-side-content {
         display: grid;
         grid-template-columns: repeat(2,minmax(0,1fr));
@@ -2900,20 +3278,28 @@
         padding: 10px 12px;
         overflow: visible;
       }
-      .detail-side-content > .detail-info-card:first-child { grid-column: 1; grid-row: 1; }
-      .detail-side-content > .detail-info-card:nth-child(2) { grid-column: 2; grid-row: 1; }
-      .detail-side-content > .detail-info-card:nth-child(3) { grid-column: 1 / -1; }
-      .detail-side-content > .nuclide-note,
-      .detail-side-content > .detail-description { grid-column: 1 / -1; margin: 0; }
-      .detail-info-card { padding: 11px; }
+      .detail-hero-card { grid-column: 1; }
+      .detail-nuclide-card { grid-column: 2; }
+      .detail-facts-card,
+      .detail-story-card { grid-column: 1 / -1; }
+      .detail-info-card { padding: 10px; }
       .nuclide-controls { gap: 8px; }
       .nuclide-field select { height: 36px; }
-      #detailDialog .atom-section { min-height: 300px; padding: 14px; }
+      .atom-section { min-height: 420px; padding: 12px 14px; }
+      .atom-heading { align-items: flex-start; }
+      .detail-element-nav span { display: none; }
+      .detail-element-nav .orbital-picker { display: none; }
+      #detailDialog .atom-section { min-height: 420px; padding: 12px 14px; }
       #detailDialog .atom-canvas-wrap { min-height: 200px; height: min(32dvh,260px); }
+      .atom-stage-footer { grid-template-columns: 1fr; justify-items: center; }
     }
     @media (max-width: 420px) {
       .detail-symbol { font-size: 43px; }
-      .detail-side-content { gap: 7px; padding: 9px; }
+      .detail-side-content { grid-template-columns: 1fr; gap: 7px; padding: 9px; }
+      .detail-hero-card,
+      .detail-nuclide-card,
+      .detail-facts-card,
+      .detail-story-card { grid-column: 1; }
       .detail-info-card { padding: 9px; }
       .detail-info-row { align-items: flex-start; flex-direction: column; gap: 2px; padding: 6px 0; }
       .detail-info-row .detail-info-value { max-width: 100%; text-align: left; }
@@ -6092,6 +6478,15 @@
               <label><input type="checkbox" data-element-field="name">Name</label>
               <label><input type="checkbox" data-element-field="mass">Atomic mass</label>
               <label><input type="checkbox" data-element-field="period">Period</label>
+              <label><input type="checkbox" data-element-field="group">Group</label>
+              <label><input type="checkbox" data-element-field="category">Category</label>
+              <label><input type="checkbox" data-element-field="shells">Electron shells</label>
+              <label><input type="checkbox" data-element-field="valence">Valence electrons</label>
+              <label><input type="checkbox" data-element-field="configuration">Configuration</label>
+              <label><input type="checkbox" data-element-field="density">Density</label>
+              <label><input type="checkbox" data-element-field="electronegativity">Electronegativity</label>
+              <label><input type="checkbox" data-element-field="ionization">Ionization energy</label>
+              <label><input type="checkbox" data-element-field="radius">Atomic radius</label>
               <p class="tile-data-options-note">Symbol is always shown.</p>
             </fieldset>
           </details>
@@ -6103,6 +6498,12 @@
             <option value="radius">Atomic radius</option>
             <option value="electronegativity">Electronegativity</option>
             <option value="ionization">Ionization energy</option>
+            <option value="density">Density</option>
+            <option value="mass">Atomic mass</option>
+            <option value="valence">Valence electrons</option>
+            <option value="shells">Electron shells</option>
+            <option value="group">Group number</option>
+            <option value="category">Element category</option>
             <option value="groups">Metals and nonmetals</option>
           </select>
           <span class="periodic-trend-note" id="periodicTrendNote" role="status" aria-live="polite"></span>
@@ -7568,7 +7969,8 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.1.1</p><h2>Fixes<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>Added a reduce lag feature along with compacting the settings tab</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.2</p><h2>Improvements and New Features to the Periodic Table Tab<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Remodeled the element popups and added more heatmaps and customizations to the elements Used three.js for the atoms and made the spectrum more interactive. Added more facts to the element popup.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.1.1</p><h2>Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Added a reduce lag feature along with compacting the settings tab</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.0</p><h2>Improvements and New chemistry tools!<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Improved and updated the Learning Path, added a feature where you can share links for practice quizzes, added a Daily chemistry puzzle, improved Chema and the Virtual Lab, added added 1000+ more questions to the practice quiz and the learning path, and fixed mobile use. </p></article>
       <article class="molecule-card update-entry"><p>Version 3.0.1</p><h2>Bug Fix<span class="update-badge">MINOR UPDATE</span></h2><p>Bug fix to spectrum not showing and improved Virtual Lab (Beta 3)</p></article>
       <article class="molecule-card update-entry"><p>Version 3.0.0</p><h2>UI Overhaul, Switched Domains, and 16+ New Features<span class="update-badge">MAJOR UPDATE</span></h2><p>Switch between Middle School, High School, and College difficulty levels from the Welcome popup or quick-switch pill to scale tool defaults, sync settings through your Save Code, and customize which topics appear in your sidebar. Every tool, lesson, and section now has its own offline-friendly mini link on Chemicafe so you can bookmark pages, share links, and use browser Back and Forward buttons without 404 errors. The Chemical Library lets you inspect element, molecule, and ion formulas for molar mass, Lewis structures, and available 3D shapes; compound formulas remain reference-only. Type formulas faster with a Smart Formula Keyboard featuring quick-tap symbol chips (₂, ₃, ⁺, ⁻, →, ·) and auto-subscripts, slide open a Quick Reference Drawer during quizzes for polyatomic ions, solubility rules, and metric prefixes, toggle a color-coded Periodic Trends Heatmap (atomic radius, electronegativity, ionization energy, and metal/nonmetal groups), and print or export clean reference sheets and Virtual Lab logs. This update also adds nine new interactive tools and labs: a Formula Naming and Nomenclature Trainer, Gas Laws Piston Simulator (PV = nRT), Electron Configuration and Orbital Visualizer, Step-by-Step Dimensional Analysis Builder, Sig Figs and Scientific Notation Trainer, Redox and Oxidation Number Assigner, Solubility and Heating Curve Graphers, Galvanic Cell Builder, and a Virtual Flame Test and Mystery Unknown Lab inside the Virtual Lab Sandbox.</p></article>
@@ -9115,6 +9517,69 @@
       Ac:"10.1 g/cm³",Th:"11.7 g/cm³",Pa:"15.4 g/cm³",U:"19.1 g/cm³",Np:"20.5 g/cm³",Pu:"19.8 g/cm³",
       Am:"13.7 g/cm³",Cm:"13.5 g/cm³",Bk:"14.8 g/cm³",Cf:"15.1 g/cm³"
     };
+    const electronegativityBySymbol = {
+      H:2.20,Li:0.98,Na:0.93,K:0.82,Rb:0.82,Cs:0.79,Fr:0.70,
+      Be:1.57,Mg:1.31,Ca:1.00,Sr:0.95,Ba:0.89,Ra:0.90,
+      Sc:1.36,Y:1.22,La:1.10,Ce:1.12,Pr:1.13,Nd:1.14,Sm:1.17,Eu:1.20,Gd:1.20,Tb:1.10,Dy:1.22,Ho:1.23,Er:1.24,Tm:1.25,Yb:1.10,Lu:1.27,
+      Ti:1.54,Zr:1.33,Hf:1.30,V:1.63,Nb:1.60,Ta:1.50,Cr:1.66,Mo:2.16,W:2.36,Mn:1.55,Tc:1.90,Re:1.90,Fe:1.83,Ru:2.20,Os:2.20,Co:1.88,Rh:2.28,Ir:2.20,Ni:1.91,Pd:2.20,Pt:2.28,Cu:1.90,Ag:1.93,Au:2.54,Zn:1.65,Cd:1.69,Hg:2.00,
+      B:2.04,Al:1.61,Ga:1.81,In:1.78,Tl:1.62,C:2.55,Si:1.90,Ge:2.01,Sn:1.96,Pb:2.33,N:3.04,P:2.19,As:2.18,Sb:2.05,Bi:2.02,O:3.44,S:2.58,Se:2.55,Te:2.10,Po:2.00,F:3.98,Cl:3.16,Br:2.96,I:2.66,At:2.20,
+      He:0,Ne:0,Ar:0,Kr:3.00,Xe:2.60,Rn:2.20
+    };
+    const ionizationBySymbol = {
+      H:13.598,He:24.587,Li:5.392,Be:9.322,B:8.298,C:11.260,N:14.534,O:13.618,F:17.422,Ne:21.565,
+      Na:5.139,Mg:7.646,Al:5.986,Si:8.151,P:10.487,S:10.360,Cl:12.968,Ar:15.760,
+      K:4.341,Ca:6.113,Sc:6.561,Ti:6.828,V:6.746,Cr:6.767,Mn:7.434,Fe:7.902,Co:7.881,Ni:7.640,Cu:7.726,Zn:9.394,Ga:5.999,Ge:7.899,As:9.789,Se:9.752,Br:11.814,Kr:14.000,
+      Rb:4.177,Sr:5.695,Y:6.217,Zr:6.634,Nb:6.759,Mo:7.092,Tc:7.119,Ru:7.360,Rh:7.459,Pd:8.337,Ag:7.576,Cd:8.994,In:5.786,Sn:7.344,Sb:8.608,Te:9.010,I:10.451,Xe:12.130,
+      Cs:3.894,Ba:5.212,La:5.577,Ce:5.538,Pr:5.470,Nd:5.525,Sm:5.643,Eu:5.670,Gd:6.150,Tb:5.864,Dy:5.939,Ho:6.021,Er:6.108,Tm:6.184,Yb:6.254,Lu:5.426,Hf:6.825,Ta:7.549,W:7.864,Re:7.833,Os:8.438,Ir:8.967,Pt:8.959,Au:9.226,Hg:10.438,Tl:6.108,Pb:7.417,Bi:7.289,Po:8.417,At:9.317,Rn:10.748,
+      Fr:4.073,Ra:5.278,Ac:5.17,Th:6.307,Pa:5.89,U:6.194,Np:6.265,Pu:6.026,Am:5.991,Cm:5.991,Bk:6.197,Cf:6.281
+    };
+    const atomicRadiusBySymbol = {
+      H:53,He:31,Li:167,Be:112,B:87,C:67,N:56,O:48,F:42,Ne:38,
+      Na:190,Mg:145,Al:118,Si:111,P:98,S:88,Cl:79,Ar:71,
+      K:243,Ca:194,Sc:184,Ti:176,V:171,Cr:166,Mn:161,Fe:156,Co:152,Ni:149,Cu:145,Zn:142,Ga:136,Ge:125,As:114,Se:103,Br:94,Kr:88,
+      Rb:265,Sr:219,Y:212,Zr:206,Nb:198,Mo:190,Tc:183,Ru:178,Rh:173,Pd:169,Ag:165,Cd:161,In:156,Sn:145,Sb:133,Te:123,I:115,Xe:108,
+      Cs:298,Ba:253,La:195,Ce:185,Pr:185,Nd:185,Sm:185,Eu:185,Gd:180,Tb:175,Dy:175,Ho:175,Er:175,Tm:175,Yb:175,Lu:175,Hf:208,Ta:200,W:193,Re:188,Os:185,Ir:180,Pt:177,Au:174,Hg:171,Tl:156,Pb:154,Bi:143,Po:135,At:127,Rn:120,
+      Fr:270,Ra:233,Ac:215,Th:180,Pa:180,U:175,Np:175,Pu:175,Am:175,Cm:175,Bk:175,Cf:175
+    };
+    function densityNumeric(element) {
+      const text=elementDensities[element.symbol]||"";
+      const value=parseFloat(text);
+      return Number.isFinite(value)?value:null;
+    }
+    function shellPopulation(element) {
+      return typeof shellElectrons==="function"?shellElectrons(element):[];
+    }
+    function valenceElectronCount(element) {
+      const shells=shellPopulation(element);
+      return shells.length?shells[shells.length-1]:0;
+    }
+    function trendValue(element,mode) {
+      switch(mode) {
+        case "radius": return atomicRadiusBySymbol[element.symbol]||null;
+        case "electronegativity": return electronegativityBySymbol[element.symbol]||null;
+        case "ionization": return ionizationBySymbol[element.symbol]||null;
+        case "density": return densityNumeric(element);
+        case "mass": return Number(element.mass);
+        case "valence": return valenceElectronCount(element);
+        case "shells": return shellPopulation(element).length;
+        case "group": return element.group||null;
+        default: return null;
+      }
+    }
+    function formatTrendValue(element,mode,value) {
+      if(mode==="radius")return `${value} pm`;
+      if(mode==="electronegativity")return value.toFixed(2);
+      if(mode==="ionization")return `${value.toFixed(1)} eV`;
+      if(mode==="density")return `${value.toFixed(value<1?3:2)}`
+      if(mode==="mass")return `${Number(value).toFixed(Number.isInteger(value)?0:2)} u`;
+      if(mode==="valence")return `${value} valence`;
+      if(mode==="shells")return `${value} shells`;
+      if(mode==="group")return `G${value}`;
+      if(mode==="category") {
+        return element.category==="Reactive nonmetal"?"Nonmetal":element.category==="Metalloid"?"Metalloid":["Alkali metal","Alkaline earth metal","Transition metal","Post-transition metal","Lanthanide","Actinide"].includes(element.category)?"Metal":"Other";
+      }
+      return String(value);
+    }
     const elementOccurrences = {
       H:"Most hydrogen is bound in water and organic compounds; it is also abundant in stars and interstellar gas.",
       He:"Found in natural gas deposits and in trace amounts in air; much of Earth's helium comes from radioactive decay underground.",
@@ -9265,7 +9730,26 @@
         tile.style.gridRow = String(element.period);
         tile.style.setProperty("--tile-color", categoryColors[element.category]);
         tile.setAttribute("aria-label", `${element.number}, ${element.name}, ${element.category}`);
-        tile.innerHTML = `<span class="atomic-number">${element.number}</span><span class="element-symbol">${element.symbol}</span><span class="element-name">${element.name}</span><span class="element-mass">${element.mass} u</span><span class="element-position">P${element.period}</span>`;
+        const shells=shellPopulation(element);
+        const valence=shells.length?shells[shells.length-1]:0;
+        const density=densityNumeric(element);
+        tile.innerHTML = `
+          <span class="atomic-number">${element.number}</span>
+          <span class="element-symbol">${element.symbol}</span>
+          <span class="element-name">${element.name}</span>
+          <span class="element-mass">${element.mass} u</span>
+          <span class="element-position">P${element.period}</span>
+          <span class="element-group">G${element.group||"f"}</span>
+          <span class="element-category">${element.category}</span>
+          <span class="element-shells">${shells.length?shells.join("-"):"—"} shells</span>
+          <span class="element-valence">${valence} valence</span>
+          <span class="element-configuration">${element.configuration}</span>
+          <span class="element-density">${elementDensities[element.symbol]||"N/A"}</span>
+          <span class="element-electronegativity">${electronegativityBySymbol[element.symbol] ? electronegativityBySymbol[element.symbol].toFixed(2) : "—"} EN</span>
+          <span class="element-ionization">${ionizationBySymbol[element.symbol] ? `${ionizationBySymbol[element.symbol].toFixed(1)} eV` : "—"}</span>
+          <span class="element-radius">${atomicRadiusBySymbol[element.symbol] ? `${atomicRadiusBySymbol[element.symbol]} pm` : "—"}</span>
+          <span class="element-trend-value" hidden></span>
+        `;
         tile.addEventListener("click", () => selectElement(element.number));
         grid.append(tile);
       });
@@ -9280,6 +9764,12 @@
         radius:"Illustrative trend: larger toward the lower left.",
         electronegativity:"Illustrative trend: generally stronger toward the upper right.",
         ionization:"Illustrative trend: generally higher toward the upper right.",
+        density:"Detailed heatmap: density in g/cm³ or g/L.",
+        mass:"Detailed heatmap: standard atomic mass in u.",
+        valence:"Detailed heatmap: outer-shell electron count.",
+        shells:"Detailed heatmap: occupied principal electron shells.",
+        group:"Detailed heatmap: IUPAC group number 1–18.",
+        category:"Detailed heatmap: element family category.",
         groups:"Metals, metalloids, and nonmetals are colored separately."
       };
       if(!Object.hasOwn(trendNotes,mode))throw new Error(`Unknown periodic trend: ${mode}`);
@@ -9287,30 +9777,66 @@
       grid.dataset.trendMode=mode;
       grid.classList.toggle("trend-enabled",mode!=="none");
       document.getElementById("periodicTrendMode").value=mode;
-      document.getElementById("periodicTrendNote").textContent=translateValue(trendNotes[mode]);
+      let trendNote=trendNotes[mode];
+      if(["radius","electronegativity","ionization","density","mass","valence","shells","group"].includes(mode)) {
+        const values=elements.map(item=>trendValue(item,mode)).filter(item=>item!==null&&Number.isFinite(item));
+        if(values.length) {
+          const min=Math.min(...values),max=Math.max(...values);
+          trendNote+=` Range: ${formatTrendValue(elements.find(item=>trendValue(item,mode)===min)||elements[0],mode,min)} – ${formatTrendValue(elements.find(item=>trendValue(item,mode)===max)||elements[0],mode,max)}.`;
+        }
+      }
+      document.getElementById("periodicTrendNote").textContent=translateValue(trendNote);
       grid.querySelectorAll(".element").forEach(tile=>{
         const element=elements.find(item=>item.number===Number(tile.dataset.number));
         if(!element)throw new Error(`Periodic-table tile has no element data: ${tile.dataset.number}`);
+        const trendValueNode=tile.querySelector(".element-trend-value");
         if(mode==="none") {
           tile.style.removeProperty("--trend-color");
           tile.style.removeProperty("--trend-mix");
+          if(trendValueNode)trendValueNode.hidden=true;
           return;
         }
         let intensity;
         let color;
+        let valueLabel="";
         if(mode==="groups") {
           const category=element.category;
           color=["Alkali metal","Alkaline earth metal","Transition metal","Post-transition metal","Lanthanide","Actinide"].includes(category)
             ?"#42c7a2":category==="Metalloid"?"#efb94d":category==="Unknown"?"#98a2ad":"#75aef5";
           intensity=.55;
+          valueLabel=category==="Metalloid"?"Metalloid":["Unknown","Reactive nonmetal","Halogen","Noble gas"].includes(category)?"Nonmetal":"Metal";
+        } else if(mode==="category") {
+          const categoryIndex=["Alkali metal","Alkaline earth metal","Lanthanide","Actinide","Transition metal","Post-transition metal","Metalloid","Reactive nonmetal","Halogen","Noble gas","Unknown"].indexOf(element.category);
+          const categoryColors={
+            "Alkali metal":"#ef7a73","Alkaline earth metal":"#f1a45e","Lanthanide":"#cf78a6","Actinide":"#c68178",
+            "Transition metal":"#6fc4c8","Post-transition metal":"#75a7d9","Metalloid":"#d5b34a","Reactive nonmetal":"#79b86b",
+            "Halogen":"#61cf91","Noble gas":"#b58ce0","Unknown":"#98a2ad"
+          };
+          intensity=categoryIndex>=0?(categoryIndex+1)/11:.5;
+          color=categoryColors[element.category]||"#98a2ad";
+          valueLabel=element.category.replace("Reactive ","").replace(" metal","");
         } else {
-          const towardUpperRight=(element.group-1)/17*.52+(7-element.period)/6*.48;
-          intensity=mode==="radius"?1-towardUpperRight:towardUpperRight;
-          const hue=210-intensity*205;
-          color=`hsl(${hue} 76% 48%)`;
+          const value=trendValue(element,mode);
+          if(value===null) {
+            intensity=.5;
+            color="#98a2ad";
+            valueLabel="N/A";
+          } else {
+            const values=elements.map(item=>trendValue(item,mode)).filter(item=>item!==null&&Number.isFinite(item));
+            const min=Math.min(...values);
+            const max=Math.max(...values);
+            intensity=max>min?(value-min)/(max-min):.5;
+            const hue=210-intensity*205;
+            color=`hsl(${hue} 76% 48%)`;
+            valueLabel=formatTrendValue(element,mode,value);
+          }
         }
         tile.style.setProperty("--trend-color",color);
         tile.style.setProperty("--trend-mix",`${Math.round(20+intensity*52)}%`);
+        if(trendValueNode) {
+          trendValueNode.textContent=valueLabel;
+          trendValueNode.hidden=false;
+        }
       });
     }
 
@@ -9342,7 +9868,7 @@
 
     const tileDensityStorageKey = "Chemicafe-element-tile-density-v1";
     const tileFieldsStorageKey = "Chemicafe-element-tile-fields-v1";
-    const tileFieldNames = ["number", "name", "mass", "period"];
+    const tileFieldNames = ["number","name","mass","period","group","category","shells","valence","configuration","density","electronegativity","ionization","radius"];
     const presetTileFields = {
       minimal: ["number"],
       full: tileFieldNames
@@ -9454,59 +9980,71 @@
           <div class="detail-top">
             <div class="detail-identity">
               <span class="detail-number">${element.number}</span>
-              <h2 class="detail-symbol" id="detailSymbol">${element.symbol}</h2>
-              <div>
-            <div class="detail-kicker">${element.category} · ${isFBlock ? "f-block" : `group ${element.group}`}</div>
-            <div class="detail-name">${element.name}</div>
+              <div class="detail-symbol-block">
+                <h2 class="detail-symbol" id="detailSymbol">${element.symbol}</h2>
+                <div>
+                  <div class="detail-kicker">${element.category}</div>
+                  <div class="detail-name">${element.name}</div>
+                </div>
               </div>
             </div>
-            <button class="detail-close" type="button" aria-label="Close element details">×</button>
+            <div class="detail-header-actions">
+              <button class="detail-copy" type="button" id="detailCopySymbol" aria-label="Copy element symbol" title="Copy symbol">${element.symbol}</button>
+              <button class="detail-close" type="button" aria-label="Close element details">×</button>
+            </div>
           </div>
           <div class="detail-side-content">
-            <section class="detail-info-card" aria-label="Element facts">
-              <div class="detail-info-row"><span class="detail-info-label">Type</span><span class="detail-info-value">${element.category}</span></div>
-              <div class="detail-info-row"><span class="detail-info-label">Group / period</span><span class="detail-info-value">${element.group || "f-block"} / ${period}</span></div>
-              <div class="detail-info-row"><span class="detail-info-label">Atomic mass</span><span class="detail-info-value">${element.mass}</span></div>
-              <div class="detail-info-row"><span class="detail-info-label">Density</span><span class="detail-info-value">${elementDensities[element.symbol] || (element.number > 103 ? "Not reliably measured" : "Data unavailable")}</span></div>
-              <div class="detail-info-row"><span class="detail-info-label">Configuration</span><span class="detail-info-value">${element.configuration}</span></div>
+            <section class="detail-hero-card" aria-label="Element summary">
+              <div class="detail-position-grid">
+                <div><span>Atomic number</span><strong>${element.number}</strong></div>
+                <div><span>Position</span><strong>${isFBlock ? "f-block" : `Group ${element.group}`} · P${period}</strong></div>
+                <div><span>Atomic mass</span><strong>${element.mass} u</strong></div>
+              </div>
               <div class="detail-particle-stats">
                 <div><b>${element.number}</b><span>Protons</span></div>
                 <div><b class="atom-neutrons"></b><span>Neutrons</span></div>
                 <div><b class="atom-electrons"></b><span>Electrons</span></div>
               </div>
             </section>
-            <section class="detail-info-card" aria-label="Isotope and ion settings">
+            <section class="detail-info-card detail-nuclide-card" aria-label="Isotope and ion settings">
+              <div class="detail-card-heading"><span>Nuclide tools</span><small>Adjust the model</small></div>
               <div class="nuclide-controls">
                 <div class="nuclide-field">
-                  <label for="isotopeSelect">Choose an isotope</label>
+                  <label for="isotopeSelect">Isotope</label>
                   <select id="isotopeSelect" aria-label="Select isotope"></select>
                 </div>
                 <div class="nuclide-field">
-                  <label for="chargeSelect">Common ion charge</label>
+                  <label for="chargeSelect">Ion charge</label>
                   <select id="chargeSelect" aria-label="Select ion charge"></select>
                 </div>
               </div>
             </section>
-            <section class="detail-info-card" aria-label="Occurrence and notable fact">
+            <section class="detail-info-card detail-facts-card" aria-label="Element facts">
+              <div class="detail-card-heading"><span>Key facts</span><small>Quick reference</small></div>
+              <div class="detail-info-row"><span class="detail-info-label">Electron configuration</span><span class="detail-info-value">${element.configuration}</span></div>
+              <div class="detail-info-row"><span class="detail-info-label">Density</span><span class="detail-info-value">${elementDensities[element.symbol] || (element.number > 103 ? "Not reliably measured" : "Data unavailable")}</span></div>
               <p class="detail-extra-copy"><strong>Where it occurs</strong>${elementOccurrence(element)}</p>
-              <p class="detail-extra-copy"><strong>Notable fact</strong>${elementFact(element)}</p>
-              <p class="nuclide-note">Densities are approximate; gas values are at STP (0 °C and 1 atm).</p>
             </section>
-            <p class="nuclide-note">Common isotopes and typical monatomic ion charges; lists are representative, not exhaustive.</p>
-            <p class="detail-description">${element.name} is element ${element.number} on the periodic table, part of the ${element.category.toLowerCase()} family.</p>
+            <section class="detail-story-card" aria-label="Notable fact">
+              <span class="detail-story-kicker">Notable fact</span>
+              <p>${elementFact(element)}</p>
+            </section>
           </div>
         </aside>
         <section class="atom-section" aria-label="Interactive atom model">
           <div class="atom-heading">
-            <div><h3 class="atom-view-title">Atomic structure</h3><div class="atom-caption">Interactive shell model · not to scale</div></div>
-            <div class="atom-controls">
+            <div>
+              <span class="atom-heading-kicker">${element.symbol} · Element explorer</span>
+              <h3 class="atom-view-title">Atomic structure</h3>
+              <div class="atom-caption">Interactive shell model · not to scale</div>
+            </div>
+            <div class="detail-element-nav" aria-label="Navigate elements">
+              <button type="button" id="detailPreviousElement" aria-label="Previous element" title="Previous element">←</button>
+              <span>${element.number} / 118</span>
+              <button type="button" id="detailNextElement" aria-label="Next element" title="Next element">→</button>
               <label class="orbital-picker" hidden>Orbital
                 <select class="orbital-select" aria-label="Select orbital"></select>
               </label>
-              <button type="button" class="atom-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-              <button type="button" class="atom-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-              <button type="button" class="atom-pause" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
-              <button type="button" class="atom-reset" aria-label="Reset model view" title="Reset view">↺</button>
             </div>
           </div>
           <div class="atom-canvas-wrap">
@@ -9514,9 +10052,16 @@
             <span class="atom-hint">Drag to rotate · scroll to zoom</span>
             <span class="atom-stage-caption">Nucleus + electron shells</span>
             <span class="spectrum-note" hidden></span>
+            <input class="spectrum-slider" id="spectrumSlider" type="range" min="-1" max="1" step="0.01" value="0" aria-label="Slide the visible spectrum" hidden>
+            <div class="spectrum-tooltip" id="spectrumTooltip" role="tooltip" hidden></div>
           </div>
           <div class="atom-stage-footer">
-            <div class="atom-controls"><button type="button" class="atom-pause" aria-label="Pause animation" title="Pause animation">Ⅱ</button></div>
+            <div class="atom-controls">
+              <button type="button" class="atom-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" class="atom-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" class="atom-pause" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
+              <button type="button" class="atom-reset" aria-label="Reset model view" title="Reset view">↺</button>
+            </div>
             <nav class="atom-dock" aria-label="Atom display mode">
               <button type="button" class="atom-view-button" data-view="structure" aria-pressed="true">Structure</button>
               <button type="button" class="atom-view-button" data-view="orbitals" aria-pressed="false">Orbitals</button>
@@ -9535,6 +10080,24 @@
       if (!dialog.open) dialog.showModal();
       document.querySelector(".detail-close").focus();
       document.querySelector(".detail-close").addEventListener("click", () => dialog.close());
+      document.getElementById("detailCopySymbol").addEventListener("click", async event=>{
+        const button=event.currentTarget;
+        try {
+          await navigator.clipboard.writeText(element.symbol);
+          button.textContent="✓";
+          button.setAttribute("aria-label",`${element.symbol} copied`);
+          window.setTimeout(()=>{button.textContent=element.symbol;button.setAttribute("aria-label","Copy element symbol");},900);
+        } catch {
+          button.textContent=element.symbol;
+          button.title=`Symbol: ${element.symbol}`;
+        }
+      });
+      document.getElementById("detailPreviousElement").addEventListener("click",()=>{
+        selectElement(number===1?118:number-1);
+      });
+      document.getElementById("detailNextElement").addEventListener("click",()=>{
+        selectElement(number===118?1:number+1);
+      });
       const isotopeSelect = document.getElementById("isotopeSelect");
       const representativeMass = Math.round(element.mass);
       const listedMasses = commonIsotopes[element.symbol] || [representativeMass];
@@ -9735,11 +10298,10 @@
     let atomPointer = null;
     let atomResizeObserver = null;
     let atomView = "structure";
+    let atomThreeModulePromise = null;
     let spectrumAbortController = null;
     const spectrumCache = new Map();
-    const spectrumApiUnavailable = location.protocol === "file:"
-      || location.hostname === "chemicafe.org"
-      || location.hostname === "www.chemicafe.org";
+    const spectrumApiUnavailable = location.protocol === "file:";
     document.getElementById("detailDialog").addEventListener("close", () => {
       cancelAnimationFrame(atomFrame);
       atomFrame = 0;
@@ -9843,7 +10405,7 @@
 
     function sampleOrbital(orbital, seed) {
       const random = createRandomGenerator(seed);
-      const pointCount = 1500;
+      const pointCount = 2800;
       let maxDensity = 0;
       for (let index = 0; index < 720; index++) {
         const z = 1 - 2 * (index + .5) / 720;
@@ -9982,12 +10544,581 @@
       return `https://physics.nist.gov/cgi-bin/ASD/lines1.pl?${params}`;
     }
 
-    function initializeAtomModel(element, massNumber, charge) {
+    async function initializeAtomModel(element, massNumber, charge) {
       if (spectrumAbortController) spectrumAbortController.abort();
       spectrumAbortController = null;
       const canvas = document.querySelector(".atom-canvas");
-      const context = canvas.getContext("2d");
       const dialog = document.getElementById("detailDialog");
+      const electronCount = element.number - charge;
+      const shellCounts = distributeElectrons(shellElectrons(element), electronCount);
+      const neutronCount = Math.max(0, massNumber - element.number);
+      const shellCount = document.getElementById("shellCount");
+      shellCount.textContent = `Shells ${shellCounts.length ? shellCounts.join(" · ") : "none"}`;
+      document.querySelectorAll(".atom-protons").forEach(node => { node.textContent = element.number; });
+      document.querySelectorAll(".atom-neutrons").forEach(node => { node.textContent = neutronCount; });
+      document.querySelectorAll(".atom-electrons").forEach(node => { node.textContent = electronCount; });
+      const chargeSuffix = charge > 0 ? (charge === 1 ? "⁺" : `${charge}⁺`) : charge < 0 ? (charge === -1 ? "⁻" : `${Math.abs(charge)}⁻`) : "";
+      document.querySelector(".atom-charge-label").textContent = charge ? `${element.symbol}${chargeSuffix} ion` : "Neutral atom";
+      canvas.setAttribute("aria-label", `${element.name}-${massNumber}${charge ? ` ion, charge ${charge > 0 ? "+" : ""}${charge}` : " atom"} with ${element.number} protons, ${neutronCount} neutrons and ${electronCount} electrons`);
+
+      atomPaused = false;
+      atomAnimationTime = 0;
+      atomLastFrameTime = null;
+      atomRotation = {x: -.28, y: .45};
+      atomZoom = 1;
+      atomView = "structure";
+      cancelAnimationFrame(atomFrame);
+
+      let THREE;
+      try {
+        THREE = atomThreeModulePromise || (atomThreeModulePromise = import("./vendor/three.module.js"));
+        THREE = await THREE;
+      } catch (error) {
+        console.error("Could not load Three.js for the atom viewer.", error);
+        document.querySelector(".atom-caption").textContent = "3D renderer unavailable";
+        return;
+      }
+
+      if (atomResizeObserver) atomResizeObserver.disconnect();
+      const bounds = canvas.getBoundingClientRect();
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: "high-performance"});
+      } catch (error) {
+        console.error("Could not start the Three.js atom renderer.", error);
+        document.querySelector(".atom-caption").textContent = "WebGL unavailable";
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(Math.max(1, bounds.width), Math.max(1, bounds.height), false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x101712, 0.055);
+      const camera = new THREE.PerspectiveCamera(38, Math.max(1, bounds.width) / Math.max(1, bounds.height), 0.1, 100);
+      camera.position.set(0, 0, 8.7);
+      scene.add(new THREE.AmbientLight(0xa9b7ad, 1.4));
+      const keyLight = new THREE.DirectionalLight(0xe8ffd0, 3.2);
+      keyLight.position.set(4, 5, 7);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0x78b8ff, 18, 18);
+      rimLight.position.set(-5, -2, 4);
+      scene.add(rimLight);
+
+      const root = new THREE.Group();
+      root.rotation.set(atomRotation.x, atomRotation.y, 0);
+      scene.add(root);
+      const structureRoot = new THREE.Group();
+      const orbitalRoot = new THREE.Group();
+      const spectrumRoot = new THREE.Group();
+      root.add(structureRoot, orbitalRoot, spectrumRoot);
+
+      const nucleonCount = element.number + neutronCount;
+      const visualNucleonCount = THREE.MathUtils.clamp(
+        8 + Math.round(nucleonCount * 0.17),
+        9,
+        34
+      );
+      const nucleusRadius = THREE.MathUtils.clamp(
+        0.34 + Math.cbrt(nucleonCount) * 0.018,
+        0.42,
+        0.58
+      );
+      const nucleonRadius = THREE.MathUtils.clamp(nucleusRadius * 0.19, 0.075, 0.112);
+      const protonVisualCount = Math.round(visualNucleonCount * element.number / nucleonCount);
+      for (let index = 0; index < visualNucleonCount; index++) {
+        const y = 1 - (index / Math.max(visualNucleonCount - 1, 1)) * 2;
+        const ringRadius = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = Math.PI * (3 - Math.sqrt(5)) * index + 0.37;
+        const radial = 0.76 * Math.cbrt((index + 0.5) / visualNucleonCount);
+        const position = new THREE.Vector3(
+          Math.cos(theta) * ringRadius * nucleusRadius * radial,
+          y * nucleusRadius * radial,
+          Math.sin(theta) * ringRadius * nucleusRadius * radial
+        );
+        const clusteredIndex = (index * 7 + index * index) % visualNucleonCount;
+        const proton = clusteredIndex < protonVisualCount;
+        const nucleon = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(nucleonRadius, 2),
+          new THREE.MeshPhysicalMaterial({
+            color: proton ? 0xe95f63 : 0x6e9aff,
+            emissive: proton ? 0x7d171b : 0x1d3e86,
+            emissiveIntensity: 0.48,
+            roughness: 0.22,
+            metalness: 0.03,
+            clearcoat: 0.9,
+            clearcoatRoughness: 0.16
+          })
+        );
+        nucleon.position.copy(position);
+        structureRoot.add(nucleon);
+      }
+
+      const shellObjects = [];
+      const electronObjects = [];
+      shellCounts.forEach((count, shellIndex) => {
+        const radius = 1.12 + shellIndex * 0.68;
+        const ringMaterial = new THREE.MeshBasicMaterial({
+          color: 0x74b7ef,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false
+        });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.012, 8, 128), ringMaterial);
+        ring.rotation.set(0.82, 0, shellIndex * 0.035);
+        structureRoot.add(ring);
+        shellObjects.push({ring, radius, count, shellIndex});
+        for (let electron = 0; electron < count; electron++) {
+          const electronMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.072, 18, 14),
+            new THREE.MeshPhysicalMaterial({
+              color: 0x87efff,
+              emissive: 0x39bfe5,
+              emissiveIntensity: 2.8,
+              roughness: 0.12,
+              metalness: 0.02,
+              clearcoat: 1
+            })
+          );
+          electronMesh.userData = {electron, count, shellIndex, radius};
+          structureRoot.add(electronMesh);
+          electronObjects.push(electronMesh);
+        }
+      });
+
+      const availableOrbitals = orbitalChoices(element, electronCount);
+      const orbitalSelect = document.querySelector(".orbital-select");
+      orbitalSelect.replaceChildren();
+      availableOrbitals.forEach(orbital => {
+        const option = document.createElement("option");
+        option.value = orbital.label;
+        option.textContent = `${orbital.label} · ${orbital.occupancy} e⁻`;
+        orbitalSelect.append(option);
+      });
+      const preferredType = ["f", "d", "p", "s"].find(type => availableOrbitals.some(orbital => orbital.type === type && orbital.active));
+      let selectedOrbital = preferredType
+        ? [...availableOrbitals].reverse().find(orbital => orbital.type === preferredType)
+        : availableOrbitals[availableOrbitals.length - 1] || null;
+      let orbitalPoints = [];
+      let orbitalPointCloud = null;
+      let orbitalGlow = null;
+
+      const rebuildOrbital = () => {
+        if (orbitalPointCloud) {
+          orbitalRoot.remove(orbitalPointCloud);
+          orbitalPointCloud.geometry.dispose();
+          orbitalPointCloud.material.dispose();
+          orbitalPointCloud = null;
+        }
+        if (orbitalGlow) {
+          orbitalRoot.remove(orbitalGlow);
+          orbitalGlow.geometry.dispose();
+          orbitalGlow.material.dispose();
+          orbitalGlow = null;
+        }
+        if (!selectedOrbital) return;
+        orbitalPoints = sampleOrbital(selectedOrbital, element.number * 101 + selectedOrbital.principal * 13 + selectedOrbital.label.length);
+        const positions = new Float32Array(orbitalPoints.length * 3);
+        orbitalPoints.forEach((point, index) => {
+          positions[index * 3] = point.x * 4.6;
+          positions[index * 3 + 1] = point.y * 4.6;
+          positions[index * 3 + 2] = point.z * 4.6;
+        });
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        const glowGeometry = new THREE.BufferGeometry();
+        glowGeometry.setAttribute("position", new THREE.BufferAttribute(positions.slice(), 3));
+        const material = new THREE.PointsMaterial({
+          color: 0x87efff,
+          size: 0.095,
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const glowMaterial = new THREE.PointsMaterial({
+          color: 0x55cfff,
+          size: 0.19,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        orbitalPointCloud = new THREE.Points(geometry, material);
+        orbitalRoot.add(orbitalPointCloud);
+        orbitalGlow = new THREE.Points(glowGeometry, glowMaterial);
+        orbitalRoot.add(orbitalGlow);
+      };
+      if (selectedOrbital) orbitalSelect.value = selectedOrbital.label;
+      orbitalSelect.disabled = !selectedOrbital;
+      rebuildOrbital();
+      orbitalSelect.onchange = () => {
+        selectedOrbital = availableOrbitals.find(orbital => orbital.label === orbitalSelect.value) || null;
+        rebuildOrbital();
+        document.querySelector(".atom-stage-caption").textContent = selectedOrbital
+          ? `${selectedOrbital.label} · ${selectedOrbital.occupancy} e⁻ · angular form`
+          : "No electrons in this ion";
+      };
+      if (selectedOrbital) document.querySelector(".atom-stage-caption").textContent = `${selectedOrbital.label} · ${selectedOrbital.occupancy} e⁻ · angular form`;
+
+      const starGeometry = new THREE.BufferGeometry();
+      const random = createRandomGenerator(element.number * 1009 + massNumber * 31 + 7);
+      const starPositions = new Float32Array(420 * 3);
+      for (let index = 0; index < 420; index++) {
+        const radius = 5 + random() * 8;
+        const theta = random() * Math.PI * 2;
+        const y = (random() - 0.5) * 8;
+        starPositions[index * 3] = Math.cos(theta) * radius;
+        starPositions[index * 3 + 1] = y;
+        starPositions[index * 3 + 2] = Math.sin(theta) * radius - 4;
+      }
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      const starField = new THREE.Points(starGeometry, new THREE.PointsMaterial({
+        color: 0xbfd6c4,
+        size: 0.018,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false
+      }));
+      scene.add(starField);
+
+      const buildSpectrum = wavelengthData => {
+        while (spectrumRoot.children.length) {
+          const child = spectrumRoot.children.pop();
+          child.geometry?.dispose();
+          child.material?.dispose();
+        }
+        const makeSpectrumLabel = (text,x) => {
+          const labelCanvas=document.createElement("canvas");
+          labelCanvas.width=128;
+          labelCanvas.height=32;
+          const labelContext=labelCanvas.getContext("2d");
+          labelContext.clearRect(0,0,labelCanvas.width,labelCanvas.height);
+          labelContext.fillStyle="#b4c0b5";
+          labelContext.font="700 18px system-ui, sans-serif";
+          labelContext.textAlign="center";
+          labelContext.textBaseline="middle";
+          labelContext.fillText(text,64,16);
+          const texture=new THREE.CanvasTexture(labelCanvas);
+          texture.colorSpace=THREE.SRGBColorSpace;
+          const label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+          label.position.set(x,-1.58,0.12);
+          label.scale.set(.72,.18,1);
+          spectrumRoot.add(label);
+        };
+        const spectrumBack = new THREE.Mesh(
+          new THREE.PlaneGeometry(10.2, 2.15),
+          new THREE.MeshBasicMaterial({color: 0x101512, transparent: true, opacity: 0.92, side: THREE.DoubleSide})
+        );
+        spectrumBack.position.set(0, 0, -0.2);
+        spectrumRoot.add(spectrumBack);
+        for (let wavelength = 380; wavelength <= 700; wavelength += 20) {
+          const x = -5 + (wavelength - 380) / 320 * 10;
+          const tick = new THREE.Mesh(
+            new THREE.BoxGeometry(0.012, 0.12, 0.012),
+            new THREE.MeshBasicMaterial({color: 0x86918a, transparent: true, opacity: 0.55})
+          );
+          tick.position.set(x, -1.22, 0.05);
+          spectrumRoot.add(tick);
+          if (wavelength % 40 === 0)makeSpectrumLabel(String(wavelength),x);
+        }
+        const normalizedLines = wavelengthData.map((line,index)=>{
+          if(typeof line==="number")return {wavelength:line,intensity:0.7,kind:"curated",index};
+          return {wavelength:Number(line.wavelength),intensity:Number.isFinite(line.intensity)?line.intensity:0.7,kind:line.kind||"reference",index};
+        }).filter(line=>Number.isFinite(line.wavelength)&&line.wavelength>=380&&line.wavelength<=700)
+          .sort((a,b)=>a.wavelength-b.wavelength);
+        const maxIntensity=Math.max(...normalizedLines.map(line=>line.intensity),1);
+        normalizedLines.forEach((line,index) => {
+          const wavelength=line.wavelength;
+          const x = -5 + (wavelength - 380) / 320 * 10;
+          const color = new THREE.Color(wavelengthColor(wavelength));
+          const relativeHeight=0.46+0.54*(line.intensity/maxIntensity);
+          const height=2.42*relativeHeight;
+          const lineMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(normalizedLines.length>180?0.018:0.025, height, 0.025),
+            new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.92})
+          );
+          lineMesh.position.set(x, -1.16+height/2, 0.12);
+          lineMesh.userData.spectrumWavelength=wavelength;
+          lineMesh.userData.spectrumIntensity=line.intensity;
+          lineMesh.userData.spectrumKind=line.kind;
+          spectrumRoot.add(lineMesh);
+          const glow = new THREE.Mesh(
+            new THREE.PlaneGeometry(normalizedLines.length>180?0.08:0.14, height),
+            new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending})
+          );
+          glow.position.copy(lineMesh.position);
+          spectrumRoot.add(glow);
+        });
+      };
+
+      const spectrumKey = `${element.symbol}:${charge < 0 ? 0 : charge}`;
+      let spectrumRecord = spectrumCache.get(spectrumKey) || null;
+      const knownSpectrum = charge === 0 ? visibleEmissionLines[element.symbol] : null;
+      const initialWavelengths = spectrumRecord?.lines
+        || (knownSpectrum ? knownSpectrum.wavelengths : []);
+      buildSpectrum(initialWavelengths);
+
+      async function loadSpectrum() {
+        if (charge < 0) {
+          buildSpectrum([]);
+          renderSpectrumNote(element, charge, "Negative-ion lines are not queried here; the NIST link opens neutral-atom data.");
+          return;
+        }
+        if (spectrumRecord) {
+          buildSpectrum(spectrumRecord.lines);
+          renderSpectrumNote(element, charge, `NIST ASD · ${spectrumRecord.lines.length} visible reference lines.`);
+          return;
+        }
+        if (spectrumApiUnavailable) {
+          renderSpectrumNote(element, charge, knownSpectrum
+            ? `${knownSpectrum.source} · curated wavelengths; live NIST data is unavailable on static hosting.`
+            : "Live NIST data is unavailable on static hosting; use the external line-list link.");
+          return;
+        }
+        renderSpectrumNote(element, charge, "Loading verified reference wavelengths from NIST ASD…");
+        try {
+          const species = `${element.symbol} ${romanNumeral(charge + 1)}`;
+          const controller = new AbortController();
+          spectrumAbortController = controller;
+          const response = await fetch(`/api/spectrum?species=${encodeURIComponent(species)}`,{signal:controller.signal});
+          if (!response.ok) throw new Error(`Spectrum API returned HTTP ${response.status}`);
+          const html = await response.text();
+          const documentData = new DOMParser().parseFromString(html,"text/html");
+          const normalizeCellText=text=>text.replace(/\u00a0/g," ").replace(/\s+/g," ").trim();
+          const lineTable=[...documentData.querySelectorAll("table")].find(table =>
+            [...table.rows].some(row=>[...row.cells].some(cell=>normalizeCellText(cell.textContent).toLowerCase().includes("observed wavelength")))
+          );
+          const lines=[];
+          if(lineTable) {
+            const rows=[...lineTable.rows];
+            const headerIndex=rows.findIndex(row=>[...row.cells].some(cell=>normalizeCellText(cell.textContent).toLowerCase().includes("observed wavelength")));
+            if(headerIndex>=0) {
+              const headers=[...rows[headerIndex].cells].map(cell=>normalizeCellText(cell.textContent).toLowerCase());
+              const observedIndex=headers.findIndex(header=>header.includes("observed wavelength"));
+              const ritzIndex=headers.findIndex(header=>header.includes("ritz wavelength"));
+              const intensityIndex=headers.findIndex(header=>header.includes("rel.")||header.includes("intens"));
+              for(const row of rows.slice(headerIndex+1)) {
+                const cells=[...row.cells];
+                const observed=Number.parseFloat(normalizeCellText(cells[observedIndex]?.textContent||"").replace(/,/g,""));
+                const ritz=Number.parseFloat(normalizeCellText(cells[ritzIndex]?.textContent||"").replace(/,/g,""));
+                const wavelength=Number.isFinite(observed)?observed:ritz;
+                const rawIntensity=intensityIndex>=0?normalizeCellText(cells[intensityIndex]?.textContent||"").replace(/,/g,""):"";
+                const intensityMatch=rawIntensity.match(/\d+(?:\.\d+)?/);
+                const intensity=intensityMatch?Number.parseFloat(intensityMatch[0]):0.7;
+                if(Number.isFinite(wavelength)&&wavelength>=380&&wavelength<=700) {
+                  lines.push({wavelength,intensity:Number.isFinite(intensity)?intensity:0.7,kind:Number.isFinite(observed)?"observed":"Ritz"});
+                }
+              }
+            }
+          }
+          const uniqueLines=[...new Map(lines.map(line=>[line.wavelength.toFixed(3),line])).values()].sort((a,b)=>a.wavelength-b.wavelength);
+          spectrumRecord={lines:uniqueLines};
+          spectrumCache.set(spectrumKey, spectrumRecord);
+          buildSpectrum(uniqueLines);
+          renderSpectrumNote(element, charge, uniqueLines.length
+            ? `NIST ASD · ${uniqueLines.length} visible observed/Ritz lines in air.`
+            : "NIST ASD returned no visible lines for this species.");
+        } catch (error) {
+          console.error("Unable to load atom spectrum.", error);
+          renderSpectrumNote(element, charge, "NIST data could not be loaded; showing the available reference subset.");
+        }
+      }
+
+      structureRoot.visible = true;
+      orbitalRoot.visible = false;
+      spectrumRoot.visible = false;
+      setAtomView("structure", element);
+      let spectrumOffset = 0;
+      const spectrumSlider = document.getElementById("spectrumSlider");
+      if (spectrumSlider) {
+        spectrumSlider.value = "0";
+        spectrumSlider.oninput = () => {
+          spectrumOffset = -Number(spectrumSlider.value) * 2.35;
+          root.position.x = spectrumOffset;
+          if (atomPaused) renderer.render(scene, camera);
+        };
+      }
+
+      const setView = view => {
+        atomView = view;
+        structureRoot.visible = view === "structure";
+        orbitalRoot.visible = view === "orbitals";
+        spectrumRoot.visible = view === "spectrum";
+        const wrap = canvas.closest(".atom-canvas-wrap");
+        wrap.dataset.view = view;
+        if (spectrumSlider) spectrumSlider.hidden = view !== "spectrum";
+        const tooltip=document.getElementById("spectrumTooltip");
+        if(view !== "spectrum"&&tooltip)tooltip.hidden=true;
+        const hint = wrap.querySelector(".atom-hint");
+        if (view === "spectrum") {
+          spectrumOffset = 0;
+          if (spectrumSlider) spectrumSlider.value = "0";
+          hint.textContent = "Drag left or right to slide the spectrum";
+          atomRotation = {x:0,y:0};
+          atomZoom = 1;
+          camera.position.set(0,0,8.7);
+          root.rotation.set(0,0,0);
+          root.position.x = 0;
+          root.scale.setScalar(1);
+          renderer.render(scene,camera);
+        } else {
+          hint.textContent = "Drag to rotate · scroll to zoom";
+        }
+        setAtomView(view, element);
+        canvas.setAttribute("aria-label", `${element.name} ${view} visualization`);
+        if (view === "spectrum") loadSpectrum();
+      };
+
+      const spectrumRaycaster = new THREE.Raycaster();
+      const spectrumPointer = new THREE.Vector2();
+      const spectrumTooltip = document.getElementById("spectrumTooltip");
+
+      function updateSpectrumTooltip(event) {
+        if(atomView !== "spectrum"||!spectrumTooltip)return;
+        const bounds = canvas.getBoundingClientRect();
+        if(!bounds.width||!bounds.height)return;
+        spectrumPointer.x=((event.clientX-bounds.left)/bounds.width)*2-1;
+        spectrumPointer.y=-((event.clientY-bounds.top)/bounds.height)*2+1;
+        spectrumRaycaster.setFromCamera(spectrumPointer,camera);
+        scene.updateMatrixWorld(true);
+        const hit=spectrumRaycaster.intersectObjects(spectrumRoot.children,true)
+          .find(intersection=>Number.isFinite(intersection.object.userData.spectrumWavelength));
+        if(!hit) {
+          spectrumTooltip.hidden=true;
+          return;
+        }
+        const wavelength=hit.object.userData.spectrumWavelength;
+        const kind=hit.object.userData.spectrumKind||"reference";
+        spectrumTooltip.innerHTML=`<strong>${wavelength.toFixed(wavelength%1===0?0:3)} nm</strong><span>${kind}</span>`;
+        const wrap=bounds;
+        const tooltipX=event.clientX-wrap.left;
+        const tooltipY=event.clientY-wrap.top;
+        spectrumTooltip.style.left=`${THREE.MathUtils.clamp(tooltipX,48,wrap.width-48)}px`;
+        spectrumTooltip.style.top=`${Math.max(62,tooltipY-10)}px`;
+        spectrumTooltip.hidden=false;
+      }
+
+      let lastFrameTime = null;
+      const draw = time => {
+        if (!canvas.isConnected || !dialog.open) {
+          cancelAnimationFrame(atomFrame);
+          return;
+        }
+        const delta = lastFrameTime === null ? 0 : Math.min((time - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = time;
+        if (!atomPaused) atomAnimationTime += delta;
+
+        if (atomView === "spectrum") {
+          root.rotation.set(0,0,0);
+          root.position.x = spectrumOffset;
+          root.scale.setScalar(1);
+        } else {
+          root.rotation.x = atomRotation.x;
+          root.rotation.y = atomRotation.y;
+          root.position.x = 0;
+          root.scale.setScalar(atomZoom);
+        }
+        starField.rotation.y = atomAnimationTime * 0.006;
+
+        if (!atomPaused && atomView !== "spectrum") atomRotation.y += atomView === "structure" ? 0.105 * delta : 0.055 * delta;
+        electronObjects.forEach(electron => {
+          const data = electron.userData;
+          const angle = atomAnimationTime * (0.32 / (1 + data.shellIndex * 0.12))
+            + data.electron / data.count * Math.PI * 2
+            + data.shellIndex * 0.41;
+          const tilt = 0.82;
+          electron.position.set(
+            Math.cos(angle) * data.radius,
+            Math.sin(angle) * data.radius * Math.cos(tilt),
+            Math.sin(angle) * data.radius * Math.sin(tilt)
+          );
+        });
+        orbitalRoot.rotation.y = atomAnimationTime * 0.025;
+        renderer.render(scene, camera);
+        atomFrame = atomPaused ? 0 : requestAnimationFrame(draw);
+      };
+
+      atomResizeObserver = new ResizeObserver(() => {
+        const resized = canvas.getBoundingClientRect();
+        renderer.setSize(Math.max(1, resized.width), Math.max(1, resized.height), false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        camera.aspect = Math.max(1, resized.width) / Math.max(1, resized.height);
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+      });
+      atomResizeObserver.observe(canvas);
+
+      canvas.onpointerdown = event => {
+        atomPointer = {id:event.pointerId,x:event.clientX,y:event.clientY};
+        canvas.setPointerCapture(event.pointerId);
+      };
+      canvas.onpointermove = event => {
+        updateSpectrumTooltip(event);
+        if (!atomPointer || atomPointer.id !== event.pointerId) return;
+        if (atomView === "spectrum") {
+          spectrumOffset = THREE.MathUtils.clamp(spectrumOffset + (event.clientX - atomPointer.x) * 0.018, -2.35, 2.35);
+          if (spectrumSlider) spectrumSlider.value = String(-spectrumOffset / 2.35);
+          root.position.x = spectrumOffset;
+        } else {
+          atomRotation.y += (event.clientX - atomPointer.x) * 0.009;
+          atomRotation.x = THREE.MathUtils.clamp(atomRotation.x + (event.clientY - atomPointer.y) * 0.009, -1.45, 1.45);
+        }
+        atomPointer = {id:event.pointerId,x:event.clientX,y:event.clientY};
+        if (atomPaused) renderer.render(scene, camera);
+      };
+      canvas.onpointerup = canvas.onpointercancel = () => { atomPointer = null; };
+      canvas.onpointerleave = () => {
+        if(spectrumTooltip)spectrumTooltip.hidden=true;
+      };
+      canvas.onwheel = event => {
+        event.preventDefault();
+        if (atomView === "spectrum") {
+          spectrumOffset = THREE.MathUtils.clamp(spectrumOffset - event.deltaY * 0.006, -2.35, 2.35);
+          if (spectrumSlider) spectrumSlider.value = String(-spectrumOffset / 2.35);
+          root.position.x = spectrumOffset;
+        } else {
+          atomZoom = THREE.MathUtils.clamp(atomZoom - event.deltaY * 0.001, 0.65, 1.8);
+        }
+      };
+
+      document.querySelectorAll(".atom-pause").forEach(button => {
+        button.onclick = () => {
+          atomPaused = !atomPaused;
+          document.querySelectorAll(".atom-pause").forEach(pauseButton => {
+            pauseButton.textContent = atomPaused ? "▶" : "Ⅱ";
+            pauseButton.setAttribute("aria-label", atomPaused ? "Resume animation" : "Pause animation");
+            pauseButton.setAttribute("title", atomPaused ? "Resume animation" : "Pause animation");
+          });
+          if (!atomPaused) {
+            cancelAnimationFrame(atomFrame);
+            lastFrameTime = null;
+            atomFrame = requestAnimationFrame(draw);
+          }
+        };
+      });
+      document.querySelector(".atom-zoom-in").onclick = () => { atomZoom = Math.min(1.8, atomZoom + 0.12); };
+      document.querySelector(".atom-zoom-out").onclick = () => { atomZoom = Math.max(0.65, atomZoom - 0.12); };
+      document.querySelector(".atom-reset").onclick = () => {
+        atomRotation = {x:-0.28,y:0.45};
+        atomZoom = 1;
+        if (atomView === "spectrum") {
+          spectrumOffset = 0;
+          if (spectrumSlider) spectrumSlider.value = "0";
+        }
+      };
+      document.querySelectorAll(".atom-view-button").forEach(button => {
+        button.onclick = () => setView(button.dataset.view);
+      });
+
+      cancelAnimationFrame(atomFrame);
+      atomFrame = requestAnimationFrame(draw);
+      return;
+
+      if (false) {
       const electronCount = element.number - charge;
       const shellCounts = distributeElectrons(shellElectrons(element), electronCount);
       const neutronCount = Math.max(0, massNumber - element.number);
@@ -10475,6 +11606,7 @@
           if (atomView === "spectrum") loadSpectrum();
         };
       });
+      }
     }
 
     const molecules = [
