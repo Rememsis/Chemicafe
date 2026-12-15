@@ -294,6 +294,26 @@
       padding: 24px 14px; overflow: visible;
       border-right: 1px solid var(--line); background: rgba(15,18,16,.96);
       backdrop-filter: url(#liquidGlassDistortion) saturate(155%) contrast(108%); transition: width .28s var(--motion-ease), transform .3s var(--motion-ease);
+      --nav-indicator-x: 14px;
+      --nav-indicator-y: 24px;
+      --nav-indicator-height: 41px;
+      --nav-indicator-width: calc(100% - 28px);
+      isolation: isolate;
+    }
+    .page-tabs::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: var(--nav-indicator-y);
+      left: var(--nav-indicator-x);
+      width: var(--nav-indicator-width);
+      height: var(--nav-indicator-height);
+      border: 1px solid color-mix(in srgb,var(--accent) 24%,transparent);
+      border-radius: 10px;
+      background: color-mix(in srgb,var(--accent) 11%,transparent);
+      box-shadow: 0 8px 22px color-mix(in srgb,var(--accent) 8%,transparent), inset 2px 0 color-mix(in srgb,var(--accent) 72%,transparent);
+      transition: top .42s cubic-bezier(.22,1,.36,1), height .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1), left .42s cubic-bezier(.22,1,.36,1);
+      pointer-events: none;
     }
     .nav-section { display: grid; gap: 4px; }
     .nav-section-label { padding: 0 12px 6px; color: #6f796f; font-size: 9px; font-weight: 740; letter-spacing: .14em; text-transform: uppercase; }
@@ -303,6 +323,8 @@
       color: #a0a79e; background: transparent; font-size: 11px; font-weight: 620;
       text-align: left; white-space: nowrap; cursor: pointer;
       transition: color .2s var(--motion-ease), border-color .2s var(--motion-ease), background .2s var(--motion-ease), transform .18s var(--motion-ease), box-shadow .18s var(--motion-ease);
+      position: relative;
+      z-index: 1;
     }
     .page-tab::before { content: attr(data-icon); flex: 0 0 19px; color: #818a80; font-size: 15px; text-align: center; }
     .page-tab:hover { transform: translateX(2px); color: var(--ink); background: rgba(255,255,255,.045); }
@@ -1711,8 +1733,12 @@
     .atom-key { width: 7px; height: 7px; border-radius: 50%; background: var(--key); box-shadow: 0 0 7px color-mix(in srgb, var(--key) 70%, transparent); }
     .atom-legend .shell-count { margin-left: auto; color: #7f897d; font-variant-numeric: tabular-nums; }
     .atom-controls { display: flex; gap: 5px; }
-    .atom-controls button { width: 27px; height: 25px; padding: 0; border: 1px solid var(--line); border-radius: 7px; color: #c1c8bb; background: rgba(255,255,255,.035); font-size: 12px; cursor: pointer; }
-    .atom-controls button:hover { color: var(--accent); background: rgba(255,255,255,.08); }
+    .atom-controls button { position: relative; width: 27px; height: 25px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; color: #c1c8bb; background: rgba(255,255,255,.035); font-size: 12px; cursor: pointer; transition: transform .24s var(--motion-ease), border-color .24s var(--motion-ease), color .24s var(--motion-ease), background .24s var(--motion-ease), box-shadow .24s var(--motion-ease); animation: atom-control-slide-in .42s var(--motion-ease) both; }
+    .atom-controls button:nth-child(2) { animation-delay: .055s; }
+    .atom-controls button:nth-child(3) { animation-delay: .11s; }
+    .atom-controls button:nth-child(4) { animation-delay: .165s; }
+    .atom-controls button:hover { transform: translateY(-3px); color: var(--accent); border-color: color-mix(in srgb,var(--accent) 45%,var(--line)); background: rgba(255,255,255,.08); box-shadow: 0 7px 18px rgba(0,0,0,.22); }
+    .atom-controls button:active { transform: translateY(-1px) scale(.92); }
     .orbital-picker { display: inline-flex; align-items: center; gap: 6px; color: #9da7b4; font-size: 9px; }
     .orbital-picker[hidden] { display: none; }
     .orbital-picker select { max-width: 132px; height: 27px; padding: 0 7px; border: 1px solid var(--line); border-radius: 7px; color: #e0e4d8; background: #20232a; font-size: 9px; }
@@ -1794,10 +1820,22 @@
     .atom-controls button { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.06); }
     .atom-stage-footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
     .atom-stage-caption { position: absolute; left: 28px; bottom: 23px; color: #69717b; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
-    .atom-dock { display: flex; align-items: center; gap: 5px; padding: 4px; border: 1px solid rgba(255,255,255,.07); border-radius: 999px; background: rgba(37,39,47,.88); }
-    .atom-view-button { padding: 9px 14px; border: 0; border-radius: 999px; color: #9399a1; background: transparent; font-size: 10px; font-weight: 600; cursor: pointer; transition: background .22s var(--motion-ease), color .22s var(--motion-ease); }
-    .atom-view-button:hover { color: #f0eee8; }
-    .atom-view-button[aria-pressed="true"] { color: #f0eee8; background: rgba(255,255,255,.12); }
+    .atom-dock { position: relative; isolation: isolate; display: flex; align-items: center; gap: 5px; padding: 4px; border: 1px solid rgba(255,255,255,.07); border-radius: 999px; background: rgba(37,39,47,.88); --dock-x: 4px; --dock-width: 74px; --dock-y: 4px; --dock-height: calc(100% - 8px); }
+    .atom-dock::before { content: ""; position: absolute; z-index: -1; top: var(--dock-y); left: var(--dock-x); width: var(--dock-width); height: var(--dock-height); border: 1px solid color-mix(in srgb,var(--accent) 24%,transparent); border-radius: 999px; background: color-mix(in srgb,var(--accent) 15%,rgba(255,255,255,.12)); box-shadow: 0 5px 18px color-mix(in srgb,var(--accent) 12%,transparent), inset 0 1px rgba(255,255,255,.12); transition: left .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1), top .42s cubic-bezier(.22,1,.36,1), height .42s cubic-bezier(.22,1,.36,1); }
+    .atom-view-button { position: relative; z-index: 1; padding: 9px 14px; border: 0; border-radius: 999px; color: #9399a1; background: transparent; font-size: 10px; font-weight: 600; cursor: pointer; transition: transform .28s var(--motion-ease), color .22s var(--motion-ease); animation: atom-dock-slide-in .48s var(--motion-ease) both; }
+    .atom-view-button:nth-child(2) { animation-delay: .06s; }
+    .atom-view-button:nth-child(3) { animation-delay: .12s; }
+    .atom-view-button:hover { transform: translateY(-1px) scale(1.02); color: #f0eee8; }
+    .atom-view-button:active { transform: translateY(0) scale(.96); }
+    .atom-view-button[aria-pressed="true"] { color: #f0eee8; background: transparent; }
+    @keyframes atom-control-slide-in {
+      from { opacity: 0; transform: translateY(12px) scale(.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes atom-dock-slide-in {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
     .atom-orbit-count { color: #8f98a2; font-size: 9px; }
     .atom-orbit-count, .atom-charge-label { padding: 0 7px; white-space: nowrap; }
     .atom-legend { justify-self: end; }
@@ -2918,7 +2956,7 @@
     }
     .atom-view-button[aria-pressed="true"] {
       color: var(--accent);
-      background: color-mix(in srgb,var(--accent) 15%,transparent);
+      background: transparent;
     }
     .atom-controls button {
       border-color: color-mix(in srgb,var(--accent) 18%,var(--line));
@@ -4288,7 +4326,7 @@
     .display-mode button[aria-pressed="true"],
     .atom-view-button[aria-pressed="true"] {
       color: #171914;
-      background: #dfe9a8;
+      background: transparent;
     }
 
     .group-label {
@@ -4791,7 +4829,7 @@
     .display-mode button[aria-pressed="true"],
     .atom-view-button[aria-pressed="true"] {
       color: #07111f;
-      background: #69d7ff;
+      background: transparent;
     }
 
     .element {
@@ -6080,7 +6118,7 @@
     .display-mode button[aria-pressed="true"],
     .atom-view-button[aria-pressed="true"] {
       color: var(--accent-ink);
-      background: var(--accent);
+      background: transparent;
     }
 
     .element.is-selected {
@@ -6274,6 +6312,21 @@
       .table-inner {
         width: 1080px;
         min-width: 1080px;
+      }
+    }
+    .page-tabs::before { z-index: 0; }
+    .page-tab[aria-selected="true"] {
+      background: transparent !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .page-tab {
+        animation: sidebar-tab-enter .38s var(--motion-ease) both;
+      }
+      .page-tab:nth-of-type(3n) { animation-delay: .025s; }
+      .page-tab:nth-of-type(3n + 1) { animation-delay: .05s; }
+      @keyframes sidebar-tab-enter {
+        from { opacity: 0; transform: translateX(-14px); }
+        to { opacity: 1; transform: translateX(0); }
       }
     }
   </style>
@@ -7969,7 +8022,7 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.2</p><h2>Improvements and New Features to the Periodic Table Tab<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Remodeled the element popups and added more heatmaps and customizations to the elements Used three.js for the atomic models and made the spectrum more interactive by adding a slider and a hover to see feature. Added more facts to the element popup.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.2</p><h2>A New Periodic Table and Atom Experience<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>The Periodic Table has been rebuilt into a richer, more interactive element explorer. Element popups now feature expanded facts, representative isotopes, accurate proton and neutron counts, tightly clustered nuclei, and more useful heatmap options. Three.js atom models include smoother movement, a graceful pause-and-resume effect, and an upgraded spectrum view with a slider and wavelength details. When browsing through elements, the popup remembers whether you were viewing Structure, Orbitals, or Spectrum. Navigation has also been refined throughout the app with polished sliding indicators. New Science Units settings let you choose Celsius, Fahrenheit, or Kelvin; kJ/mol, kcal/mol, or J/mol; atm, kPa, or mmHg; mol/L or mmol/L; and g/mol or kg/mol, with compatible thermochemistry values and labels updating automatically.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.1</p><h2>Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Added a reduce lag feature along with compacting the settings tab</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.0</p><h2>Improvements and New chemistry tools!<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Improved and updated the Learning Path, added a feature where you can share links for practice quizzes, added a Daily chemistry puzzle, improved Chema and the Virtual Lab, added added 1000+ more questions to the practice quiz and the learning path, and fixed mobile use. </p></article>
       <article class="molecule-card update-entry"><p>Version 3.0.1</p><h2>Bug Fix<span class="update-badge">MINOR UPDATE</span></h2><p>Bug fix to spectrum not showing and improved Virtual Lab (Beta 3)</p></article>
@@ -8082,6 +8135,48 @@
           <output id="modelScaleValue" for="modelScale">100%</output>
           <input id="modelScale" type="range" min="0.75" max="1.25" step="0.05" value="1">
           <p class="settings-description">Changes the display area and scale of interactive diagrams and atom models.</p>
+        </div>
+      </article>
+      <article class="molecule-card settings-card">
+        <h2>Science units</h2>
+        <div class="settings-field">
+          <label for="temperatureUnit">Temperature</label>
+          <select id="temperatureUnit">
+            <option value="C">Degrees Celsius (°C)</option>
+            <option value="F">Degrees Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="energyUnit">Molar energy</label>
+          <select id="energyUnit">
+            <option value="kJmol">Kilojoules per mole (kJ/mol)</option>
+            <option value="kcalmol">Kilocalories per mole (kcal/mol)</option>
+            <option value="Jmol">Joules per mole (J/mol)</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="pressureUnit">Pressure</label>
+          <select id="pressureUnit">
+            <option value="atm">Atmospheres (atm)</option>
+            <option value="kPa">Kilopascals (kPa)</option>
+            <option value="mmHg">Millimetres mercury (mmHg)</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="concentrationUnit">Concentration</label>
+          <select id="concentrationUnit">
+            <option value="molL">Moles per litre (mol/L)</option>
+            <option value="mmolL">Millimoles per litre (mmol/L)</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="molarMassUnit">Molar mass</label>
+          <select id="molarMassUnit">
+            <option value="gmol">Grams per mole (g/mol)</option>
+            <option value="kgmol">Kilograms per mole (kg/mol)</option>
+          </select>
+          <p class="settings-description">Units are converted where numeric values are displayed throughout the learning tools.</p>
         </div>
       </article>
       <article class="molecule-card settings-card">
@@ -10311,6 +10406,13 @@
     let atomAnimationTime = 0;
     let atomLastFrameTime = null;
     let atomPaused = false;
+    let atomMotionAmount = 1;
+    const atomViewSettingsKey = "Chemicafe-atom-view-v1";
+    let preferredAtomView = "structure";
+    try {
+      const savedAtomView = localStorage.getItem(atomViewSettingsKey);
+      if(["structure","orbitals","spectrum"].includes(savedAtomView))preferredAtomView=savedAtomView;
+    } catch {}
     let atomRotation = {x: -.28, y: .45};
     let atomZoom = 1;
     let atomPointer = null;
@@ -10482,6 +10584,31 @@
       document.querySelectorAll(".atom-view-button").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.view === view));
       });
+      const atomDock = document.querySelector(".atom-dock");
+      const activeDockButton = document.querySelector(`.atom-view-button[data-view="${view}"]`);
+      if (atomDock && activeDockButton) {
+        atomDock.dataset.activeView = view;
+        const updateDockIndicator = () => {
+          atomDock.style.setProperty("--dock-x", `${activeDockButton.offsetLeft}px`);
+          atomDock.style.setProperty("--dock-width", `${activeDockButton.offsetWidth}px`);
+          atomDock.style.setProperty("--dock-y", `${activeDockButton.offsetTop}px`);
+          atomDock.style.setProperty("--dock-height", `${activeDockButton.offsetHeight}px`);
+        };
+        requestAnimationFrame(updateDockIndicator);
+        if (!atomDock.dataset.indicatorBound) {
+          atomDock.dataset.indicatorBound = "true";
+          window.addEventListener("resize", () => {
+            const currentButton = document.querySelector(`.atom-view-button[data-view="${atomDock.dataset.activeView}"]`);
+            if (!currentButton) return;
+            requestAnimationFrame(() => {
+              atomDock.style.setProperty("--dock-x", `${currentButton.offsetLeft}px`);
+              atomDock.style.setProperty("--dock-width", `${currentButton.offsetWidth}px`);
+              atomDock.style.setProperty("--dock-y", `${currentButton.offsetTop}px`);
+              atomDock.style.setProperty("--dock-height", `${currentButton.offsetHeight}px`);
+            });
+          });
+        }
+      }
       document.querySelector(".atom-view-title").textContent = views[view][0];
       document.querySelector(".atom-caption").textContent = view === "spectrum" && spectrumApiUnavailable
         ? "Curated wavelengths · open NIST ASD for the full line list"
@@ -10580,6 +10707,7 @@
       canvas.setAttribute("aria-label", `${element.name}-${massNumber}${charge ? ` ion, charge ${charge > 0 ? "+" : ""}${charge}` : " atom"} with ${element.number} protons, ${neutronCount} neutrons and ${electronCount} electrons`);
 
       atomPaused = false;
+      atomMotionAmount = 1;
       atomAnimationTime = 0;
       atomLastFrameTime = null;
       atomRotation = {x: -.28, y: .45};
@@ -10635,11 +10763,9 @@
       root.add(structureRoot, orbitalRoot, spectrumRoot);
 
       const nucleonCount = element.number + neutronCount;
-      const visualNucleonCount = THREE.MathUtils.clamp(
-        8 + Math.round(nucleonCount * 0.17),
-        9,
-        34
-      );
+      const visualNucleonCount = nucleonCount <= 34
+        ? nucleonCount
+        : THREE.MathUtils.clamp(8 + Math.round(nucleonCount * 0.17), 9, 34);
       const nucleusRadius = THREE.MathUtils.clamp(
         0.34 + Math.cbrt(nucleonCount) * 0.018,
         0.42,
@@ -10647,18 +10773,22 @@
       );
       const nucleonRadius = THREE.MathUtils.clamp(nucleusRadius * 0.19, 0.075, 0.112);
       const protonVisualCount = Math.round(visualNucleonCount * element.number / nucleonCount);
+      const protonIndices = new Set(
+        Array.from({length: protonVisualCount}, (_, protonIndex) =>
+          Math.floor((protonIndex + 0.5) * visualNucleonCount / protonVisualCount)
+        )
+      );
       for (let index = 0; index < visualNucleonCount; index++) {
         const y = 1 - (index / Math.max(visualNucleonCount - 1, 1)) * 2;
         const ringRadius = Math.sqrt(Math.max(0, 1 - y * y));
         const theta = Math.PI * (3 - Math.sqrt(5)) * index + 0.37;
-        const radial = 0.76 * Math.cbrt((index + 0.5) / visualNucleonCount);
+        const radial = (visualNucleonCount <= 34 ? 0.44 : 0.76) * Math.cbrt((index + 0.5) / visualNucleonCount);
         const position = new THREE.Vector3(
           Math.cos(theta) * ringRadius * nucleusRadius * radial,
           y * nucleusRadius * radial,
           Math.sin(theta) * ringRadius * nucleusRadius * radial
         );
-        const clusteredIndex = (index * 7 + index * index) % visualNucleonCount;
-        const proton = clusteredIndex < protonVisualCount;
+        const proton = protonIndices.has(index);
         const nucleon = new THREE.Mesh(
           new THREE.IcosahedronGeometry(nucleonRadius, 2),
           new THREE.MeshPhysicalMaterial({
@@ -10949,7 +11079,6 @@
       structureRoot.visible = true;
       orbitalRoot.visible = false;
       spectrumRoot.visible = false;
-      setAtomView("structure", element);
       let spectrumOffset = 0;
       const spectrumSlider = document.getElementById("spectrumSlider");
       if (spectrumSlider) {
@@ -10963,6 +11092,8 @@
 
       const setView = view => {
         atomView = view;
+        preferredAtomView = view;
+        try { localStorage.setItem(atomViewSettingsKey,view); } catch {}
         structureRoot.visible = view === "structure";
         orbitalRoot.visible = view === "orbitals";
         spectrumRoot.visible = view === "spectrum";
@@ -10990,6 +11121,7 @@
         canvas.setAttribute("aria-label", `${element.name} ${view} visualization`);
         if (view === "spectrum") loadSpectrum();
       };
+      setView(preferredAtomView);
 
       const spectrumRaycaster = new THREE.Raycaster();
       const spectrumPointer = new THREE.Vector2();
@@ -11028,7 +11160,9 @@
         }
         const delta = lastFrameTime === null ? 0 : Math.min((time - lastFrameTime) / 1000, 0.05);
         lastFrameTime = time;
-        if (!atomPaused) atomAnimationTime += delta;
+        const targetMotionAmount = atomPaused ? 0 : 1;
+        atomMotionAmount += (targetMotionAmount - atomMotionAmount) * (1 - Math.exp(-delta * 8));
+        if (atomMotionAmount > 0.001) atomAnimationTime += delta * atomMotionAmount;
 
         if (atomView === "spectrum") {
           root.rotation.set(0,0,0);
@@ -11042,7 +11176,9 @@
         }
         starField.rotation.y = atomAnimationTime * 0.006;
 
-        if (!atomPaused && atomView !== "spectrum") atomRotation.y += atomView === "structure" ? 0.105 * delta : 0.055 * delta;
+        if (atomView !== "spectrum") {
+          atomRotation.y += (atomView === "structure" ? 0.105 : 0.055) * atomMotionAmount * delta;
+        }
         electronObjects.forEach(electron => {
           const data = electron.userData;
           const angle = atomAnimationTime * (0.32 / (1 + data.shellIndex * 0.12))
@@ -11057,7 +11193,9 @@
         });
         orbitalRoot.rotation.y = atomAnimationTime * 0.025;
         renderer.render(scene, camera);
-        atomFrame = atomPaused ? 0 : requestAnimationFrame(draw);
+        atomFrame = !atomPaused || atomMotionAmount > 0.001
+          ? requestAnimationFrame(draw)
+          : 0;
       };
 
       atomResizeObserver = new ResizeObserver(() => {
@@ -12741,23 +12879,29 @@
     function updateCalorimetry() {
       const mass = document.getElementById("calMass").valueAsNumber;
       const specificHeat = document.getElementById("calSpecificHeat").valueAsNumber;
-      const deltaT = document.getElementById("calDeltaT").valueAsNumber;
-      if (!Number.isFinite(mass)||mass<=0||!Number.isFinite(specificHeat)||specificHeat<=0||!Number.isFinite(deltaT)) {
+      const enteredDeltaT = document.getElementById("calDeltaT").valueAsNumber;
+      const deltaT = displaySettings.temperatureUnit==="F" ? enteredDeltaT*5/9 : enteredDeltaT;
+      if (!Number.isFinite(mass)||mass<=0||!Number.isFinite(specificHeat)||specificHeat<=0||!Number.isFinite(enteredDeltaT)) {
         setThermoResult("calResult","calNote","calStatus","—","Enter a positive mass and specific heat, and a valid temperature change.","Check input");
         return;
       }
       const solutionHeat = mass*specificHeat*deltaT/1000;
       const reactionHeat = -solutionHeat;
       const status = reactionHeat<0?"Exothermic":reactionHeat>0?"Endothermic":"No net heat transfer";
-      const note = `Solution: q = ${formatThermoNumber(solutionHeat,3)} kJ. Reaction: q = ${formatThermoNumber(reactionHeat,3)} kJ.`;
-      setThermoResult("calResult","calNote","calStatus",`${formatThermoNumber(reactionHeat,3)} kJ reaction heat`,note,status,reactionHeat>0);
+      const note = `Solution: q = ${formatConvertedEnergy(solutionHeat,3)}. Reaction: q = ${formatConvertedEnergy(reactionHeat,3)}.`;
+      setThermoResult("calResult","calNote","calStatus",`${formatConvertedEnergy(reactionHeat,3)} reaction heat`,note,status,reactionHeat>0);
     }
 
     function readReactionSide(prefix) {
       return ["A","B"].map(letter=>{
         const name = document.getElementById(`rx${prefix}${letter}Name`).value.trim();
         const coefficient = document.getElementById(`rx${prefix}${letter}Coeff`).valueAsNumber;
-        const formationEnthalpy = document.getElementById(`rx${prefix}${letter}Hf`).valueAsNumber;
+        const enteredFormationEnthalpy = document.getElementById(`rx${prefix}${letter}Hf`).valueAsNumber;
+        const formationEnthalpy = displaySettings.energyUnit==="kcalmol"
+          ? enteredFormationEnthalpy*4.184
+          : displaySettings.energyUnit==="Jmol"
+            ? enteredFormationEnthalpy/1000
+            : enteredFormationEnthalpy;
         return {name,coefficient,formationEnthalpy};
       });
     }
@@ -12779,22 +12923,32 @@
       const productSum = products.reduce((sum,item)=>sum+item.coefficient*item.formationEnthalpy,0);
       const deltaH = productSum-reactantSum;
       const status = deltaH<0?"Exothermic":deltaH>0?"Endothermic":"No net enthalpy change";
-      const note = `Products: ${formatThermoNumber(productSum,2)} kJ/mol; reactants: ${formatThermoNumber(reactantSum,2)} kJ/mol.`;
-      setThermoResult("reactionResult","reactionNote","reactionStatus",`${formatThermoNumber(deltaH,2)} kJ/mol`,note,status,deltaH>0);
+      const note = `Products: ${formatConvertedEnergy(productSum,2)}; reactants: ${formatConvertedEnergy(reactantSum,2)}.`;
+      setThermoResult("reactionResult","reactionNote","reactionStatus",formatConvertedEnergy(deltaH,2),note,status,deltaH>0);
     }
 
     function updateGibbsEnergy() {
-      const deltaH = document.getElementById("gibbsDeltaH").valueAsNumber;
+      const enteredDeltaH = document.getElementById("gibbsDeltaH").valueAsNumber;
+      const deltaH = displaySettings.energyUnit==="kcalmol"
+        ? enteredDeltaH*4.184
+        : displaySettings.energyUnit==="Jmol"
+          ? enteredDeltaH/1000
+          : enteredDeltaH;
       const deltaS = document.getElementById("gibbsDeltaS").valueAsNumber;
-      const temperature = document.getElementById("gibbsTemperature").valueAsNumber;
-      if (!Number.isFinite(deltaH)||!Number.isFinite(deltaS)||!Number.isFinite(temperature)||temperature<=0) {
+      const enteredTemperature = document.getElementById("gibbsTemperature").valueAsNumber;
+      const temperature = displaySettings.temperatureUnit==="F"
+        ? (enteredTemperature-32)*5/9+273.15
+        : displaySettings.temperatureUnit==="K"
+          ? enteredTemperature
+          : enteredTemperature+273.15;
+      if (!Number.isFinite(deltaH)||!Number.isFinite(deltaS)||!Number.isFinite(enteredTemperature)||temperature<=0) {
         setThermoResult("gibbsResult","gibbsNote","gibbsStatus","—","Enter finite ΔH and ΔS values and a temperature above 0 K.","Check input");
         return;
       }
       const deltaG = deltaH-temperature*deltaS/1000;
       const status = deltaG<0?"Forward direction favored":deltaG>0?"Reverse direction favored":"At equilibrium (ΔG = 0)";
-      const note = `TΔS = ${formatThermoNumber(temperature*deltaS/1000,2)} kJ/mol at ${formatThermoNumber(temperature,2)} K.`;
-      setThermoResult("gibbsResult","gibbsNote","gibbsStatus",`${formatThermoNumber(deltaG,2)} kJ/mol`,note,status,deltaG>0);
+      const note = `TΔS = ${formatConvertedEnergy(temperature*deltaS/1000,2)} at ${formatConvertedTemperature(temperature-273.15,2)}.`;
+      setThermoResult("gibbsResult","gibbsNote","gibbsStatus",formatConvertedEnergy(deltaG,2),note,status,deltaG>0);
     }
 
     function initializeThermochemistry() {
@@ -17864,7 +18018,37 @@
       arctic: {background:"#0a141e"},
       ember: {background:"#1b100b"},
     };
-    const defaultDisplaySettings = {theme:"classic",background:"#101311",textScale:1,elementScale:1,modelScale:1,glass:true,reduceLag:false,glassTransparency:0,interfaceTintColor:"#000000",interfaceTintStrength:50};
+    const defaultDisplaySettings = {
+      theme:"classic",background:"#101311",textScale:1,elementScale:1,modelScale:1,glass:true,
+      reduceLag:false,glassTransparency:0,interfaceTintColor:"#000000",interfaceTintStrength:50,
+      temperatureUnit:"C",energyUnit:"kJmol",pressureUnit:"atm",concentrationUnit:"molL",molarMassUnit:"gmol"
+    };
+    function formatConvertedTemperature(celsius,precision=1) {
+      const unit=displaySettings.temperatureUnit;
+      if(unit==="F")return `${(celsius*9/5+32).toFixed(precision)} °F`;
+      if(unit==="K")return `${(celsius+273.15).toFixed(precision)} K`;
+      return `${celsius.toFixed(precision)} °C`;
+    }
+    function formatConvertedEnergy(kilojoulesPerMol,precision=2) {
+      const unit=displaySettings.energyUnit;
+      if(unit==="kcalmol")return `${(kilojoulesPerMol/4.184).toFixed(precision)} kcal/mol`;
+      if(unit==="Jmol")return `${(kilojoulesPerMol*1000).toFixed(0)} J/mol`;
+      return `${kilojoulesPerMol.toFixed(precision)} kJ/mol`;
+    }
+    function formatConvertedPressure(atmospheres,precision=2) {
+      const unit=displaySettings.pressureUnit;
+      if(unit==="kPa")return `${(atmospheres*101.325).toFixed(precision)} kPa`;
+      if(unit==="mmHg")return `${(atmospheres*760).toFixed(precision)} mmHg`;
+      return `${atmospheres.toFixed(precision)} atm`;
+    }
+    function formatConvertedConcentration(molPerLiter,precision=3) {
+      if(displaySettings.concentrationUnit==="mmolL")return `${(molPerLiter*1000).toFixed(precision)} mmol/L`;
+      return `${molPerLiter.toFixed(precision)} mol/L`;
+    }
+    function formatConvertedMolarMass(gramsPerMol,precision=2) {
+      if(displaySettings.molarMassUnit==="kgmol")return `${(gramsPerMol/1000).toFixed(precision)} kg/mol`;
+      return `${gramsPerMol.toFixed(precision)} g/mol`;
+    }
     let displaySettings = {...defaultDisplaySettings};
     const headerSettingsKey="Chemicafe-header-settings-v1";
     const defaultHeaderSettings={search:true,tagline:true,language:true,popout:true,reset:true};
@@ -18261,7 +18445,12 @@
           reduceLag: typeof parsed.reduceLag === "boolean" ? parsed.reduceLag : (typeof parsed.reduceMotion === "boolean" ? parsed.reduceMotion : false),
           glassTransparency: isInRange(parsed.glassTransparency,0,45) ? parsed.glassTransparency : 0,
           interfaceTintColor: typeof parsed.interfaceTintColor==="string"&&/^#[\da-f]{6}$/i.test(parsed.interfaceTintColor)?parsed.interfaceTintColor:"#000000",
-          interfaceTintStrength: isInRange(parsed.interfaceTintStrength,0,80)?parsed.interfaceTintStrength:50
+          interfaceTintStrength: isInRange(parsed.interfaceTintStrength,0,80)?parsed.interfaceTintStrength:50,
+          temperatureUnit:["C","F","K"].includes(parsed.temperatureUnit)?parsed.temperatureUnit:"C",
+          energyUnit:["kJmol","kcalmol","Jmol"].includes(parsed.energyUnit)?parsed.energyUnit:"kJmol",
+          pressureUnit:["atm","kPa","mmHg"].includes(parsed.pressureUnit)?parsed.pressureUnit:"atm",
+          concentrationUnit:["molL","mmolL"].includes(parsed.concentrationUnit)?parsed.concentrationUnit:"molL",
+          molarMassUnit:["gmol","kgmol"].includes(parsed.molarMassUnit)?parsed.molarMassUnit:"gmol"
         };
       } catch (error) {
         console.error("Could not load display settings; using the defaults.",error);
@@ -18412,6 +18601,7 @@
         .some(element=>!element.classList.contains("navigation-setting-hidden")&&!element.classList.contains("study-level-filtered"));
       document.getElementById("socialsNavSection").classList.toggle("navigation-setting-hidden",!sectionHasVisibleItems("socialsNavSection"));
       document.getElementById("studyNavSection").classList.toggle("navigation-setting-hidden",!sectionHasVisibleItems("studyNavSection"));
+      requestAnimationFrame(syncSidebarIndicator);
     }
 
     function applyNavigationSettings() {
@@ -19014,6 +19204,23 @@
       document.getElementById("interfaceTintColor").value=displaySettings.interfaceTintColor;
       document.getElementById("interfaceTintStrength").value=String(displaySettings.interfaceTintStrength);
       document.getElementById("interfaceTintStrengthValue").textContent=`${displaySettings.interfaceTintStrength}%`;
+      ["temperatureUnit","energyUnit","pressureUnit","concentrationUnit","molarMassUnit"].forEach(key=>{
+        const control=document.getElementById(key);
+        if(control)control.value=displaySettings[key];
+      });
+      const tempLabel=displaySettings.temperatureUnit==="F"?"°F":displaySettings.temperatureUnit==="K"?"K":"°C";
+      const calSpecificHeatLabel=document.querySelector('label[for="calSpecificHeat"]');
+      const calDeltaTLabel=document.querySelector('label[for="calDeltaT"]');
+      const gibbsDeltaHLabel=document.querySelector('label[for="gibbsDeltaH"]');
+      const gibbsTemperatureLabel=document.querySelector('label[for="gibbsTemperature"]');
+      if(calSpecificHeatLabel)calSpecificHeatLabel.textContent=`Specific heat (J/g·${tempLabel})`;
+      if(calDeltaTLabel)calDeltaTLabel.textContent=`Temperature change ΔT (${tempLabel})`;
+      if(gibbsDeltaHLabel)gibbsDeltaHLabel.textContent=`Enthalpy change ΔH (${displaySettings.energyUnit==="kcalmol"?"kcal/mol":displaySettings.energyUnit==="Jmol"?"J/mol":"kJ/mol"})`;
+      if(gibbsTemperatureLabel)gibbsTemperatureLabel.textContent=`Temperature (${tempLabel})`;
+      const energyLabel=displaySettings.energyUnit==="kcalmol"?"kcal/mol":displaySettings.energyUnit==="Jmol"?"J/mol":"kJ/mol";
+      document.querySelectorAll('label[for$="Hf"]').forEach(label=>{
+        label.textContent=label.textContent.replace(/\([^)]*(?:kJ\/mol|kcal\/mol|J\/mol)[^)]*\)/,`(${energyLabel})`);
+      });
       const imagePreview=document.getElementById("interfaceImagePreview");
       const hasImage=Boolean(interfaceBackgroundImage);
       if(hasImage&&imagePreview.getAttribute("src")!==interfaceBackgroundImage)imagePreview.src=interfaceBackgroundImage;
@@ -19021,6 +19228,9 @@
       imagePreview.hidden=!hasImage;
       document.getElementById("interfaceTintControls").hidden=!hasImage;
       document.getElementById("interfaceImageActions").hidden=!hasImage;
+      if(typeof updateCalorimetry==="function")updateCalorimetry();
+      if(typeof updateReactionEnthalpy==="function")updateReactionEnthalpy();
+      if(typeof updateGibbsEnergy==="function")updateGibbsEnergy();
     }
 
     function initializeDisplaySettings() {
@@ -19070,6 +19280,13 @@
         displaySettings.interfaceTintStrength=Number(event.currentTarget.value);
         applyDisplaySettings();
         saveDisplaySettings();
+      });
+      ["temperatureUnit","energyUnit","pressureUnit","concentrationUnit","molarMassUnit"].forEach(key=>{
+        document.getElementById(key).addEventListener("change",event=>{
+          displaySettings[key]=event.currentTarget.value;
+          applyDisplaySettings();
+          saveDisplaySettings();
+        });
       });
       const interfaceImageUpload=document.getElementById("interfaceImageUpload");
       interfaceImageUpload.addEventListener("change",async()=>{
@@ -19922,6 +20139,13 @@
         document.getElementById(`${name}Tab`).tabIndex = selected ? 0 : -1;
         document.getElementById(`${name}Page`).hidden = !selected;
       });
+      const activeTab=document.getElementById(`${tab}Tab`);
+      const pageTabs=document.querySelector(".page-tabs");
+      if(activeTab&&pageTabs) {
+        requestAnimationFrame(()=>{
+          syncSidebarIndicator(activeTab,pageTabs);
+        });
+      }
       if(pageChanged) {
         activePageTransition?.cancel();
         activePageTransition=null;
@@ -19937,6 +20161,35 @@
       if(updateRoute&&!handlingPageRoute&&pageRouteByTab[tab])writePageRoute(pageRouteByTab[tab]);
       return true;
     }
+
+    function syncSidebarIndicator(activeTab=document.querySelector(".page-tab[aria-selected=\"true\"]"),pageTabs=document.querySelector(".page-tabs")) {
+      if(!activeTab||!pageTabs||activeTab.classList.contains("navigation-setting-hidden"))return;
+      let y=0;
+      let x=0;
+      let positionNode=activeTab;
+      while(positionNode&&positionNode!==pageTabs) {
+        x+=positionNode.offsetLeft;
+        y+=positionNode.offsetTop;
+        positionNode=positionNode.offsetParent;
+      }
+      pageTabs.style.setProperty("--nav-indicator-x",`${x}px`);
+      pageTabs.style.setProperty("--nav-indicator-y",`${y}px`);
+      pageTabs.style.setProperty("--nav-indicator-width",`${activeTab.offsetWidth}px`);
+      pageTabs.style.setProperty("--nav-indicator-height",`${activeTab.offsetHeight}px`);
+    }
+
+    window.addEventListener("resize",()=>{
+      requestAnimationFrame(syncSidebarIndicator);
+    });
+    if(!window.sidebarIndicatorResizeObserver && "ResizeObserver" in window) {
+      window.sidebarIndicatorResizeObserver=new ResizeObserver(()=>requestAnimationFrame(syncSidebarIndicator));
+      const pageTabs=document.querySelector(".page-tabs");
+      if(pageTabs) {
+        window.sidebarIndicatorResizeObserver.observe(pageTabs);
+        pageTabs.querySelectorAll(".page-tab").forEach(tab=>window.sidebarIndicatorResizeObserver.observe(tab));
+      }
+    }
+    requestAnimationFrame(syncSidebarIndicator);
 
     function showPageRoute(route) {
       handlingPageRoute=true;
@@ -22322,7 +22575,7 @@
         const formulaKey=parsed.key;
         try {
           const calculated=calculateFormulaMass(parsed.base);
-          mass.textContent=`${formatThermoNumber(calculated.total,4)} g/mol · ${calculated.composition.map(item=>`${item.symbol} × ${item.count}`).join(", ")}`;
+          mass.textContent=`${formatConvertedMolarMass(calculated.total,4)} · ${calculated.composition.map(item=>`${item.symbol} × ${item.count}`).join(", ")}`;
         } catch(error) {
           mass.textContent=error instanceof Error?error.message:"Molar mass is unavailable for this formula.";
         }
