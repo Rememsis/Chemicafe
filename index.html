@@ -542,14 +542,10 @@
     .builder-preset:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
     .builder-workbench { display: grid; grid-template-columns: minmax(260px,.72fr) minmax(0,1.28fr); gap: 14px; }
     .electron-model-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(260px,.68fr); gap: 14px; }
-    .electron-model-stage { min-height: 390px; display: grid; place-items: center; padding: 18px; background: radial-gradient(ellipse at center, rgba(90,120,145,.08), transparent 68%); }
-    .electron-model-svg { width: min(100%, 440px); max-height: 430px; overflow: visible; }
-    .electron-model-svg text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; dominant-baseline: middle; text-anchor: middle; }
-    .electron-shell { fill: none; stroke: rgba(165,183,170,.32); stroke-width: 1.4; }
-    .electron-dot { fill: var(--accent); stroke: #172019; stroke-width: 1; }
-    .electron-nucleus { fill: #29352d; stroke: color-mix(in srgb, var(--accent) 42%, transparent); stroke-width: 1.5; }
-    .electron-nucleus-label { fill: #f0eee8; font-size: 15px; font-weight: 750; }
-    .electron-shell-label { fill: #788579; font-size: 9px; }
+    .electron-model-stage { position: relative; min-height: 390px; display: grid; place-items: center; padding: 18px; overflow: hidden; background: radial-gradient(ellipse at center, rgba(90,120,145,.08), transparent 68%); }
+    .electron-model-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .electron-model-stage canvas:active { cursor: grabbing; }
+    .bohr-model-hint { position: absolute; z-index: 1; bottom: 10px; left: 12px; color: #788579; font-size: 9px; pointer-events: none; }
     .electron-stat-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-top: 16px; }
     .electron-stat { padding: 12px; border: 1px solid rgba(235,239,224,.08); border-radius: 11px; background: rgba(255,255,255,.025); }
     .electron-stat-label { color: #899389; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
@@ -1728,8 +1724,17 @@
     .atom-canvas-wrap:active { cursor: grabbing; }
     .atom-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
     .atom-hint { position: absolute; right: 8px; bottom: 7px; color: rgba(181,190,174,.58); font-size: 8px; pointer-events: none; }
+    .electron-configuration-badge { position: absolute; z-index: 3; top: 12px; left: 12px; max-width: calc(100% - 24px); padding: 8px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; color: #eef0f7; background: rgba(38,39,47,.9); box-shadow: 0 4px 16px rgba(0,0,0,.24); font-family: ui-monospace,SFMono-Regular,Consolas,monospace; font-size: 12px; font-weight: 650; line-height: 1.35; }
+    .electron-configuration-badge[hidden] { display: none; }
+    .orbital-type-key { position: absolute; z-index: 2; top: 12px; left: 12px; display: flex; gap: 9px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; color: #d3d8d1; background: rgba(8,10,14,.82); font-size: 9px; }
+    .orbital-type-key[hidden] { display: none; }
+    .orbital-type-key span { display: inline-flex; align-items: center; gap: 4px; }
+    .orbital-type-key i { width: 7px; height: 7px; border-radius: 50%; background: var(--orbital-color); box-shadow: 0 0 7px var(--orbital-color); }
     .atom-legend { display: flex; align-items: center; gap: 13px; padding: 0 3px 4px; color: #aeb5a9; font-size: 9px; }
     .atom-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .atom-config-toggle { display: inline-flex; align-items: center; gap: 5px; color: #aeb5a9; font-size: 9px; cursor: pointer; }
+    .atom-config-toggle[hidden] { display: none; }
+    .atom-config-toggle input { width: 13px; height: 13px; margin: 0; accent-color: var(--accent); cursor: pointer; }
     .atom-key { width: 7px; height: 7px; border-radius: 50%; background: var(--key); box-shadow: 0 0 7px color-mix(in srgb, var(--key) 70%, transparent); }
     .atom-legend .shell-count { margin-left: auto; color: #7f897d; font-variant-numeric: tabular-nums; }
     .atom-controls { display: flex; gap: 5px; }
@@ -1839,8 +1844,12 @@
     .atom-orbit-count { color: #8f98a2; font-size: 9px; }
     .atom-orbit-count, .atom-charge-label { padding: 0 7px; white-space: nowrap; }
     .atom-legend { justify-self: end; }
-    .spectrum-note { position: absolute; top: 26px; left: 28px; right: 28px; color: #78818d; font-size: 9px; letter-spacing: .04em; }
+    .spectrum-note { position: absolute; z-index: 4; top: 12px; left: 16px; right: 16px; padding: 6px 9px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px; color: #c1c8d0; background: rgba(8,10,14,.86); box-shadow: 0 4px 14px rgba(0,0,0,.2); font-size: 10px; line-height: 1.5; }
     .spectrum-note a { margin-left: 6px; color: #b7c8e7; text-decoration: underline; text-underline-offset: 3px; }
+    .spectrum-range-control { position: absolute; z-index: 5; top: 58px; left: 16px; display: flex; align-items: center; gap: 9px; padding: 6px 9px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; color: #c1c8d0; background: rgba(8,10,14,.9); font-size: 10px; }
+    .spectrum-range-control[hidden] { display: none; }
+    .spectrum-range-control select { min-width: 154px; padding: 5px 25px 5px 8px; border: 1px solid rgba(255,255,255,.15); border-radius: 6px; color: #eef1f4; background: #171a20; font-size: 10px; }
+    .atom-canvas-wrap[data-view="spectrum"] .atom-stage-caption { display: none; }
 
     footer { width: min(1540px, calc(100% - 258px)); display: flex; justify-content: space-between; gap: 18px; margin: 0 auto 0 258px; padding: 0 clamp(20px, 4vw, 64px) 24px; color: #70796f; font-size: 9px; transition: width .28s var(--motion-ease), margin-left .28s var(--motion-ease); }
     footer a { color: #a6aea1; text-decoration: none; }
@@ -3324,12 +3333,15 @@
       .nuclide-controls { gap: 8px; }
       .nuclide-field select { height: 36px; }
       .atom-section { min-height: 420px; padding: 12px 14px; }
-      .atom-heading { align-items: flex-start; }
+      .atom-heading { align-items: flex-start; flex-wrap: wrap; }
+      .detail-element-nav { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
       .detail-element-nav span { display: none; }
-      .detail-element-nav .orbital-picker { display: none; }
       #detailDialog .atom-section { min-height: 420px; padding: 12px 14px; }
       #detailDialog .atom-canvas-wrap { min-height: 200px; height: min(32dvh,260px); }
       .atom-stage-footer { grid-template-columns: 1fr; justify-items: center; }
+      .atom-view-button { padding: 7px 8px; font-size: 9px; }
+      .orbital-picker { flex-basis: 100%; justify-content: flex-end; }
+      .orbital-picker select { max-width: 170px; }
     }
     @media (max-width: 420px) {
       .detail-symbol { font-size: 43px; }
@@ -6431,8 +6443,8 @@
     </div>
     <div class="nav-section" id="exploreNavSection" role="presentation">
       <span class="nav-section-label" aria-hidden="true">Explore</span>
-      <button class="page-tab" id="periodicTab" type="button" role="tab" aria-label="Periodic table" data-icon="▦" aria-selected="true" aria-controls="periodicPage"><span class="page-tab-label">Periodic table</span></button></button>
-      <button class="page-tab" id="bohrTab" type="button" role="tab" aria-label="Bohr model" data-icon="◎" aria-selected="false" aria-controls="bohrPage" tabindex="-1"><span class="page-tab-label">Bohr model</span></button>
+      <button class="page-tab" id="periodicTab" type="button" role="tab" aria-label="Periodic table" data-icon="▦" aria-selected="true" aria-controls="periodicPage"><span class="page-tab-label">Periodic table<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="bohrTab" type="button" role="tab" aria-label="Bohr model" data-icon="◎" aria-selected="false" aria-controls="bohrPage" tabindex="-1"><span class="page-tab-label">Bohr model<span class="update-badge">Updated!</span></span></button>
       <button class="page-tab" id="lewisTab" type="button" role="tab" aria-label="Lewis diagrams" data-icon="∴" aria-selected="false" aria-controls="lewisPage" tabindex="-1"><span class="page-tab-label">Lewis diagrams</span></button>
       <button class="page-tab" id="moleculeTab" type="button" role="tab" aria-label="Molecular shapes" data-icon="◇" aria-selected="false" aria-controls="moleculePage" tabindex="-1"><span class="page-tab-label">Molecular shapes</span></button>
       <button class="page-tab" id="builderTab" type="button" role="tab" aria-label="Build an AXE molecule" data-icon="⌬" aria-selected="false" aria-controls="builderPage" tabindex="-1"><span class="page-tab-label">Build an AXE molecule</span></button>
@@ -6443,7 +6455,7 @@
       <button class="page-tab" id="reactionsTab" type="button" role="tab" aria-label="Chemical reactions" data-icon="⇌" aria-selected="false" aria-controls="reactionsPage" tabindex="-1"><span class="page-tab-label">Chemical reactions</span></button>
       <button class="page-tab" id="stoichiometryTab" type="button" role="tab" aria-label="Stoichiometry" data-icon="⚖" aria-selected="false" aria-controls="stoichiometryPage" tabindex="-1"><span class="page-tab-label">Stoichiometry</span></button>
       <button class="page-tab" id="statesMatterTab" type="button" role="tab" aria-label="States of Matter" data-icon="◌" aria-selected="false" aria-controls="statesMatterPage" tabindex="-1"><span class="page-tab-label">States of Matter</span></button>
-      <button class="page-tab" id="ionsTab" type="button" role="tab" aria-label="Ions" data-icon="⊕" aria-selected="false" aria-controls="ionsPage" tabindex="-1"><span class="page-tab-label">Ions</span></button>
+      <button class="page-tab" id="ionsTab" type="button" role="tab" aria-label="Ions" data-icon="⊕" aria-selected="false" aria-controls="ionsPage" tabindex="-1"><span class="page-tab-label">Ions<span class="update-badge">Updated!</span></span></button>
       <button class="page-tab" id="acidsBasesTab" type="button" role="tab" aria-label="Acids, bases &amp; pH" data-icon="pH" aria-selected="false" aria-controls="acidsBasesPage" tabindex="-1"><span class="page-tab-label">Acids, bases &amp; pH</span></button>
       <button class="page-tab" id="solutionsTab" type="button" role="tab" aria-label="Solutions &amp; solubility" data-icon="∿" aria-selected="false" aria-controls="solutionsPage" tabindex="-1"><span class="page-tab-label">Solutions &amp; solubility</span></button>
     </div>
@@ -6629,8 +6641,8 @@
     </section>
     <section class="electron-model-layout" aria-label="Interactive Bohr model">
       <article class="molecule-card">
-        <div class="molecule-card-head"><h3 id="bohrModelTitle">Electron shells</h3><span>Shell model · schematic, not to scale</span></div>
-        <div class="electron-model-stage" id="bohrModelStage"></div>
+        <div class="molecule-card-head"><h3 id="bohrModelTitle">Electron shells</h3><span>Three.js shell model · schematic, not to scale</span></div>
+        <div class="electron-model-stage" id="bohrModelStage"><span class="bohr-model-hint">Drag to rotate · scroll to zoom</span></div>
       </article>
       <aside class="molecule-card builder-controls">
         <h2 id="bohrElementName">Element</h2>
@@ -7694,7 +7706,7 @@
       <div>
         <p class="eyebrow">Explore</p>
         <h1 id="virtualLabHeading">Virtual lab sandbox</h1>
-        <p class="intro-copy">Choose two reactants, make a prediction, then compare it with the model’s visible outcome, balanced equation, and explanation. Supported pairs are clearly distinguished from combinations the model does not cover.<span class="update-badge">Beta 2</span></p>
+        <p class="intro-copy">Choose two reactants, make a prediction, then compare it with the model’s visible outcome, balanced equation, and explanation. Supported pairs are clearly distinguished from combinations the model does not cover.<span class="update-badge">Beta 4</span></p>
       </div>
     </section>
     <section class="virtual-lab" id="virtualLabSandbox" aria-label="Virtual lab activities">
@@ -7979,7 +7991,7 @@
     </section>
     <section class="chema-layout" aria-label="Chema chemistry assistant">
       <article class="molecule-card chema-chat">
-        <div class="chema-chat-head"><h2>Ask Chema <span class="update-badge">Beta 5</span></h2><button class="chema-reset" id="chemaClear" type="button">Clear chat</button></div>
+        <div class="chema-chat-head"><h2>Ask Chema <span class="update-badge">Beta 6</span></h2><button class="chema-reset" id="chemaClear" type="button">Clear chat</button></div>
         <p class="chema-status" id="chemaStatus" role="status">Built-in guide mode · Your questions stay private, not anywhere else. · Chema may make mistakes. </p>
         <div class="chema-transcript" id="chemaTranscript" role="log" aria-live="polite" aria-relevant="additions text"></div>
         <form class="chema-form" id="chemaForm">
@@ -8022,7 +8034,8 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.2</p><h2>A New Periodic Table and Atom Experience<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>The Periodic Table has been rebuilt into a richer, more interactive element explorer. Element popups now feature expanded facts, representative isotopes, accurate proton and neutron counts, tightly clustered nuclei, and more useful heatmap options. Three.js atom models include smoother movement, a graceful pause-and-resume effect, and an upgraded spectrum view with a slider and wavelength details. When browsing through elements, the popup remembers whether you were viewing Structure, Orbitals, or Spectrum. Navigation has also been refined throughout the app with polished sliding indicators. New Science Units settings let you choose Celsius, Fahrenheit, or Kelvin; kJ/mol, kcal/mol, or J/mol; atm, kPa, or mmHg; mol/L or mmol/L; and g/mol or kg/mol, with compatible thermochemistry values and labels updating automatically.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.2.1</p><h2>A Improved Periodic Table experience along with bohr model and ions improvements<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Improved the electron spectra by adding more waves (infared, UV, etc) and improved the Electron Orbitals. Switched to three.js for Ions and Bohr Models to make it interactive.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.2</p><h2>A New Periodic Table and Atom Experience<span class="update-badge">MAJOR UPDATE</span></h2><p>The Periodic Table has been rebuilt into a richer, more interactive element explorer. Element popups now feature expanded facts, representative isotopes, accurate proton and neutron counts, tightly clustered nuclei, and more useful heatmap options. Three.js atom models include smoother movement, a graceful pause-and-resume effect, and an upgraded spectrum view with a slider and wavelength details. When browsing through elements, the popup remembers whether you were viewing Structure, Orbitals, or Spectrum. Navigation has also been refined throughout the app with polished sliding indicators. New Science Units settings let you choose Celsius, Fahrenheit, or Kelvin; kJ/mol, kcal/mol, or J/mol; atm, kPa, or mmHg; mol/L or mmol/L; and g/mol or kg/mol, with compatible thermochemistry values and labels updating automatically.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.1</p><h2>Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Added a reduce lag feature along with compacting the settings tab</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.0</p><h2>Improvements and New chemistry tools!<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Improved and updated the Learning Path, added a feature where you can share links for practice quizzes, added a Daily chemistry puzzle, improved Chema and the Virtual Lab, added added 1000+ more questions to the practice quiz and the learning path, and fixed mobile use. </p></article>
       <article class="molecule-card update-entry"><p>Version 3.0.1</p><h2>Bug Fix<span class="update-badge">MINOR UPDATE</span></h2><p>Bug fix to spectrum not showing and improved Virtual Lab (Beta 3)</p></article>
@@ -9005,7 +9018,7 @@
 
     <section class="chem-interactive" aria-labelledby="ionExplorerHeading">
       <h3 id="ionExplorerHeading">Interactive · ion explorer</h3>
-      <p class="chem-interactive-copy">Browse common ions, then select one to explore its composition and simplified 3D structure.</p>
+      <p class="chem-interactive-copy">Browse common ions to explore their composition. Monatomic ions show 3D Bohr shells; polyatomic ions show simplified bonded geometry.</p>
       <div class="chem-interactive-options ion-filter-controls" id="ionFilterControls" role="group" aria-label="Filter ions">
         <button type="button" data-ion-filter="all" aria-pressed="true">All ions</button>
         <button type="button" data-ion-filter="mono-cation" aria-pressed="false">Monatomic cations</button>
@@ -9030,7 +9043,7 @@
               <div class="ion-model-canvas" id="ionModel" role="img"></div>
               <span class="ion-model-formula" id="ionVisualFormula"></span>
             </div>
-            <p class="ion-model-caption">Schematic 3D model · simplified geometry, not to scale</p>
+            <p class="ion-model-caption" id="ionModelCaption">Schematic 3D model · simplified geometry, not to scale</p>
             <p class="ion-model-hint">Drag to rotate <span aria-hidden="true">·</span> Scroll to zoom</p>
           </section>
           <div class="ion-detail-copy">
@@ -10137,17 +10150,34 @@
               <button type="button" id="detailPreviousElement" aria-label="Previous element" title="Previous element">←</button>
               <span>${element.number} / 118</span>
               <button type="button" id="detailNextElement" aria-label="Next element" title="Next element">→</button>
-              <label class="orbital-picker" hidden>Orbital
-                <select class="orbital-select" aria-label="Select orbital"></select>
+              <label class="orbital-picker" hidden for="orbitalSelect">Orbital
+                <select class="orbital-select" id="orbitalSelect" aria-label="Select orbital"></select>
               </label>
             </div>
           </div>
           <div class="atom-canvas-wrap">
             <canvas class="atom-canvas" role="img" aria-label="${element.name} atom model"></canvas>
+            <span class="electron-configuration-badge" hidden aria-label="Electron configuration"></span>
+            <div class="orbital-type-key" hidden aria-label="Orbital type colors">
+              <span><i style="--orbital-color:#55dfff"></i>s</span>
+              <span><i style="--orbital-color:#a58aff"></i>p</span>
+              <span><i style="--orbital-color:#ffbf69"></i>d</span>
+              <span><i style="--orbital-color:#ff78ad"></i>f</span>
+            </div>
             <span class="atom-hint">Drag to rotate · scroll to zoom</span>
             <span class="atom-stage-caption">Nucleus + electron shells</span>
             <span class="spectrum-note" hidden></span>
-            <input class="spectrum-slider" id="spectrumSlider" type="range" min="-1" max="1" step="0.01" value="0" aria-label="Slide the visible spectrum" hidden>
+            <label class="spectrum-range-control" for="spectrumRange" hidden>
+              <span>Wavelength range</span>
+              <select id="spectrumRange" aria-label="Select spectrum wavelength range">
+                <option value="visible">Visible · 380–700 nm</option>
+                <option value="full">Full range · 0.05 nm–1 mm</option>
+                <option value="xray">X-ray · 0.05–10 nm</option>
+                <option value="ultraviolet">Ultraviolet · 10–380 nm</option>
+                <option value="infrared">Infrared · 700 nm–1 mm</option>
+              </select>
+            </label>
+            <input class="spectrum-slider" id="spectrumSlider" type="range" min="-1" max="1" step="0.01" value="0" aria-label="Slide the full spectrum" hidden>
             <div class="spectrum-tooltip" id="spectrumTooltip" role="tooltip" hidden></div>
           </div>
           <div class="atom-stage-footer">
@@ -10167,6 +10197,10 @@
               <span><i class="atom-key" style="--key:#8cb7ff"></i>Neutrons <b class="atom-neutrons"></b></span>
               <span class="shell-count" id="shellCount"></span>
               <span class="atom-orbit-count"><b class="atom-electrons"></b> e⁻ · <span class="atom-charge-label">Neutral atom</span></span>
+              <label class="atom-config-toggle" hidden>
+                <input class="atom-configuration-toggle" type="checkbox" checked aria-label="Show electron configuration colors">
+                Configuration
+              </label>
             </div>
           </div>
         </section>
@@ -10412,16 +10446,25 @@
     try {
       const savedAtomView = localStorage.getItem(atomViewSettingsKey);
       if(["structure","orbitals","spectrum"].includes(savedAtomView))preferredAtomView=savedAtomView;
+      else if(savedAtomView==="configuration")preferredAtomView="structure";
     } catch {}
     let atomRotation = {x: -.28, y: .45};
     let atomZoom = 1;
     let atomPointer = null;
     let atomResizeObserver = null;
     let atomView = "structure";
+    let atomConfigurationVisible = true;
     let atomThreeModulePromise = null;
     let spectrumAbortController = null;
     const spectrumCache = new Map();
     const spectrumApiUnavailable = location.protocol === "file:";
+    const spectrumRanges = {
+      full: {label: "full range", min: 0.05, max: 1000000, scale: "log", ticks: [0.05, 0.5, 5, 50, 500, 5000, 50000, 500000, 1000000], labels: ["0.05", "0.5", "5", "50", "500", "5k", "50k", "500k", "1M"]},
+      xray: {label: "X-ray", min: 0.05, max: 10, scale: "log", ticks: [0.05, 0.1, 0.5, 1, 5, 10], labels: ["0.05", "0.1", "0.5", "1", "5", "10"]},
+      ultraviolet: {label: "ultraviolet", min: 10, max: 380, scale: "log", ticks: [10, 20, 50, 100, 200, 380], labels: ["10", "20", "50", "100", "200", "380"]},
+      visible: {label: "visible", min: 380, max: 700, scale: "linear", ticks: [380, 400, 450, 500, 550, 600, 650, 700], labels: ["380", "400", "450", "500", "550", "600", "650", "700"]},
+      infrared: {label: "infrared", min: 700, max: 1000000, scale: "log", ticks: [700, 1000, 5000, 10000, 50000, 100000, 500000, 1000000], labels: ["700", "1k", "5k", "10k", "50k", "100k", "500k", "1M"]}
+    };
     document.getElementById("detailDialog").addEventListener("close", () => {
       cancelAnimationFrame(atomFrame);
       atomFrame = 0;
@@ -10523,9 +10566,21 @@
       return choices;
     }
 
-    function sampleOrbital(orbital, seed) {
+    function formatElectronConfiguration(orbitals) {
+      const subshellCounts = new Map();
+      orbitals.forEach(orbital => {
+        const key = `${orbital.principal}${orbital.type}`;
+        subshellCounts.set(key, (subshellCounts.get(key) || 0) + orbital.occupancy);
+      });
+      return [...subshellCounts]
+        .sort((a, b) => Number(a[0].match(/\d+/)[0]) - Number(b[0].match(/\d+/)[0])
+          || "spdf".indexOf(a[0].slice(-1)) - "spdf".indexOf(b[0].slice(-1)))
+        .map(([key, count]) => `${key}${String(count).replace(/\d/g, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)])}`)
+        .join(" ") || "No electrons";
+    }
+
+    function sampleOrbital(orbital, seed, pointCount = 2800) {
       const random = createRandomGenerator(seed);
-      const pointCount = 2800;
       let maxDensity = 0;
       for (let index = 0; index < 720; index++) {
         const z = 1 - 2 * (index + .5) / 720;
@@ -10575,9 +10630,9 @@
 
     function setAtomView(view, element) {
       const views = {
-        structure: ["Atomic structure", "Interactive shell model · not to scale"],
-        orbitals: ["Atomic orbitals", "Angular probability shape · radial scale schematic"],
-        spectrum: ["Visible spectrum", "NIST ASD reference lines · loaded on selection"]
+        structure: ["Atomic structure", "Electron configuration · color-coded shells · schematic"],
+        orbitals: ["Atomic orbitals", "Individual angular probability shape · radial scale schematic"],
+        spectrum: ["Full emission spectrum", "NIST ASD + Atomic Line List + CHIANTI · loaded on selection"]
       };
       document.querySelector(".atom-section").dataset.view = view;
       document.querySelector(".orbital-picker").hidden = view !== "orbitals";
@@ -10611,12 +10666,14 @@
       }
       document.querySelector(".atom-view-title").textContent = views[view][0];
       document.querySelector(".atom-caption").textContent = view === "spectrum" && spectrumApiUnavailable
-        ? "Curated wavelengths · open NIST ASD for the full line list"
+        ? "Run npm start to load the complete multi-source line list"
         : views[view][1];
       const orbitalSelect = document.querySelector(".orbital-select");
       document.querySelector(".atom-stage-caption").textContent = view === "orbitals"
-        ? (orbitalSelect.disabled ? "No electrons in this ion" : `${orbitalSelect.value || "Selected orbital"} · angular form`)
-        : view === "spectrum" ? "Visible wavelength scale · 380–700 nm" : "Nucleus + electron shells";
+        ? (orbitalSelect.disabled ? "No electrons in this ion" : orbitalSelect.value === "all"
+          ? "All occupied orbitals · color-coded by subshell"
+          : `${orbitalSelect.value || "Selected orbital"} · angular form`)
+        : view === "spectrum" ? `Wavelength scale · ${spectrumRanges[document.getElementById("spectrumRange").value].label}` : "Configuration-derived shells · schematic, not to scale";
       const note = document.querySelector(".spectrum-note");
       note.hidden = view !== "spectrum";
       note.replaceChildren();
@@ -10633,15 +10690,23 @@
       const message = status || (charge < 0
         ? "Negative-ion lines are not included; querying neutral reference data."
         : knownSpectrum
-          ? `${knownSpectrum.source} · loading complete NIST ASD data.`
-          : `Loading NIST ASD line list for ${species}.`);
+          ? `${knownSpectrum.source} · loading full-range data from all available sources.`
+          : `Loading full-range data for ${species} from all available sources.`);
       note.append(`${message} `);
-      const source = document.createElement("a");
-      source.href = nistLinesUrl(element, charge);
-      source.target = "_blank";
-      source.rel = "noreferrer";
-      source.textContent = `Open ${species} in NIST ASD ↗`;
-      note.append(source);
+      const sources = [
+        {label: "NIST ASD", href: nistLinesUrl(element, charge)},
+        {label: "Atomic Line List", href: "https://linelist.pa.uky.edu/atomic/"},
+        {label: "CHIANTI", href: "https://db.chiantidatabase.org/"}
+      ];
+      sources.forEach((item, index) => {
+        if (index) note.append(" · ");
+        const source = document.createElement("a");
+        source.href = item.href;
+        source.target = "_blank";
+        source.rel = "noreferrer";
+        source.textContent = `${item.label} ↗`;
+        note.append(source);
+      });
     }
 
     function romanNumeral(value) {
@@ -10653,8 +10718,6 @@
       const params = new URLSearchParams({
         spectra: `${element.symbol} ${romanNumeral(charge < 0 ? 1 : charge + 1)}`,
         output_type: "0",
-        low_w: "380",
-        upp_w: "700",
         unit: "1",
         de: "0",
         plot_out: "0",
@@ -10664,7 +10727,7 @@
         en_unit: "0",
         output: "0",
         bibrefs: "1",
-        page_size: "15",
+        page_size: "1000",
         show_obs_wl: "1",
         show_calc_wl: "1",
         unc_out: "1",
@@ -10757,10 +10820,11 @@
       const root = new THREE.Group();
       root.rotation.set(atomRotation.x, atomRotation.y, 0);
       scene.add(root);
-      const structureRoot = new THREE.Group();
+      const nucleusRoot = new THREE.Group();
       const orbitalRoot = new THREE.Group();
+      const structureRoot = new THREE.Group();
       const spectrumRoot = new THREE.Group();
-      root.add(structureRoot, orbitalRoot, spectrumRoot);
+      root.add(nucleusRoot, structureRoot, orbitalRoot, spectrumRoot);
 
       const nucleonCount = element.number + neutronCount;
       const visualNucleonCount = nucleonCount <= 34
@@ -10802,31 +10866,39 @@
           })
         );
         nucleon.position.copy(position);
-        structureRoot.add(nucleon);
+        nucleusRoot.add(nucleon);
       }
 
-      const shellObjects = [];
       const electronObjects = [];
+      const configurationMaterials = [];
+      const configurationShellColors = [0xff7770, 0x55caff, 0xffc857, 0xb18cff, 0x79e0ad, 0xf58dc1, 0x6a8fff];
       shellCounts.forEach((count, shellIndex) => {
         const radius = 1.12 + shellIndex * 0.68;
-        const ringMaterial = new THREE.MeshBasicMaterial({
-          color: 0x74b7ef,
-          transparent: true,
-          opacity: 0.24,
-          depthWrite: false
-        });
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.012, 8, 128), ringMaterial);
+        const shellColor = configurationShellColors[shellIndex % configurationShellColors.length];
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(radius, 0.05, 12, 144),
+          new THREE.MeshBasicMaterial({
+            color: shellColor,
+            transparent: true,
+            opacity: 0.72,
+            depthWrite: false
+          })
+        );
         ring.rotation.set(0.82, 0, shellIndex * 0.035);
         structureRoot.add(ring);
-        shellObjects.push({ring, radius, count, shellIndex});
+        configurationMaterials.push({
+          material: ring.material,
+          color: shellColor,
+          neutralColor: 0x74b7ef
+        });
         for (let electron = 0; electron < count; electron++) {
           const electronMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.072, 18, 14),
+            new THREE.SphereGeometry(0.095, 20, 16),
             new THREE.MeshPhysicalMaterial({
-              color: 0x87efff,
-              emissive: 0x39bfe5,
-              emissiveIntensity: 2.8,
-              roughness: 0.12,
+              color: shellColor,
+              emissive: shellColor,
+              emissiveIntensity: 1.15,
+              roughness: 0.16,
               metalness: 0.02,
               clearcoat: 1
             })
@@ -10834,12 +10906,44 @@
           electronMesh.userData = {electron, count, shellIndex, radius};
           structureRoot.add(electronMesh);
           electronObjects.push(electronMesh);
+          configurationMaterials.push({
+            material: electronMesh.material,
+            color: shellColor,
+            emissive: shellColor,
+            neutralColor: 0x87efff,
+            neutralEmissive: 0x39bfe5
+          });
         }
       });
 
       const availableOrbitals = orbitalChoices(element, electronCount);
+      const configurationBadge = document.querySelector(".electron-configuration-badge");
+      configurationBadge.textContent = charge === 0
+        ? element.configuration
+        : formatElectronConfiguration(availableOrbitals);
+      const configurationToggle = document.querySelector(".atom-configuration-toggle");
+      const setConfigurationDisplay = enabled => {
+        atomConfigurationVisible = enabled;
+        configurationToggle.checked = enabled;
+        configurationMaterials.forEach(({material, color, emissive, neutralColor, neutralEmissive}) => {
+          material.color.setHex(enabled ? color : neutralColor);
+          if (material.emissive && neutralEmissive) {
+            material.emissive.setHex(enabled ? emissive : neutralEmissive);
+          }
+        });
+        configurationBadge.hidden = !enabled || atomView !== "structure";
+      };
+      setConfigurationDisplay(atomConfigurationVisible);
+      configurationToggle.onchange = () => {
+        setConfigurationDisplay(configurationToggle.checked);
+        if (atomPaused) renderer.render(scene, camera);
+      };
       const orbitalSelect = document.querySelector(".orbital-select");
       orbitalSelect.replaceChildren();
+      const allOrbitalsOption = document.createElement("option");
+      allOrbitalsOption.value = "all";
+      allOrbitalsOption.textContent = "All occupied orbitals";
+      orbitalSelect.append(allOrbitalsOption);
       availableOrbitals.forEach(orbital => {
         const option = document.createElement("option");
         option.value = orbital.label;
@@ -10850,11 +10954,17 @@
       let selectedOrbital = preferredType
         ? [...availableOrbitals].reverse().find(orbital => orbital.type === preferredType)
         : availableOrbitals[availableOrbitals.length - 1] || null;
-      let orbitalPoints = [];
+      let showAllOrbitals = false;
       let orbitalPointCloud = null;
       let orbitalGlow = null;
+      const orbitalTypeColors = {
+        s: new THREE.Color(0x55dfff),
+        p: new THREE.Color(0xa58aff),
+        d: new THREE.Color(0xffbf69),
+        f: new THREE.Color(0xff78ad)
+      };
 
-      const rebuildOrbital = () => {
+      const clearOrbitalCloud = () => {
         if (orbitalPointCloud) {
           orbitalRoot.remove(orbitalPointCloud);
           orbitalPointCloud.geometry.dispose();
@@ -10867,31 +10977,28 @@
           orbitalGlow.material.dispose();
           orbitalGlow = null;
         }
-        if (!selectedOrbital) return;
-        orbitalPoints = sampleOrbital(selectedOrbital, element.number * 101 + selectedOrbital.principal * 13 + selectedOrbital.label.length);
-        const positions = new Float32Array(orbitalPoints.length * 3);
-        orbitalPoints.forEach((point, index) => {
-          positions[index * 3] = point.x * 4.6;
-          positions[index * 3 + 1] = point.y * 4.6;
-          positions[index * 3 + 2] = point.z * 4.6;
-        });
+      };
+
+      const addOrbitalCloud = (positions, colors = null) => {
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-        const glowGeometry = new THREE.BufferGeometry();
-        glowGeometry.setAttribute("position", new THREE.BufferAttribute(positions.slice(), 3));
+        if (colors) geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        const glowGeometry = geometry.clone();
         const material = new THREE.PointsMaterial({
-          color: 0x87efff,
-          size: 0.095,
+          color: colors ? 0xffffff : 0x87efff,
+          vertexColors: Boolean(colors),
+          size: colors ? 0.072 : 0.095,
           transparent: true,
-          opacity: 1,
+          opacity: colors ? 0.82 : 1,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
         const glowMaterial = new THREE.PointsMaterial({
-          color: 0x55cfff,
-          size: 0.19,
+          color: colors ? 0xffffff : 0x55cfff,
+          vertexColors: Boolean(colors),
+          size: colors ? 0.14 : 0.19,
           transparent: true,
-          opacity: 0.24,
+          opacity: colors ? 0.12 : 0.24,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
@@ -10900,16 +11007,63 @@
         orbitalGlow = new THREE.Points(glowGeometry, glowMaterial);
         orbitalRoot.add(orbitalGlow);
       };
-      if (selectedOrbital) orbitalSelect.value = selectedOrbital.label;
-      orbitalSelect.disabled = !selectedOrbital;
-      rebuildOrbital();
-      orbitalSelect.onchange = () => {
-        selectedOrbital = availableOrbitals.find(orbital => orbital.label === orbitalSelect.value) || null;
-        rebuildOrbital();
-        document.querySelector(".atom-stage-caption").textContent = selectedOrbital
-          ? `${selectedOrbital.label} · ${selectedOrbital.occupancy} e⁻ · angular form`
-          : "No electrons in this ion";
+
+      const rebuildOrbital = () => {
+        clearOrbitalCloud();
+        if (showAllOrbitals) {
+          if (!availableOrbitals.length) return;
+          const positions = [];
+          const colors = [];
+          const outerShell = Math.max(...availableOrbitals.map(orbital => orbital.principal));
+          availableOrbitals.forEach(orbital => {
+            const pointCount = 320 * orbital.occupancy;
+            const points = sampleOrbital(
+              orbital,
+              element.number * 101 + orbital.principal * 13 + orbital.label.length,
+              pointCount
+            );
+            const radialScale = (3.25 / 0.89) * (0.35 + 0.65 * orbital.principal / outerShell);
+            const color = orbitalTypeColors[orbital.type];
+            points.forEach(point => {
+              positions.push(point.x * radialScale, point.y * radialScale, point.z * radialScale);
+              colors.push(color.r, color.g, color.b);
+            });
+          });
+          addOrbitalCloud(new Float32Array(positions), new Float32Array(colors));
+          return;
+        }
+        if (!selectedOrbital) return;
+        const points = sampleOrbital(
+          selectedOrbital,
+          element.number * 101 + selectedOrbital.principal * 13 + selectedOrbital.label.length
+        );
+        const positions = new Float32Array(points.length * 3);
+        points.forEach((point, index) => {
+          positions[index * 3] = point.x * 4.6;
+          positions[index * 3 + 1] = point.y * 4.6;
+          positions[index * 3 + 2] = point.z * 4.6;
+        });
+        addOrbitalCloud(positions);
       };
+      if (selectedOrbital) orbitalSelect.value = selectedOrbital.label;
+      orbitalSelect.disabled = !availableOrbitals.length;
+      const updateOrbitalSelection = () => {
+        showAllOrbitals = orbitalSelect.value === "all";
+        selectedOrbital = showAllOrbitals
+          ? null
+          : availableOrbitals.find(orbital => orbital.label === orbitalSelect.value) || null;
+        rebuildOrbital();
+        document.querySelector(".atom-stage-caption").textContent = showAllOrbitals
+          ? availableOrbitals.length ? "All occupied orbitals · color-coded by subshell" : "No electrons in this ion"
+          : selectedOrbital
+            ? `${selectedOrbital.label} · ${selectedOrbital.occupancy} e⁻ · angular form`
+            : "No electrons in this ion";
+        document.querySelector(".orbital-type-key").hidden = !availableOrbitals.length
+          || (atomView !== "configuration" && !showAllOrbitals);
+        if (atomPaused) renderer.render(scene, camera);
+      };
+      rebuildOrbital();
+      orbitalSelect.onchange = updateOrbitalSelection;
       if (selectedOrbital) document.querySelector(".atom-stage-caption").textContent = `${selectedOrbital.label} · ${selectedOrbital.occupancy} e⁻ · angular form`;
 
       const starGeometry = new THREE.BufferGeometry();
@@ -10935,11 +11089,20 @@
 
       const buildSpectrum = wavelengthData => {
         while (spectrumRoot.children.length) {
-          const child = spectrumRoot.children.pop();
+          const child = spectrumRoot.children[0];
+          spectrumRoot.remove(child);
           child.geometry?.dispose();
-          child.material?.dispose();
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.filter(Boolean).forEach(material => {
+            material.map?.dispose();
+            material.dispose();
+          });
         }
-        const makeSpectrumLabel = (text,x) => {
+        const range = spectrumRanges[document.getElementById("spectrumRange").value] || spectrumRanges.visible;
+        const spectrumX = wavelength => -5 + (range.scale === "linear"
+          ? (wavelength - range.min) / (range.max - range.min)
+          : Math.log(wavelength / range.min) / Math.log(range.max / range.min)) * 10;
+        const makeSpectrumLabel = (text, x) => {
           const labelCanvas=document.createElement("canvas");
           labelCanvas.width=128;
           labelCanvas.height=32;
@@ -10953,8 +11116,8 @@
           const texture=new THREE.CanvasTexture(labelCanvas);
           texture.colorSpace=THREE.SRGBColorSpace;
           const label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
-          label.position.set(x,-1.58,0.12);
-          label.scale.set(.72,.18,1);
+          label.position.set(THREE.MathUtils.clamp(x,-4.55,4.55),-1.58,0.12);
+          label.scale.set(.86,.18,1);
           spectrumRoot.add(label);
         };
         const spectrumBack = new THREE.Mesh(
@@ -10963,44 +11126,84 @@
         );
         spectrumBack.position.set(0, 0, -0.2);
         spectrumRoot.add(spectrumBack);
-        for (let wavelength = 380; wavelength <= 700; wavelength += 20) {
-          const x = -5 + (wavelength - 380) / 320 * 10;
+        const visibleMin = Math.max(380, range.min);
+        const visibleMax = Math.min(700, range.max);
+        if (visibleMax > visibleMin) {
+          const bandWidth = spectrumX(visibleMax) - spectrumX(visibleMin);
+          for (let segment = 0; segment < 32; segment += 1) {
+            const low = visibleMin + (visibleMax - visibleMin) * segment / 32;
+            const high = visibleMin + (visibleMax - visibleMin) * (segment + 1) / 32;
+            const band = new THREE.Mesh(
+              new THREE.BoxGeometry(bandWidth / 32, 0.16, 0.012),
+              new THREE.MeshBasicMaterial({
+                color: new THREE.Color(wavelengthColor((low + high) / 2)),
+                transparent: true,
+                opacity: 0.9
+              })
+            );
+            band.position.set((spectrumX(low) + spectrumX(high)) / 2, -1.22, 0.05);
+            spectrumRoot.add(band);
+          }
+        }
+        const labelPositions = range.ticks.map(wavelength => THREE.MathUtils.clamp(spectrumX(wavelength), -4.55, 4.55));
+        let lastLabelX = -Infinity;
+        range.ticks.forEach((wavelength, index) => {
+          const x = spectrumX(wavelength);
           const tick = new THREE.Mesh(
             new THREE.BoxGeometry(0.012, 0.12, 0.012),
             new THREE.MeshBasicMaterial({color: 0x86918a, transparent: true, opacity: 0.55})
           );
           tick.position.set(x, -1.22, 0.05);
           spectrumRoot.add(tick);
-          if (wavelength % 40 === 0)makeSpectrumLabel(String(wavelength),x);
-        }
-        const normalizedLines = wavelengthData.map((line,index)=>{
-          if(typeof line==="number")return {wavelength:line,intensity:0.7,kind:"curated",index};
-          return {wavelength:Number(line.wavelength),intensity:Number.isFinite(line.intensity)?line.intensity:0.7,kind:line.kind||"reference",index};
-        }).filter(line=>Number.isFinite(line.wavelength)&&line.wavelength>=380&&line.wavelength<=700)
-          .sort((a,b)=>a.wavelength-b.wavelength);
-        const maxIntensity=Math.max(...normalizedLines.map(line=>line.intensity),1);
-        normalizedLines.forEach((line,index) => {
-          const wavelength=line.wavelength;
-          const x = -5 + (wavelength - 380) / 320 * 10;
-          const color = new THREE.Color(wavelengthColor(wavelength));
-          const relativeHeight=0.46+0.54*(line.intensity/maxIntensity);
-          const height=2.42*relativeHeight;
-          const lineMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(normalizedLines.length>180?0.018:0.025, height, 0.025),
-            new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.92})
-          );
-          lineMesh.position.set(x, -1.16+height/2, 0.12);
-          lineMesh.userData.spectrumWavelength=wavelength;
-          lineMesh.userData.spectrumIntensity=line.intensity;
-          lineMesh.userData.spectrumKind=line.kind;
-          spectrumRoot.add(lineMesh);
-          const glow = new THREE.Mesh(
-            new THREE.PlaneGeometry(normalizedLines.length>180?0.08:0.14, height),
-            new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending})
-          );
-          glow.position.copy(lineMesh.position);
-          spectrumRoot.add(glow);
+          const labelX = labelPositions[index];
+          const nextLabelX = labelPositions[index + 1];
+          if (index === 0 || (labelX - lastLabelX >= 0.42
+            && (nextLabelX === undefined || nextLabelX - labelX >= 0.42))) {
+            makeSpectrumLabel(range.labels[index], labelX);
+            lastLabelX = labelX;
+          }
         });
+        const normalizedLines = wavelengthData.map((line, index) => {
+          if (typeof line === "number") return {wavelength: line, intensity: 0.7, kind: "curated", index};
+          return {
+            ...line,
+            wavelength: Number(line.wavelength),
+            intensity: Number.isFinite(line.intensity) ? line.intensity : 0.7,
+            kind: Array.isArray(line.kinds) ? line.kinds.join(", ") : line.kind || "reference",
+            index
+          };
+        }).filter(line => Number.isFinite(line.wavelength) && line.wavelength >= range.min && line.wavelength <= range.max)
+          .sort((a,b)=>a.wavelength-b.wavelength);
+        if (!normalizedLines.length) return;
+        const lineWidth = normalizedLines.length > 180 ? 0.016 : 0.03;
+        const lineMesh = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1, 1, 1),
+          new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.92}),
+          normalizedLines.length
+        );
+        const transform = new THREE.Object3D();
+        normalizedLines.forEach((line, index) => {
+          const wavelength = line.wavelength;
+          const height = 2.42;
+          transform.position.set(spectrumX(wavelength), -1.16 + height / 2, 0.12);
+          transform.scale.set(lineWidth, height, 0.025);
+          transform.updateMatrix();
+          lineMesh.setMatrixAt(index, transform.matrix);
+          const color = wavelength < 10
+            ? new THREE.Color(0x75b7ff)
+            : wavelength < 380
+              ? new THREE.Color(0x9b7dff)
+              : wavelength <= 700
+                ? new THREE.Color(wavelengthColor(wavelength))
+                : wavelength < 10000
+                  ? new THREE.Color(0xff9a62)
+                  : new THREE.Color(0xc782ff);
+          lineMesh.setColorAt(index, color);
+        });
+        lineMesh.instanceMatrix.needsUpdate = true;
+        if (lineMesh.instanceColor) lineMesh.instanceColor.needsUpdate = true;
+        lineMesh.userData.spectrumLines = normalizedLines;
+        spectrumRoot.add(lineMesh);
       };
 
       const spectrumKey = `${element.symbol}:${charge < 0 ? 0 : charge}`;
@@ -11010,72 +11213,65 @@
         || (knownSpectrum ? knownSpectrum.wavelengths : []);
       buildSpectrum(initialWavelengths);
 
+      const renderLoadedSpectrumStatus = () => {
+        if (!spectrumRecord) return;
+        const range = spectrumRanges[document.getElementById("spectrumRange").value] || spectrumRanges.visible;
+        const shownCount = spectrumRecord.lines.filter(line => line.wavelength >= range.min && line.wavelength <= range.max).length;
+        const sourceSummary = (spectrumRecord.sources || []).map(source => {
+          const name = source.name.startsWith("Atomic Line List") ? "Atomic Line List"
+            : source.name === "CHIANTI atomic database" ? "CHIANTI" : source.name;
+          const count = source.notCovered ? "n/a"
+            : source.available ? source.lineCount.toLocaleString() : "offline";
+          return `${name} ${count}${source.limited || source.errors?.length ? "*" : ""}`;
+        }).join(" · ");
+        const partial = (spectrumRecord.sources || []).some(source =>
+          !source.available || source.limited || source.errors?.length
+        );
+        renderSpectrumNote(element, charge,
+          `${shownCount.toLocaleString()} lines shown · ${spectrumRecord.lines.length.toLocaleString()} total · ${range.label}`
+          + `${sourceSummary ? ` · ${sourceSummary}` : ""}${partial ? " · *partial source data" : ""}`);
+      };
+
       async function loadSpectrum() {
         if (charge < 0) {
           buildSpectrum([]);
-          renderSpectrumNote(element, charge, "Negative-ion lines are not queried here; the NIST link opens neutral-atom data.");
+          renderSpectrumNote(element, charge, "Negative-ion lines are not queried here; source links open neutral-atom data.");
           return;
         }
         if (spectrumRecord) {
           buildSpectrum(spectrumRecord.lines);
-          renderSpectrumNote(element, charge, `NIST ASD · ${spectrumRecord.lines.length} visible reference lines.`);
+          renderLoadedSpectrumStatus();
           return;
         }
         if (spectrumApiUnavailable) {
           renderSpectrumNote(element, charge, knownSpectrum
-            ? `${knownSpectrum.source} · curated wavelengths; live NIST data is unavailable on static hosting.`
-            : "Live NIST data is unavailable on static hosting; use the external line-list link.");
+            ? `${knownSpectrum.source} · curated visible subset; run npm start to load the complete multi-source spectrum.`
+            : "Run npm start to load the complete multi-source spectrum.");
           return;
         }
-        renderSpectrumNote(element, charge, "Loading verified reference wavelengths from NIST ASD…");
+        renderSpectrumNote(element, charge, "Loading the full spectrum from NIST ASD, Atomic Line List, and CHIANTI…");
         try {
           const species = `${element.symbol} ${romanNumeral(charge + 1)}`;
           const controller = new AbortController();
           spectrumAbortController = controller;
           const response = await fetch(`/api/spectrum?species=${encodeURIComponent(species)}`,{signal:controller.signal});
           if (!response.ok) throw new Error(`Spectrum API returned HTTP ${response.status}`);
-          const html = await response.text();
-          const documentData = new DOMParser().parseFromString(html,"text/html");
-          const normalizeCellText=text=>text.replace(/\u00a0/g," ").replace(/\s+/g," ").trim();
-          const lineTable=[...documentData.querySelectorAll("table")].find(table =>
-            [...table.rows].some(row=>[...row.cells].some(cell=>normalizeCellText(cell.textContent).toLowerCase().includes("observed wavelength")))
-          );
-          const lines=[];
-          if(lineTable) {
-            const rows=[...lineTable.rows];
-            const headerIndex=rows.findIndex(row=>[...row.cells].some(cell=>normalizeCellText(cell.textContent).toLowerCase().includes("observed wavelength")));
-            if(headerIndex>=0) {
-              const headers=[...rows[headerIndex].cells].map(cell=>normalizeCellText(cell.textContent).toLowerCase());
-              const observedIndex=headers.findIndex(header=>header.includes("observed wavelength"));
-              const ritzIndex=headers.findIndex(header=>header.includes("ritz wavelength"));
-              const intensityIndex=headers.findIndex(header=>header.includes("rel.")||header.includes("intens"));
-              for(const row of rows.slice(headerIndex+1)) {
-                const cells=[...row.cells];
-                const observed=Number.parseFloat(normalizeCellText(cells[observedIndex]?.textContent||"").replace(/,/g,""));
-                const ritz=Number.parseFloat(normalizeCellText(cells[ritzIndex]?.textContent||"").replace(/,/g,""));
-                const wavelength=Number.isFinite(observed)?observed:ritz;
-                const rawIntensity=intensityIndex>=0?normalizeCellText(cells[intensityIndex]?.textContent||"").replace(/,/g,""):"";
-                const intensityMatch=rawIntensity.match(/\d+(?:\.\d+)?/);
-                const intensity=intensityMatch?Number.parseFloat(intensityMatch[0]):0.7;
-                if(Number.isFinite(wavelength)&&wavelength>=380&&wavelength<=700) {
-                  lines.push({wavelength,intensity:Number.isFinite(intensity)?intensity:0.7,kind:Number.isFinite(observed)?"observed":"Ritz"});
-                }
-              }
-            }
+          const data = await response.json();
+          if (!Array.isArray(data.lines) || !Array.isArray(data.sources)) {
+            throw new Error("Spectrum API returned invalid data");
           }
-          const uniqueLines=[...new Map(lines.map(line=>[line.wavelength.toFixed(3),line])).values()].sort((a,b)=>a.wavelength-b.wavelength);
-          spectrumRecord={lines:uniqueLines};
+          spectrumRecord = {lines: data.lines, sources: data.sources, rangeNm: data.rangeNm};
           spectrumCache.set(spectrumKey, spectrumRecord);
-          buildSpectrum(uniqueLines);
-          renderSpectrumNote(element, charge, uniqueLines.length
-            ? `NIST ASD · ${uniqueLines.length} visible observed/Ritz lines in air.`
-            : "NIST ASD returned no visible lines for this species.");
+          buildSpectrum(spectrumRecord.lines);
+          renderLoadedSpectrumStatus();
         } catch (error) {
+          if (error.name === "AbortError") return;
           console.error("Unable to load atom spectrum.", error);
-          renderSpectrumNote(element, charge, "NIST data could not be loaded; showing the available reference subset.");
+          renderSpectrumNote(element, charge, "The full spectrum could not be loaded. Run npm start or try again later; showing curated lines when available.");
         }
       }
 
+      nucleusRoot.visible = true;
       structureRoot.visible = true;
       orbitalRoot.visible = false;
       spectrumRoot.visible = false;
@@ -11089,24 +11285,50 @@
           if (atomPaused) renderer.render(scene, camera);
         };
       }
+      const spectrumRangeSelect = document.getElementById("spectrumRange");
+      spectrumRangeSelect.onchange = () => {
+        const fullRange = spectrumRangeSelect.value === "full";
+        spectrumOffset = 0;
+        root.position.x = 0;
+        if (spectrumSlider) {
+          spectrumSlider.value = "0";
+          spectrumSlider.hidden = atomView !== "spectrum" || !fullRange;
+        }
+        buildSpectrum(spectrumRecord?.lines || initialWavelengths);
+        renderLoadedSpectrumStatus();
+        const hint = canvas.closest(".atom-canvas-wrap").querySelector(".atom-hint");
+        hint.textContent = fullRange
+          ? "Drag or use the slider to pan the full spectrum"
+          : "Select a wavelength range to inspect its lines";
+        document.querySelector(".atom-stage-caption").textContent = `Wavelength scale · ${spectrumRanges[spectrumRangeSelect.value].label}`;
+        if (atomPaused) renderer.render(scene, camera);
+      };
 
       const setView = view => {
         atomView = view;
         preferredAtomView = view;
         try { localStorage.setItem(atomViewSettingsKey,view); } catch {}
+        nucleusRoot.visible = view === "structure";
         structureRoot.visible = view === "structure";
         orbitalRoot.visible = view === "orbitals";
         spectrumRoot.visible = view === "spectrum";
         const wrap = canvas.closest(".atom-canvas-wrap");
         wrap.dataset.view = view;
-        if (spectrumSlider) spectrumSlider.hidden = view !== "spectrum";
+        configurationToggle.closest(".atom-config-toggle").hidden = view !== "structure";
+        configurationBadge.hidden = view !== "structure" || !atomConfigurationVisible;
+        wrap.querySelector(".orbital-type-key").hidden = !availableOrbitals.length
+          || !(view === "orbitals" && showAllOrbitals);
+        wrap.querySelector(".spectrum-range-control").hidden = view !== "spectrum";
+        if (spectrumSlider) spectrumSlider.hidden = view !== "spectrum" || spectrumRangeSelect.value !== "full";
         const tooltip=document.getElementById("spectrumTooltip");
         if(view !== "spectrum"&&tooltip)tooltip.hidden=true;
         const hint = wrap.querySelector(".atom-hint");
         if (view === "spectrum") {
           spectrumOffset = 0;
           if (spectrumSlider) spectrumSlider.value = "0";
-          hint.textContent = "Drag left or right to slide the spectrum";
+          hint.textContent = spectrumRangeSelect.value === "full"
+            ? "Drag or use the slider to pan the full spectrum"
+            : "Select a wavelength range to inspect its lines";
           atomRotation = {x:0,y:0};
           atomZoom = 1;
           camera.position.set(0,0,8.7);
@@ -11119,6 +11341,7 @@
         }
         setAtomView(view, element);
         canvas.setAttribute("aria-label", `${element.name} ${view} visualization`);
+        if (atomPaused) renderer.render(scene, camera);
         if (view === "spectrum") loadSpectrum();
       };
       setView(preferredAtomView);
@@ -11135,14 +11358,18 @@
         spectrumPointer.y=-((event.clientY-bounds.top)/bounds.height)*2+1;
         spectrumRaycaster.setFromCamera(spectrumPointer,camera);
         scene.updateMatrixWorld(true);
-        const hit=spectrumRaycaster.intersectObjects(spectrumRoot.children,true)
-          .find(intersection=>Number.isFinite(intersection.object.userData.spectrumWavelength));
+        const hit = spectrumRaycaster.intersectObjects(spectrumRoot.children, true).find(intersection => {
+          const userData = intersection.object.userData;
+          return Number.isFinite(userData.spectrumWavelength)
+            || Number.isFinite(userData.spectrumLines?.[intersection.instanceId]?.wavelength);
+        });
         if(!hit) {
           spectrumTooltip.hidden=true;
           return;
         }
-        const wavelength=hit.object.userData.spectrumWavelength;
-        const kind=hit.object.userData.spectrumKind||"reference";
+        const line = hit.object.userData.spectrumLines?.[hit.instanceId] || hit.object.userData;
+        const wavelength = line.wavelength;
+        const kind = line.kind || "reference";
         spectrumTooltip.innerHTML=`<strong>${wavelength.toFixed(wavelength%1===0?0:3)} nm</strong><span>${kind}</span>`;
         const wrap=bounds;
         const tooltipX=event.clientX-wrap.left;
@@ -11153,6 +11380,20 @@
       }
 
       let lastFrameTime = null;
+      const updateElectronPositions = electrons => {
+        electrons.forEach(electron => {
+          const data = electron.userData;
+          const angle = atomAnimationTime * (0.32 / (1 + data.shellIndex * 0.12))
+            + data.electron / data.count * Math.PI * 2
+            + data.shellIndex * 0.41;
+          const tilt = 0.82;
+          electron.position.set(
+            Math.cos(angle) * data.radius,
+            Math.sin(angle) * data.radius * Math.cos(tilt),
+            Math.sin(angle) * data.radius * Math.sin(tilt)
+          );
+        });
+      };
       const draw = time => {
         if (!canvas.isConnected || !dialog.open) {
           cancelAnimationFrame(atomFrame);
@@ -11179,18 +11420,7 @@
         if (atomView !== "spectrum") {
           atomRotation.y += (atomView === "structure" ? 0.105 : 0.055) * atomMotionAmount * delta;
         }
-        electronObjects.forEach(electron => {
-          const data = electron.userData;
-          const angle = atomAnimationTime * (0.32 / (1 + data.shellIndex * 0.12))
-            + data.electron / data.count * Math.PI * 2
-            + data.shellIndex * 0.41;
-          const tilt = 0.82;
-          electron.position.set(
-            Math.cos(angle) * data.radius,
-            Math.sin(angle) * data.radius * Math.cos(tilt),
-            Math.sin(angle) * data.radius * Math.sin(tilt)
-          );
-        });
+        updateElectronPositions(electronObjects);
         orbitalRoot.rotation.y = atomAnimationTime * 0.025;
         renderer.render(scene, camera);
         atomFrame = !atomPaused || atomMotionAmount > 0.001
@@ -14461,20 +14691,9 @@
 
     function renderBohrModel(element) {
       const shells=shellElectrons(element);
-      const svg=moleculeSvgNode("svg",{viewBox:"0 0 440 440",class:"electron-model-svg",role:"img","aria-label":`${element.name} Bohr model with shell populations ${shells.join(", ")}`});
-      const center=220;
-      const nucleusRadius=28;
-      shells.forEach((count,index)=>{
-        const radius=48+index*24;
-        svg.append(moleculeSvgNode("circle",{cx:center,cy:center,r:radius,class:"electron-shell"}));
-        for(let electron=0;electron<count;electron++){
-          const angle=-Math.PI/2+electron/count*Math.PI*2+(index%2)*.12;
-          svg.append(moleculeSvgNode("circle",{cx:center+Math.cos(angle)*radius,cy:center+Math.sin(angle)*radius,r:4,class:"electron-dot"}));
-        }
-      });
-      svg.append(moleculeSvgNode("circle",{cx:center,cy:center,r:nucleusRadius,class:"electron-nucleus"}));
-      svg.append(moleculeSvgNode("text",{x:center,y:center,class:"electron-nucleus-label"},element.symbol));
-      document.getElementById("bohrModelStage").replaceChildren(svg);
+      const model={symbol:element.symbol,name:element.name,shells,protons:element.number};
+      window.bohrModelData=model;
+      window.dispatchEvent(new CustomEvent("bohr3d:update",{detail:model}));
       document.getElementById("bohrModelTitle").textContent=`${element.name} · ${element.symbol}`;
       document.getElementById("bohrElementName").textContent=`${element.name} (${element.symbol})`;
       document.getElementById("bohrConfiguration").textContent=`Electron configuration: ${element.configuration}`;
@@ -19760,6 +19979,13 @@
         return total+element.number*count;
       },0)-ion.charge;
       if(totalElectrons<0)throw new Error(`Ion data gives a negative electron count for ${ion.formula}.`);
+      const atomEntries=Object.entries(ion.atoms);
+      const monatomicEntry=totalAtoms===1&&atomEntries.length===1?atomEntries[0]:null;
+      const monatomicElement=monatomicEntry?elements.find(item=>item.symbol===monatomicEntry[0]):null;
+      const bohrShells=monatomicElement
+        ?distributeElectrons(shellElectrons(monatomicElement),monatomicElement.number-ion.charge)
+        :null;
+      const shellSummary=bohrShells?.length?bohrShells.join(" · "):"no occupied shells";
       document.getElementById("ionKind").textContent=ionKindLabel(ion);
       document.getElementById("ionName").textContent=translateValue(ion.name);
       document.getElementById("ionSummary").textContent=translateValue(ion.kind.startsWith("poly-")
@@ -19771,10 +19997,20 @@
       document.getElementById("ionElectronCount").textContent=String(totalElectrons);
       document.getElementById("ionVisualFormula").textContent=ion.formula;
       document.getElementById("ionVisualCharge").textContent=translateValue("Net charge") + ` ${ion.charge>0?"+":""}${ion.charge}`;
+      document.querySelector(".ion-model-kicker").textContent=bohrShells?"3D BOHR ION MODEL":"3D ION MODEL";
+      document.querySelector(".ion-model-panel").setAttribute("aria-label",bohrShells
+        ?"Three-dimensional Bohr model of the selected monatomic ion. Drag to rotate and scroll to zoom."
+        :"Three-dimensional model of the selected ion. Drag to rotate and scroll to zoom.");
+      document.getElementById("ionModelCaption").textContent=bohrShells
+        ?`Bohr shell counts: ${shellSummary} · schematic, not to scale`
+        :"Schematic bonded geometry · simplified, not to scale";
       window.dispatchEvent(new CustomEvent("ion3d:update",{detail:{
         ion,
         label:`${translateValue(ion.name)} (${ion.formula})`,
-        description:translateValue("Three-dimensional model of the selected ion. Drag to rotate and scroll to zoom.")
+        description:bohrShells
+          ?`Three-dimensional Bohr model with shell populations ${bohrShells.length?bohrShells.join(", "):"no occupied shells"}. Drag to rotate and scroll to zoom.`
+          :translateValue("Three-dimensional model of the selected ion. Drag to rotate and scroll to zoom."),
+        bohr:bohrShells?{symbol:monatomicElement.symbol,name:monatomicElement.name,shells:bohrShells}:null
       }}));
       const composition=document.getElementById("ionComposition");
       composition.replaceChildren();
@@ -23470,6 +23706,7 @@
   </script>
   <script type="module">
     const modelContainers = [...document.querySelectorAll(".molecule-model")];
+    const bohrModelContainer=document.getElementById("bohrModelStage");
     const ionModelContainer=document.getElementById("ionModel");
     const showLoadError = (container, error) => {
       console.error("Could not initialize the Three.js molecule view:", error);
@@ -23480,6 +23717,11 @@
       console.error("Could not initialize the Three.js ion view:",error);
       document.getElementById("ionVisual").classList.add("model-error");
       ionModelContainer.textContent="The 3D model could not load. Check your connection and reload the page.";
+    };
+    const showBohrModelError = error => {
+      console.error("Could not initialize the Three.js Bohr model:",error);
+      bohrModelContainer.classList.add("model-error");
+      bohrModelContainer.textContent="The 3D model could not load. Check your connection and reload the page.";
     };
 
     try {
@@ -23601,6 +23843,145 @@
             }
           });
         }
+      }
+
+      function addBohrAtom(root, {symbol, shells}) {
+        if (!Array.isArray(shells) || shells.some(count => !Number.isInteger(count) || count < 0)) {
+          throw new Error("Bohr model requires non-negative integer shell populations.");
+        }
+        const nucleus = new THREE.Mesh(
+          new THREE.SphereGeometry(0.31, 32, 24),
+          new THREE.MeshStandardMaterial({color: atomColors[symbol] || 0xd98b61, roughness: 0.32, metalness: 0.08})
+        );
+        root.add(nucleus);
+        const nucleusLabel = makeTextSprite(symbol, symbol === "H" ? "#172019" : "#ffffff", 0.34);
+        nucleusLabel.position.z = 0.34;
+        root.add(nucleusLabel);
+
+        const shellGroups = [];
+        const electronGeometry = new THREE.SphereGeometry(0.052, 14, 10);
+        const electronMaterial = new THREE.MeshStandardMaterial({
+          color: 0x78d6f0,
+          emissive: 0x286b85,
+          emissiveIntensity: 0.65,
+          roughness: 0.28
+        });
+        shells.forEach((count, index) => {
+          const radius = 0.62 + index * 0.28;
+          const shell = new THREE.Group();
+          shell.rotation.set(0.24 + index * 0.19, 0.18 + index * 0.27, index * 0.13);
+          shell.add(new THREE.Mesh(
+            new THREE.TorusGeometry(radius, 0.008, 8, 128),
+            new THREE.MeshBasicMaterial({color: 0x9cad9d, transparent: true, opacity: 0.42})
+          ));
+          for (let electron = 0; electron < count; electron += 1) {
+            const angle = -Math.PI / 2 + electron / Math.max(count, 1) * Math.PI * 2;
+            const particle = new THREE.Mesh(electronGeometry, electronMaterial);
+            particle.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
+            shell.add(particle);
+          }
+          root.add(shell);
+          shellGroups.push(shell);
+        });
+        const extent = shells.length ? 0.62 + (shells.length - 1) * 0.28 : 0.31;
+        return {shellGroups, extent};
+      }
+
+      function createBohrView(container) {
+        const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        const canvas = renderer.domElement;
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("tabindex", "0");
+        container.insertBefore(canvas, container.firstChild);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+        camera.position.set(0, 0, 7.8);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.65));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.7);
+        keyLight.position.set(-3, 4, 6);
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0x9ec9ff, 1.1);
+        fillLight.position.set(4, -2, 3);
+        scene.add(fillLight);
+        const root = new THREE.Group();
+        root.rotation.set(0.18, 0.28, 0);
+        scene.add(root);
+        let shellGroups = [];
+        let dragging = null;
+        let visible = false;
+        let frame = 0;
+        const draw = () => renderer.render(scene, camera);
+        const resize = () => {
+          const width = container.clientWidth;
+          const height = container.clientHeight;
+          if (!width || !height) return;
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+          draw();
+        };
+        new ResizeObserver(resize).observe(container);
+        const renderFrame = () => {
+          frame = 0;
+          if (!visible || document.hidden) return;
+          shellGroups.forEach((shell, index) => {
+            shell.rotation.z += 0.004 + index * 0.0007;
+          });
+          draw();
+          frame = requestAnimationFrame(renderFrame);
+        };
+        const startAnimation = () => {
+          if (visible && !document.hidden && !frame) frame = requestAnimationFrame(renderFrame);
+        };
+        const visibilityObserver = new IntersectionObserver(entries => {
+          visible = entries.some(entry => entry.isIntersecting);
+          if (visible) startAnimation();
+          else if (frame) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+          }
+        });
+        visibilityObserver.observe(container);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && frame) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+          } else startAnimation();
+        });
+        canvas.addEventListener("pointerdown", event => {
+          dragging = {x: event.clientX, y: event.clientY};
+          canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener("pointermove", event => {
+          if (!dragging) return;
+          root.rotation.y += (event.clientX - dragging.x) * 0.008;
+          root.rotation.x = THREE.MathUtils.clamp(root.rotation.x + (event.clientY - dragging.y) * 0.008, -1.5, 1.5);
+          dragging = {x: event.clientX, y: event.clientY};
+          draw();
+        });
+        canvas.addEventListener("pointerup", () => { dragging = null; });
+        canvas.addEventListener("pointercancel", () => { dragging = null; });
+        canvas.addEventListener("wheel", event => {
+          event.preventDefault();
+          camera.position.z = THREE.MathUtils.clamp(camera.position.z + Math.sign(event.deltaY) * 0.35, 5.2, 12);
+          draw();
+        }, {passive: false});
+
+        return {
+          update(model) {
+            if (!model) return;
+            disposeGroup(root);
+            const modelData = addBohrAtom(root, model);
+            shellGroups = modelData.shellGroups;
+            root.scale.setScalar(Math.min(1, 2.15 / (modelData.extent + 0.3)));
+            canvas.setAttribute("aria-label", `${model.name} three-dimensional Bohr model with shell populations ${model.shells.join(", ")}`);
+            draw();
+            startAnimation();
+          }
+        };
       }
 
       function createView(container) {
@@ -24090,23 +24471,20 @@
           draw();
         },{passive:false});
         return {
-          update({ion,label,description}) {
-            for(const object of [...root.children]) {
-              root.remove(object);
-              object.traverse(child=>{
-                child.geometry?.dispose();
-                if(child.material) {
-                  const materials=Array.isArray(child.material)?child.material:[child.material];
-                  materials.forEach(material=>{material.map?.dispose();material.dispose();});
-                }
-              });
-            }
+          update({ion,label,description,bohr}) {
+            disposeGroup(root);
             const {atomSymbols,positions,bonds}=ionGeometry(ion);
             renderIonLewis(ion,{atomSymbols,positions,bonds},label);
+            canvas.setAttribute("aria-label",`${label}. ${description}`);
+            if(atomSymbols.length===1&&bohr) {
+              const modelData=addBohrAtom(root,bohr);
+              root.scale.setScalar(Math.min(1.42/(modelData.extent+0.3),2.1));
+              draw();
+              return;
+            }
             const radii=atomSymbols.map(symbol=>atomRadii[symbol]||0.3);
             const modelExtent=Math.max(...positions.map((position,index)=>position.length()+radii[index]));
             root.scale.setScalar(THREE.MathUtils.clamp(1.42/modelExtent,0.82,2.1));
-            canvas.setAttribute("aria-label",`${label}. ${description}`);
             bonds.forEach(([first,second])=>{
               const start=positions[first].clone();
               const end=positions[second].clone();
@@ -24149,6 +24527,14 @@
       window.addEventListener("molecule3d:update",event=>{
         views.get(event.detail?.target)?.update(event.detail);
       });
+      let bohrView = null;
+      try {
+        bohrView = createBohrView(bohrModelContainer);
+        bohrView.update(window.bohrModelData);
+      } catch (error) {
+        showBohrModelError(error);
+      }
+      window.addEventListener("bohr3d:update", event => bohrView?.update(event.detail));
       let ionView=null;
       try {
         ionView=createIonView(ionModelContainer);
@@ -24161,6 +24547,7 @@
     } catch (error) {
       modelContainers.forEach(container=>showLoadError(container,error));
       showIonModelError(error);
+      showBohrModelError(error);
     }
   </script>
 </body>
