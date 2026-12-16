@@ -11254,20 +11254,41 @@
           const species = `${element.symbol} ${romanNumeral(charge + 1)}`;
           const controller = new AbortController();
           spectrumAbortController = controller;
-          const response = await fetch(`/api/spectrum?species=${encodeURIComponent(species)}`,{signal:controller.signal});
-          if (!response.ok) throw new Error(`Spectrum API returned HTTP ${response.status}`);
-          const data = await response.json();
-          if (!Array.isArray(data.lines) || !Array.isArray(data.sources)) {
-            throw new Error("Spectrum API returned invalid data");
+          const query = `?species=${encodeURIComponent(species)}`;
+          const endpoints = ["/api/spectrum", "/.netlify/functions/spectrum"];
+          let lastRouteError = null;
+          for (let index = 0; index < endpoints.length; index += 1) {
+            const response = await fetch(`${endpoints[index]}${query}`, {signal: controller.signal});
+            if (!response.ok) {
+              const error = new Error(`Spectrum API returned HTTP ${response.status}`);
+              if (index === 0 && (response.status === 404 || response.status === 405)) {
+                lastRouteError = error;
+                continue;
+              }
+              throw error;
+            }
+            if (!response.headers.get("content-type")?.includes("application/json")) {
+              lastRouteError = new Error("Spectrum API returned a non-JSON response");
+              if (index === 0) continue;
+              throw lastRouteError;
+            }
+            const data = await response.json();
+            if (!Array.isArray(data.lines) || !Array.isArray(data.sources)) {
+              lastRouteError = new Error("Spectrum API returned invalid data");
+              if (index === 0) continue;
+              throw lastRouteError;
+            }
+            spectrumRecord = {lines: data.lines, sources: data.sources, rangeNm: data.rangeNm};
+            spectrumCache.set(spectrumKey, spectrumRecord);
+            buildSpectrum(spectrumRecord.lines);
+            renderLoadedSpectrumStatus();
+            return;
           }
-          spectrumRecord = {lines: data.lines, sources: data.sources, rangeNm: data.rangeNm};
-          spectrumCache.set(spectrumKey, spectrumRecord);
-          buildSpectrum(spectrumRecord.lines);
-          renderLoadedSpectrumStatus();
+          throw lastRouteError || new Error("No spectrum API endpoint is available");
         } catch (error) {
           if (error.name === "AbortError") return;
           console.error("Unable to load atom spectrum.", error);
-          renderSpectrumNote(element, charge, "The full spectrum could not be loaded. Run npm start or try again later; showing curated lines when available.");
+          renderSpectrumNote(element, charge, "The deployed spectrum API could not be reached. Check the hosting function route and try again; curated lines are shown when available.");
         }
       }
 
