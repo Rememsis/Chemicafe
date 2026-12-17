@@ -1556,16 +1556,580 @@
       ])
     }
   };
+  Object.entries({
+    "lab-safety": [
+      ["measurements", "Measure and record data safely", "Good measurements start with the right glassware, a clear reading, and consistent units.", ["Read the bottom of the meniscus at eye level for most aqueous solutions.", "Record digits consistent with the instrument and always include units."], "A reading of 25.0 mL has three significant figures and shows the precision of the instrument.", [["Meniscus", "The curved surface of a liquid; read its lowest point for most aqueous solutions."], ["Calibration", "Checking an instrument against a known standard before use."], ["Tare", "Setting a balance to zero with the empty container so only sample mass is measured."]]]
+    ],
+    atoms: [
+      ["average-mass", "Average atomic mass from isotopes", "The periodic table reports a weighted average of naturally occurring isotope masses.", ["Multiply each isotope mass by its fractional abundance and add the results.", "The most abundant isotope pulls the average closest to its mass."], "Chlorine is about 75% Cl-35 and 25% Cl-37, so its average atomic mass is about 35.5 u.", [["Average atomic mass", "The abundance-weighted average mass of an element's naturally occurring isotopes."], ["Isotope abundance", "The fraction or percentage of a sample made of a particular isotope."], ["Mass spectrometer", "An instrument that separates isotopes by mass-to-charge ratio and measures their abundances."]]]
+    ],
+    ions: [
+      ["ionic-names", "Name ionic compounds", "Ionic names combine a cation name with an anion name and use Roman numerals when needed.", ["Name the cation first and the anion second; simple anions end in -ide.", "Use a Roman numeral for a metal that can form more than one charge."], "FeCl2 is iron(II) chloride because two Cl- ions balance one Fe2+ ion.", [["Binary ionic compound", "An ionic compound made of two elements, usually a metal and a nonmetal."], ["Roman numeral", "A number such as (II) used in a name to show a metal ion's charge."], ["Polyatomic ion", "A charged group of atoms that stays together as one unit in a formula."]]]
+    ],
+    "periodic-table": [
+      ["periodic-trends", "Predict periodic trends", "Atomic size, ionization energy, and electronegativity follow useful patterns across the table.", ["Atomic radius generally decreases across a period and increases down a group.", "Ionization energy and electronegativity generally increase across a period and decrease down a group."], "Sodium is larger than chlorine because sodium has fewer protons pulling on the same number of shells.", [["Atomic radius", "A measure of the size of an atom, usually half the distance between neighboring nuclei."], ["Ionization energy", "The energy needed to remove one electron from a gaseous atom or ion."], ["Electronegativity", "A measure of how strongly an atom attracts shared electrons in a bond."]]]
+    ]
+  }).forEach(([lessonId, modules]) => { lessonContent[lessonId].modules.push(...modules); });
+  Object.entries({
+    "lab-safety": {
+      measurements: decodeSet([
+        "When reading a graduated cylinder containing water, where should you read the volume?|At the bottom of the meniscus at eye level|At the top of the meniscus from above|At the middle of the cylinder wall|At the bottom of the cylinder|0|Read the lowest point of the meniscus at eye level.",
+        "Why do you tare a balance with the empty container on the pan?|To measure only the sample mass|To increase the maximum capacity|To change the balance sensitivity|To remove air from the sample|0|Taring sets the empty container to zero.",
+        "Which measurement has three significant figures?|25.0 mL|25 mL|0.025 L|2.5 x 10^1 mL|0|The trailing zero in 25.0 is significant, giving three figures.",
+        "A thermometer reads 21.5 C. What is the appropriate record?|21.5 C with its unit|21.5 only|An estimate of 20 C|21.5 with no unit|0|A measurement needs both a number and a unit.",
+        "What is the main reason to repeat a measurement?|To check precision and spot random error|To change the true value|To avoid calibrating glassware|To make the result larger|0|Repeated trials help reveal precision and random error.",
+        "A liquid meniscus curves upward in a glass tube. For many aqueous solutions, the reading uses:|The lowest point of the curve|The highest points at the glass wall|The empty space above the liquid|The top of the glass tube|0|Read the lowest point for most aqueous solutions.",
+        "Which practice improves accuracy when using a volumetric flask?|Fill until the meniscus touches the calibration mark at eye level|Fill well above the mark and pour out excess|Hold the flask by its stopper|Warm the flask to expand the glass|0|The calibration mark defines the accurate volume at eye level.",
+        "A balance displays 0.000 g before a weighing. What should you do first?|Place the empty container and tare|Add sample and subtract 0.000 g|Ignore the display|Shake the balance|0|Tare with the empty container before adding sample.",
+        "Which glassware is best for delivering one fixed, precise volume of solution?|A volumetric pipette|A beaker|An Erlenmeyer flask|A test tube|0|A volumetric pipette is calibrated for one precise delivered volume.",
+        "Why should you report units with every measured value?|Numbers alone do not show the size or scale of a measurement|Units change the number of significant figures|Units replace calibration|Units make the result exact|0|Units describe what the number measures."
+      ])
+    },
+    atoms: {
+      "average-mass": decodeSet([
+        "Average atomic mass of an element depends on:|Isotope masses and relative abundances|The number of occupied shells|The color of the element|Only the most abundant isotope mass|0|Average atomic mass is an abundance-weighted average.",
+        "Chlorine is about 75% Cl-35 and 25% Cl-37. Which isotope affects the average more?|Cl-35 because it is more abundant|Cl-37 because it has more neutrons|Both equally regardless of abundance|Neither; the average is always 35|0|The more abundant isotope has the larger weight.",
+        "An element has isotopes of mass 10 u (20%) and 12 u (80%). What is its average atomic mass?|11.6 u|11.0 u|12.0 u|10.4 u|0|0.20 x 10 + 0.80 x 12 = 11.6 u.",
+        "Why is average atomic mass often not a whole number?|It reflects a mixture of isotopes with different masses|Atoms contain fractional protons|Electrons add whole mass units|Neutrons have no mass|0|Different isotope masses produce a weighted average.",
+        "What does a mass spectrometer measure?|Masses and relative abundances of isotopes|Temperature change during reactions|Bond angles in molecules|Solution pH|0|A mass spectrometer separates and measures isotopes by mass-to-charge ratio.",
+        "An isotope has mass number 37 and atomic number 17. How many neutrons does it contain?|20|17|37|54|0|Neutrons equal 37 minus 17.",
+        "If boron is 80% B-11 and 20% B-10, which average atomic mass is expected?|10.8 u|11.2 u|10.0 u|11.0 u|0|0.80 x 11 + 0.20 x 10 = 10.8 u.",
+        "What is the approximate mass in atomic mass units of one proton?|1 u|0 u|12 u|1/1836 u|0|A proton has a mass of about 1 u.",
+        "Two isotopes of an element are separated by mass. What stays the same for both?|Proton count|Neutron count|Mass number|Total number of nucleons|0|Isotopes share the same proton count.",
+        "In nuclide notation with mass number 56 and atomic number 26, which mass number belongs to the nuclide?|56|26|30|82|0|The superscript is the mass number, 56."
+      ])
+    },
+    ions: {
+      "ionic-names": decodeSet([
+        "What is the name of the ionic compound FeCl2?|Iron(II) chloride|Iron(III) chloride|Diiron chloride|Iron chlorine|0|Two Cl- ions balance one Fe2+ ion.",
+        "Which formula matches copper(II) sulfate?|CuSO4|Cu2SO4|Cu(SO4)2|Cu2(SO4)3|0|Cu2+ balances one SO4^2- ion.",
+        "When is a Roman numeral needed in an ionic compound name?|When the metal can form more than one cation charge|For every metal in a formula|Only for Group 1 metals|Only when the compound contains oxygen|0|Roman numerals distinguish variable metal charges.",
+        "What is the name of Mg(NO3)2?|Magnesium nitrate|Magnesium nitrite|Magnesium(II) nitrate|Dimagnesium dinitrate|0|Magnesium is Mg2+ and nitrate is NO3-.",
+        "Which formula represents calcium phosphate?|Ca3(PO4)2|Ca2(PO4)3|CaPO4|Ca3PO4|0|Three Ca2+ ions balance two PO4^3- ions.",
+        "Why is sodium chloride written without a prefix such as mono?|Ionic naming does not use Greek count prefixes in the usual school convention|Sodium always has two atoms|Chloride cannot form ions|The formula contains a polyatomic ion|0|Greek prefixes are used for molecular compounds.",
+        "What is the name of N2O5 using prefix naming?|Dinitrogen pentoxide|Nitrogen(V) oxide|Dinitrogen oxide|Nitrogen pentoxide|0|Two nitrogen atoms and five oxygen atoms use di- and penta-.",
+        "Which compound is named aluminum oxide?|Al2O3|AlO2|Al3O2|AlO|0|Two Al3+ ions balance three O2- ions.",
+        "A compound contains K+ and MnO4-. What is its formula?|KMnO4|K2MnO4|K(MnO4)2|KMnO3|0|One K+ balances one MnO4- ion.",
+        "What does the suffix -ide usually indicate in an ionic compound name?|A simple binary anion|A polyatomic ion with oxygen|A positive cation|An acid with hydrogen|0|Simple anions such as chloride and oxide end in -ide."
+      ])
+    },
+    "periodic-table": {
+      "periodic-trends": decodeSet([
+        "How does atomic radius generally change as you move down Group 1?|It increases because more occupied shells are added|It decreases because nuclear charge rises|It stays exactly constant|It becomes zero|0|Adding shells places outer electrons farther from the nucleus.",
+        "How does atomic radius generally change across a period from left to right?|It decreases as effective nuclear attraction increases|It increases as protons decrease|It stays the same|It increases then becomes zero|0|More protons pull the electron cloud inward.",
+        "Which atom has the larger atomic radius: Na or Cl?|Na|Cl|They are equal|Cannot be compared|0|Sodium is farther left in Period 3, so it is larger.",
+        "What is ionization energy?|The energy needed to remove an electron from a gaseous atom or ion|The energy released when a bond forms|The energy needed to melt a solid|The energy of a photon emitted by a flame|0|Ionization energy removes an electron from a gaseous species.",
+        "How does first ionization energy generally change across a period?|It increases|It decreases steadily|It stays constant|It drops to zero at Group 18|0|Increasing nuclear attraction makes electrons harder to remove.",
+        "Which element generally has the highest electronegativity?|Fluorine|Lithium|Sodium|Argon|0|Fluorine lies at the top right and attracts shared electrons strongly.",
+        "Electronegativity generally decreases as you:|Move down a group|Move from left to right across a period|Move toward the upper right corner|Move from metals to nonmetals across Period 2|0|Larger atoms hold shared electrons less tightly.",
+        "Which property best explains why potassium is more reactive than lithium with water?|Potassium loses its outer electron more easily|Potassium has a smaller atomic radius|Lithium has more valence electrons|Potassium is a nonmetal|0|Lower ionization energy makes the outer electron easier to lose.",
+        "Which family has the lowest first ionization energies?|Alkali metals in Group 1|Noble gases in Group 18|Halogens in Group 17|Nonmetals in the upper right|0|Group 1 metals hold their single valence electron loosely.",
+        "Which element is expected to be the best electrical conductor?|Copper|Sulfur|Neon|Chlorine|0|Copper is a metal with mobile delocalized electrons."
+      ])
+    }
+  }).forEach(([lessonId, sets]) => { Object.assign(authoredQuestionSets[lessonId], sets); });
+  Object.entries({
+    "bohr-model": [
+      ["electron-config", "Write electron configurations", "Electron configurations show which subshells hold an atom's electrons.", ["Fill lower-energy orbitals before higher-energy ones.", "Use the Pauli exclusion principle and Hund's rule to place electrons correctly."], "Carbon has six electrons: 1s² 2s² 2p².", [["Electron configuration", "A notation showing the occupied orbitals and electron counts of an atom or ion."], ["Ground state", "The lowest-energy arrangement of electrons in an atom."], ["Hund's rule", "Electrons fill degenerate orbitals singly with parallel spins before pairing."]]]
+    ],
+    "lewis-diagrams": [
+      ["resonance-charge", "Use formal charge and resonance", "Formal charge helps choose the most stable Lewis structure from valid electron arrangements.", ["Calculate formal charge as valence electrons minus nonbonding electrons minus half of bonding electrons.", "Prefer structures with formal charges near zero and negative charge on more electronegative atoms."], "In ozone, the central oxygen has formal charge +1 while one terminal oxygen has -1 and the other has 0.", [["Formal charge", "A bookkeeping charge assigned to an atom in a Lewis structure based on its electrons."], ["Resonance structure", "One of several valid electron-dot structures that differ only in electron placement."], ["Resonance hybrid", "The weighted combination of resonance structures that represents the real molecule."]]]
+    ],
+    bonding: [
+      ["intermolecular-attractions", "Compare intermolecular forces", "Attractions between particles help explain boiling points, vapor pressure, and solubility.", ["London dispersion forces act between all particles and grow with polarizability.", "Hydrogen bonding occurs when H bonded to N, O, or F is attracted to a lone pair on N, O, or F."], "HF forms hydrogen bonds and boils higher than HCl, even though HCl has a larger molar mass.", [["London dispersion force", "A temporary attraction caused by shifting electron clouds in all atoms and molecules."], ["Dipole-dipole attraction", "An attraction between the partial charges of polar molecules."], ["Hydrogen bond", "A strong intermolecular attraction between H bonded to N, O, or F and a lone pair on another N, O, or F."]]]
+    ],
+    "molecular-shapes": [
+      ["molecular-polarity", "Determine molecular polarity", "Bond polarity and molecular shape together decide whether a molecule has a net dipole.", ["Individual bond dipoles are vectors that point toward the more electronegative atom.", "Symmetric shapes can cancel equal bond dipoles and make the molecule nonpolar."], "CO2 is linear and nonpolar, while bent SO2 has dipoles that do not cancel and is polar.", [["Bond dipole", "The separation of partial charge along a single polar bond."], ["Net dipole", "The vector sum of all bond dipoles in a molecule."], ["Polar molecule", "A molecule with a nonzero net dipole because of polar bonds and asymmetric shape."]]]
+    ]
+  }).forEach(([lessonId, modules]) => { lessonContent[lessonId].modules.push(...modules); });
+  Object.entries({
+    "bohr-model": {
+      "electron-config": decodeSet([
+        "What is the ground-state electron configuration of carbon (Z = 6)?|1s² 2s² 2p²|1s² 2s² 2p⁴|1s² 2s³ 2p¹|1s² 2p⁶|0|Carbon has six electrons: two in 1s, two in 2s, and two in 2p.",
+        "Which rule says an orbital holds at most two electrons with opposite spins?|Pauli exclusion principle|Hund's rule|Aufbau principle|Le Châtelier's principle|0|The Pauli exclusion principle limits each orbital to two opposite-spin electrons.",
+        "According to Hund's rule, electrons in degenerate orbitals first:|Occupy separate orbitals with parallel spins|Pair in one orbital immediately|Enter the nucleus|Skip the 2s orbital|0|Electrons spread across degenerate orbitals before pairing.",
+        "What does the Aufbau principle describe?|Filling lower-energy orbitals before higher-energy ones|Removing electrons from the nucleus|Splitting water into hydrogen and oxygen|Changing the number of protons in an atom|0|Electrons occupy lower-energy orbitals first.",
+        "How many electrons can a single 2p orbital hold?|2|1|6|8|0|Each orbital holds up to two electrons.",
+        "How many orbitals are in a p subshell?|3|1|2|5|0|A p subshell has px, py, and pz orbitals.",
+        "What is the electron configuration of Na+ (10 electrons)?|1s² 2s² 2p⁶|1s² 2s² 2p⁶ 3s¹|1s² 2s² 2p⁵|1s² 2s² 2p⁶ 3s²|0|Na+ has lost its 3s electron and matches neon.",
+        "An element has configuration 1s² 2s² 2p⁶ 3s² 3p³. Which element is it?|Phosphorus|Nitrogen|Arsenic|Aluminum|0|Fifteen electrons identify phosphorus.",
+        "Why do 4s and 3d orbitals fill in an order that can surprise beginners?|The 4s subshell is slightly lower in energy before 3d fills in many atoms|4s has fewer orbitals than 3d|3d cannot hold electrons in neutral atoms|Only one electron can occupy 4s|0|The 4s orbital fills before 3d in many neutral atoms.",
+        "Which configuration is an excited state of a neutral oxygen atom (8 electrons)?|1s² 2s² 2p³ 3s¹|1s² 2s² 2p⁴|1s² 2s² 2p⁶|1s² 2s² 2p³|0|One 2p electron has moved up to 3s while total electrons remain eight."
+      ])
+    },
+    "lewis-diagrams": {
+      "resonance-charge": decodeSet([
+        "How is formal charge calculated for an atom in a Lewis structure?|Valence electrons minus nonbonding electrons minus half the bonding electrons|Mass number minus atomic number|Protons plus electrons minus neutrons|Total valence electrons divided by the number of atoms|0|Formal charge compares assigned electrons with valence electrons.",
+        "What is the formal charge on the central oxygen in O3 with one single bond, one double bond, and one lone pair?|+1|0|-1|+2|0|Six valence electrons minus two nonbonding minus three bonding electrons gives +1.",
+        "What is a resonance structure?|One of multiple valid Lewis structures that differ only in electron placement|A structure with extra neutrons in the nucleus|A bond that has been broken completely|A diagram showing only protons|0|Resonance structures move electrons without moving atoms.",
+        "In formal-charge calculation, how many bonding electrons are assigned to each bonded atom?|Half of the shared bonding electrons|Both electrons from each shared pair|No bonding electrons|All bonding electrons on the central atom only|0|Shared bonding electrons are split equally in formal-charge bookkeeping.",
+        "Which resonance contributor is usually preferred?|One with formal charges closest to zero and negative charge on the more electronegative atom|One with the most formal charges|One with a positive charge on the most electronegative atom|One that omits lone pairs|0|Smaller formal charges give a more important contributor.",
+        "What is the formal charge on nitrogen in NH4+ if it has four single bonds and no lone pairs?|+1|0|-1|+4|0|Five valence electrons minus four assigned bonding electrons gives +1.",
+        "What is the formal charge on an oxygen in O2 with a double bond and two lone pairs?|0|+1|-1|+2|0|Six valence electrons minus four nonbonding minus two bonding gives 0.",
+        "Why does CO2 have two double bonds rather than one single and one triple bond in its preferred structure?|Two double bonds give zero formal charges on carbon and both oxygens|Single and triple bonds cannot use all electrons|Oxygen can never form a triple bond|Carbon must have a lone pair|0|Two double bonds give the lowest formal charges.",
+        "In the nitrate ion, NO3-, how many resonance structures are commonly drawn?|3|1|2|4|0|The double bond can be placed on any of three oxygen atoms.",
+        "A Lewis structure has a total of 24 valence electrons. Which statement accounts for all of them?|All bonding pairs and lone pairs together total 12 electron pairs|Only the lone pairs total 12 pairs|Only the bonds total 24 pairs|Each atom shows 24 electrons|0|Twenty-four electrons equal twelve pairs when bonds and lone pairs are added."
+      ])
+    },
+    bonding: {
+      "intermolecular-attractions": decodeSet([
+        "Which intermolecular force is present in all atoms and molecules?|London dispersion forces|Hydrogen bonding|Ion-dipole forces|Covalent bonding|0|Temporary electron shifts create dispersion forces in all particles.",
+        "When does hydrogen bonding occur between molecules?|H bonded to N, O, or F is attracted to a lone pair on N, O, or F|H is bonded to carbon in any alkane|Two metal atoms share electrons|A molecule has only nonpolar bonds|0|Hydrogen bonding needs H attached to N, O, or F and a lone pair on N, O, or F.",
+        "Which substance has the strongest hydrogen bonding between its molecules?|HF|CH4|H2|CO2|0|HF has hydrogen bonded to fluorine, giving strong hydrogen bonds.",
+        "How do London dispersion forces change with polarizability?|They generally get stronger as polarizability increases|They disappear in larger atoms|They only act in ionic solids|They decrease when electrons increase|0|Larger, more polarizable electron clouds create stronger dispersion forces.",
+        "Why does ice float on liquid water?|Hydrogen-bonded water molecules form an open lattice in ice that is less dense than liquid|Ice molecules have smaller mass than liquid water|Liquid water has no hydrogen bonds|Ice contains air bubbles that lower its mass|0|The open hydrogen-bonded lattice makes ice less dense than liquid water.",
+        "Which pair of molecules experiences dipole-dipole attractions?|HCl and HCl|CH4 and CH4|He and He|NaCl solid and NaCl solid|0|HCl molecules are polar and attract one another by dipole-dipole forces.",
+        "Which property generally increases when intermolecular forces become stronger?|Boiling point|Vapor pressure|Volatility|Gas density at fixed mass|0|Stronger attractions require more energy to separate particles.",
+        "Why does NH3 have a higher boiling point than PH3?|NH3 molecules form hydrogen bonds while PH3 does not|PH3 is ionic|NH3 has a much larger molar mass|PH3 has no electrons|0|NH3 forms hydrogen bonds; PH3 has weaker intermolecular attractions.",
+        "What is an ion-dipole attraction?|Attraction between an ion and the partial charge of a polar molecule|Attraction between two neutral nonpolar atoms|A covalent bond inside a polyatomic ion|Repulsion between two cations|0|Ions attract the partial opposite charge on polar molecules.",
+        "Which statement correctly separates intramolecular and intermolecular forces?|Intramolecular bonds hold atoms inside a molecule; intermolecular forces attract separate molecules|Both terms mean the same thing|Intermolecular forces are covalent bonds inside a molecule|Intramolecular forces only exist between ions in water|0|Intramolecular forces are within a molecule; intermolecular forces are between molecules."
+      ])
+    },
+    "molecular-shapes": {
+      "molecular-polarity": decodeSet([
+        "A molecule with polar bonds can be nonpolar overall when:|Its bond dipoles cancel because of symmetric shape|It has no lone pairs anywhere|Its atoms have equal masses|It contains no electrons|0|Symmetric arrangement can cancel equal bond dipoles.",
+        "Which molecule is polar?|H2O|CO2|CCl4|BF3|0|Bent water has two O-H dipoles that do not cancel.",
+        "Why is CCl4 nonpolar?|Its four equal C-Cl bond dipoles cancel in a tetrahedral arrangement|C-Cl bonds are nonpolar|Carbon has a lone pair|Chlorine is less electronegative than carbon|0|The tetrahedral arrangement cancels the four equal bond dipoles.",
+        "What is a bond dipole?|A separation of partial charge along a polar bond|A shared electron pair in a nonpolar bond|A lone pair on the central atom|The total number of valence electrons|0|A polar bond has partial charges that form a dipole.",
+        "Which molecule has a net dipole because its shape is bent?|SO2|CO2|CCl4|BF3|0|Bent SO2 has bond dipoles that do not cancel.",
+        "How does the electronegativity difference between bonded atoms affect bond polarity?|A larger difference usually gives a more polar bond|A larger difference gives a nonpolar bond|Difference has no effect on polarity|Only molar mass affects polarity|0|Larger electronegativity differences pull shared electrons more unevenly.",
+        "Which molecule has a tetrahedral shape and is polar?|CHCl3|CCl4|CO2|BF3|0|CHCl3 is tetrahedral but its C-H and C-Cl dipoles do not cancel.",
+        "What does the vector arrow in a dipole diagram show?|The direction from the partially positive end toward the partially negative end|The direction of electron loss from the nucleus|The number of lone pairs|The bond length in picometers|0|Dipole arrows point toward the more electronegative, partially negative end.",
+        "Why is SO2 polar while CO2 is nonpolar?|SO2 is bent and its dipoles do not cancel; CO2 is linear and its dipoles cancel|SO2 has nonpolar bonds while CO2 has polar bonds|CO2 has a lone pair on carbon|SO2 has equal bond dipoles that cancel|0|Bent SO2 has a net dipole; linear CO2 cancels its two equal dipoles.",
+        "Which statement about a molecule with no lone pairs on its central atom is usually true?|Its molecular shape equals its electron-domain geometry|It must be polar|It must be linear|It cannot have polar bonds|0|Without lone pairs, atom positions match the electron-domain geometry."
+      ])
+    }
+  }).forEach(([lessonId, sets]) => { Object.assign(authoredQuestionSets[lessonId], sets); });
+  Object.entries({
+    properties: [
+      ["phase-changes", "Explain phase changes", "Phase changes rearrange particles while the chemical identity stays the same.", ["Melting, vaporization, and sublimation absorb energy.", "Temperature stays constant during a pure phase change at constant pressure."], "Dry ice sublimates directly from solid carbon dioxide to gas at normal pressure.", [["Sublimation", "The change of a solid directly into a gas."], ["Vaporization", "The change of a liquid into a gas."], ["Vapor pressure", "The pressure exerted by a vapor in equilibrium with its liquid at a given temperature."]]]
+    ],
+    "chemical-reactions": [
+      ["reaction-patterns", "Classify reaction types", "Recognizing reaction patterns helps predict products and write balanced equations.", ["Combustion of a hydrocarbon in excess oxygen forms carbon dioxide and water.", "In double replacement reactions, swapping ions can form a precipitate, gas, or water."], "AgNO3(aq) + NaCl(aq) -> AgCl(s) + NaNO3(aq) is a double replacement reaction that forms a precipitate.", [["Synthesis reaction", "A reaction in which two or more substances combine to form one product."], ["Decomposition reaction", "A reaction in which one compound breaks into two or more simpler substances."], ["Combustion", "A reaction with oxygen that often releases heat and light."]]]
+    ],
+    stoichiometry: [
+      ["empirical-formulas", "Find empirical and molecular formulas", "Percent composition leads to the simplest atom ratio and then the molecular formula.", ["Convert percent composition to moles, then divide by the smallest mole value.", "Divide the molar mass by the empirical formula mass to find the molecular multiplier."], "A compound with empirical formula CH2O and molar mass 180 g/mol has molecular formula C6H12O6.", [["Empirical formula", "The simplest whole-number ratio of atoms in a compound."], ["Molecular formula", "The actual number of atoms of each element in one molecule."], ["Percent composition", "The percentage by mass of each element in a compound."]]]
+    ],
+    solutions: [
+      ["net-ionic", "Write net ionic equations", "Net ionic equations show only the ions that change during a reaction.", ["Cancel spectator ions that appear unchanged on both sides.", "Write insoluble solids, gases, and weak electrolytes as whole formulas."], "In AgNO3(aq) + NaCl(aq) -> AgCl(s) + NaNO3(aq), the net ionic equation is Ag+(aq) + Cl-(aq) -> AgCl(s).", [["Spectator ion", "An ion that remains dissolved and unchanged in a reaction."], ["Net ionic equation", "An equation showing only the species that actually react or form."], ["Precipitate", "An insoluble solid that forms from ions in solution."]]]
+    ]
+  }).forEach(([lessonId, modules]) => { lessonContent[lessonId].modules.push(...modules); });
+  Object.entries({
+    properties: {
+      "phase-changes": decodeSet([
+        "What happens to temperature while a pure substance melts at constant pressure?|It stays constant while solid and liquid coexist|It rises steadily throughout melting|It drops to zero|It doubles at the melting point|0|Temperature stays constant during a pure phase change at constant pressure.",
+        "What is sublimation?|A solid changing directly to a gas|A gas changing directly to a solid|A liquid changing to a solid|A solid changing to a liquid|0|Sublimation is solid to gas without passing through liquid.",
+        "What is vaporization?|A liquid changing to a gas|A gas changing to a liquid|A solid changing to a gas|A liquid changing to a solid|0|Vaporization changes liquid into gas.",
+        "What is condensation?|A gas changing to a liquid|A liquid changing to a gas|A solid changing to a liquid|A liquid changing to a solid|0|Condensation changes gas into liquid.",
+        "Which process requires energy input from the surroundings?|Evaporation of liquid water|Freezing of water|Condensation of steam|Deposition of frost|0|Evaporation is endothermic and absorbs energy.",
+        "During a phase change at constant pressure, added energy mainly changes:|Particle spacing and intermolecular attractions|The number of protons in each atom|The identity of the element|The charge of the nucleus|0|Phase-change energy changes intermolecular spacing, not element identity.",
+        "How does increasing pressure generally affect the boiling point of a liquid?|It raises the boiling point because a higher vapor pressure is needed|It lowers the boiling point to room temperature|It has no effect at any pressure|It turns the liquid into a solid immediately|0|Higher pressure requires a higher vapor pressure, which means a higher boiling point.",
+        "What is a phase diagram used to show?|The stable phase at different temperatures and pressures|Only the molar mass of a substance|The number of electrons in each shell|The rate of a chemical reaction|0|A phase diagram maps phase regions against temperature and pressure.",
+        "Dry ice becomes carbon dioxide gas without melting at normal pressure. This is:|Sublimation|Condensation|Freezing|Deposition|0|Solid to gas directly is sublimation.",
+        "Which phase has particles close together but able to move past one another?|Liquid|Solid|Gas|Plasma|0|Liquid particles are close but mobile."
+      ])
+    },
+    "chemical-reactions": {
+      "reaction-patterns": decodeSet([
+        "What type of reaction is 2H2 + O2 -> 2H2O?|Synthesis|Decomposition|Single replacement|Double replacement|0|Two reactants combine into one product.",
+        "What type of reaction is CaCO3 -> CaO + CO2?|Decomposition|Synthesis|Combustion|Single replacement|0|One compound breaks into two products.",
+        "What type of reaction is Zn + CuSO4 -> ZnSO4 + Cu?|Single replacement|Double replacement|Synthesis|Decomposition|0|Zinc replaces copper in the compound.",
+        "What type of reaction is AgNO3 + NaCl -> AgCl + NaNO3?|Double replacement|Combustion|Single replacement|Synthesis|0|Two compounds exchange ions.",
+        "What is produced when a hydrocarbon burns completely in excess oxygen?|Carbon dioxide and water|Only carbon and hydrogen gas|Nitrogen and ammonia|Sodium chloride and water|0|Complete combustion forms CO2 and H2O.",
+        "In a double replacement reaction in aqueous solution, a solid that forms from two soluble reactants is called a:|Precipitate|Catalyst|Reactant|Subscript|0|An insoluble solid formed in solution is a precipitate.",
+        "What type of reaction is CH4 + 2O2 -> CO2 + 2H2O?|Combustion|Decomposition|Single replacement|Double replacement|0|Methane burns in oxygen to form carbon dioxide and water.",
+        "Which observation is evidence that a chemical reaction may have occurred?|A new gas forms and the color changes|A solid is cut into smaller pieces|Water boils into steam|Sugar dissolves in water|0|New gas formation and color change suggest new substances.",
+        "What is the general pattern for a single replacement reaction?|One element replaces another element in a compound|Two compounds swap ions|One compound splits into two products|Two elements combine into one compound|0|An element takes the place of another in a compound.",
+        "Which reaction is a neutralization?|Acid plus base forming water and a salt|Metal plus acid forming hydrogen gas|Hydrocarbon plus oxygen forming carbon dioxide and water|A solid splitting into two products|0|Acid-base neutralization produces water and a salt."
+      ])
+    },
+    stoichiometry: {
+      "empirical-formulas": decodeSet([
+        "What is an empirical formula?|The simplest whole-number ratio of atoms in a compound|The actual number of atoms in each molecule|The mass of one mole of a compound|A formula that shows only metals|0|Empirical formulas show the simplest atom ratio.",
+        "A compound is 40% carbon, 6.7% hydrogen, and 53.3% oxygen by mass. Which empirical formula fits?|CH2O|C2H4O2|CHO|C2H6O|0|Mole ratios are 3.33 : 6.7 : 3.33, which simplifies to 1 : 2 : 1.",
+        "What is the molecular formula if the empirical formula is CH2O and the molar mass is 180 g/mol?|C6H12O6|C3H6O3|C2H4O2|CH2O|0|The empirical mass is 30 g/mol, so the multiplier is 180 divided by 30, or 6.",
+        "How do you find percent composition of an element in a compound?|Divide the element's total mass in one mole by the molar mass of the compound and multiply by 100|Divide the atomic number by the molecular mass|Multiply the number of atoms by 100|Subtract the element's molar mass from the compound's molar mass|0|Percent composition compares element mass with total molar mass.",
+        "What is the percent by mass of oxygen in water, H2O? Use H = 1.0 and O = 16.0 g/mol.|88.9%|11.1%|50.0%|16.0%|0|16.0 divided by 18.0 times 100 is 88.9%.",
+        "A 0.500 mol sample of a gas has mass 22.0 g. What is its molar mass?|44.0 g/mol|11.0 g/mol|22.0 g/mol|0.0227 g/mol|0|Molar mass is 22.0 g divided by 0.500 mol.",
+        "Why can two different compounds have the same empirical formula?|They share the same simplest atom ratio but different molecular atom totals|They must have different elements|Empirical formulas never show element ratios|They have the same number of neutrons|0|Different molecular formulas can reduce to the same ratio.",
+        "If a compound's empirical formula is NO2 and its molar mass is 92 g/mol, what is its molecular formula?|N2O4|NO2|N2O2|NO4|0|NO2 has mass 46 g/mol, and 92 divided by 46 is 2.",
+        "How many moles are in 36.0 g of water (molar mass 18.0 g/mol)?|2.00 mol|0.500 mol|18.0 mol|36.0 mol|0|Divide 36.0 g by 18.0 g/mol.",
+        "Which conversion follows the correct stoichiometry pathway from grams of reactant A to grams of product B?|Grams A -> moles A -> moles B -> grams B|Grams A -> grams B directly with no ratio|Moles A -> grams A -> grams B|Grams A -> molar mass B -> moles B|0|Convert to moles, use the mole ratio, then convert to grams."
+      ])
+    },
+    solutions: {
+      "net-ionic": decodeSet([
+        "What is a spectator ion in a precipitation reaction?|An ion that appears on both sides of the complete ionic equation unchanged|An ion that forms the precipitate|A water molecule produced by neutralization|An ion that gains electrons at the cathode|0|Spectator ions do not change during the reaction.",
+        "Which is the net ionic equation for Ag+ + Cl- -> AgCl(s)?|Ag+(aq) + Cl-(aq) -> AgCl(s)|Ag+(aq) + NO3-(aq) -> AgNO3(s)|Na+(aq) + Cl-(aq) -> NaCl(s)|AgCl(s) -> Ag+(aq) + Cl-(aq)|0|Only the ions forming the precipitate appear in the net ionic equation.",
+        "Why are Na+ and NO3- omitted from the net ionic equation for AgNO3 + NaCl?|They remain dissolved and unchanged on both sides|They form a solid precipitate|They react to form water|They are not ions in solution|0|Sodium and nitrate are spectator ions.",
+        "Which reactants could produce a precipitate of BaSO4?|BaCl2(aq) and Na2SO4(aq)|NaCl(aq) and KNO3(aq)|HCl(aq) and NaOH(aq)|CH4(g) and O2(g)|0|Barium ions and sulfate ions form insoluble BaSO4.",
+        "What does (aq) indicate after a formula in an ionic equation?|The substance is dissolved in water|The substance is a solid crystal|The substance is a pure gas|The substance is pure liquid metal|0|aq means aqueous, dissolved in water.",
+        "In a complete ionic equation, soluble strong electrolytes are written as:|Separate ions|Neutral molecules only|Solids only|Protons only|0|Soluble strong electrolytes dissociate into ions.",
+        "Which pair of aqueous ions stays together as a solid precipitate?|Ca2+ and CO3^2-|Na+ and Cl-|K+ and NO3-|Na+ and NO3-|0|Calcium carbonate is insoluble in water.",
+        "What is a precipitate?|An insoluble solid that forms from ions in solution|A gas released from a liquid|A soluble salt that remains dissolved|A neutral water molecule|0|A precipitate is an insoluble solid formed in solution.",
+        "In the complete ionic equation for BaCl2(aq) + Na2SO4(aq) -> BaSO4(s) + 2NaCl(aq), how many ions appear on the product side?|4|2|3|6|0|Two Na+ and two Cl- ions appear; BaSO4 is a solid.",
+        "If no precipitate, gas, or weak electrolyte forms when two aqueous salt solutions are mixed, the net ionic equation is often:|No reaction; all ions remain spectators|The formation of water|A combustion reaction|A synthesis reaction of metals|0|With no driving force, the ions remain spectators in solution."
+      ])
+    }
+  }).forEach(([lessonId, sets]) => { Object.assign(authoredQuestionSets[lessonId], sets); });
+  Object.entries({
+    "acids-bases": [
+      ["titration-curves", "Read titration curves", "A titration curve tracks pH as titrant is added and reveals equivalence and buffer regions.", ["The equivalence point occurs at the stoichiometric ratio of acid and base.", "The half-equivalence point of a weak acid titration occurs near pH = pKa."], "A weak acid titrated with a strong base has an equivalence point above pH 7 because its conjugate base is basic.", [["Titrant", "The solution of known concentration added during a titration."], ["Analyte", "The solution being measured or analyzed in a titration."], ["Equivalence point", "The point where the added titrant is in the stoichiometric ratio with the analyte."], ["Endpoint", "The point where the indicator changes color in a titration."]]]
+    ],
+    equilibrium: [
+      ["solubility-equilibrium", "Use solubility equilibria", "Slightly soluble salts establish an equilibrium between solid and dissolved ions.", ["Ksp is the equilibrium constant for dissolving a sparingly soluble solid.", "The common-ion effect lowers solubility when a shared ion is added."], "For AgCl(s) <=> Ag+(aq) + Cl-(aq), Ksp = [Ag+][Cl-] and molar solubility in pure water is about 1.3 x 10^-5 M.", [["Solubility product (Ksp)", "The equilibrium constant for the dissolution of a sparingly soluble ionic solid."], ["Molar solubility", "The number of moles of a solid that dissolve per liter of saturated solution."], ["Common-ion effect", "The decrease in solubility caused by adding an ion already present in the equilibrium."]]]
+    ],
+    kinetics: [
+      ["energy-profiles", "Interpret energy profiles", "Reaction energy profiles show the activation barrier and the energy change between reactants and products.", ["The peak represents the transition state at the top of the activation barrier.", "A catalyst lowers activation energy without changing the overall enthalpy change."], "A catalyzed pathway has a lower peak on the energy profile but the same reactant and product energies.", [["Transition state", "The high-energy arrangement of atoms at the top of the activation barrier."], ["Reaction intermediate", "A species formed in one step and consumed in a later step of a mechanism."], ["Energy profile", "A diagram showing potential energy along the reaction pathway."]]]
+    ],
+    thermochemistry: [
+      ["hess-law", "Apply Hess's law", "Hess's law lets you add known enthalpy changes to find an unknown overall change.", ["If a reaction is reversed, change the sign of its enthalpy change.", "If an equation is multiplied by a factor, multiply its enthalpy change by the same factor."], "Reversing a step with enthalpy change +30 kJ gives -30 kJ for that step in the new path.", [["Hess's law", "The overall enthalpy change equals the sum of enthalpy changes for any pathway between the same states."], ["Standard enthalpy of formation", "The enthalpy change when one mole of a compound forms from elements in their standard states."], ["State function", "A property that depends only on the current state, not on the path taken."]]]
+    ]
+  }).forEach(([lessonId, modules]) => { lessonContent[lessonId].modules.push(...modules); });
+  Object.entries({
+    "acids-bases": {
+      "titration-curves": decodeSet([
+        "In an acid-base titration, what is the analyte?|The solution whose concentration or amount is being determined|The solution of known concentration added from the burette|The color indicator|The stopper on the flask|0|The analyte is the solution being analyzed.",
+        "What is the equivalence point of a titration?|The point where the added titrant is in the stoichiometric ratio with the analyte|The point where the indicator changes color|The point where pH equals 7 exactly|The point where the burette becomes empty|0|Equivalence is defined by the stoichiometric ratio.",
+        "Why does phenolphthalein change from colorless to pink near pH 8-10?|Its color depends on the pH around its transition interval|It reacts with all acids to form gas|It is a strong acid|It removes water from the solution|0|Indicators change color over a characteristic pH range.",
+        "What is the endpoint of a titration?|The point where the indicator's color change is observed|The point where all glassware is rinsed|The point where the acid is heated|The point where the solution freezes|0|Endpoint is the observed color change.",
+        "A weak acid is titrated with a strong base. At the equivalence point, the pH is usually:|Above 7 because the conjugate base is basic|Exactly 7.00|Below 7 because the acid remains|Zero|0|The conjugate base reacts with water to produce OH-.",
+        "At the half-equivalence point of a weak acid titration, pH is approximately equal to:|pKa of the weak acid|pKw of water|7.00 always|14 minus pKa|0|Half-equivalence gives pH = pKa by the Henderson-Hasselbalch equation.",
+        "What shape is a strong acid-strong base titration curve around the equivalence point?|A steep, nearly vertical rise in pH|A flat horizontal line at pH 7|A straight slow rise from pH 0 to 14|A curve that decreases from 14 to 0|0|A strong-strong titration has a sharp pH jump at equivalence.",
+        "Which glassware delivers measured variable volumes of titrant during a titration?|A burette|A volumetric flask|A beaker|A pipette bulb|0|A burette has a scale for variable delivered volumes.",
+        "Why is the equivalence point of a weak base-strong acid titration below pH 7?|The conjugate acid of the weak base makes the solution acidic|The strong acid is still in excess at equivalence|The base has no reaction with the acid|Water becomes neutral at every equivalence point|0|At equivalence the weak base has been converted to its acidic conjugate acid.",
+        "A titration requires 25.0 mL of 0.100 M NaOH to neutralize 25.0 mL of HCl. What is the HCl concentration?|0.100 M|0.0500 M|0.200 M|1.00 M|0|Equal volumes and a 1:1 reaction give the same concentration."
+      ])
+    },
+    equilibrium: {
+      "solubility-equilibrium": decodeSet([
+        "What does Ksp describe for a sparingly soluble salt?|The equilibrium constant for dissolving the solid in water|The rate of the reverse reaction only|The pH of the saturated solution|The temperature at which the salt melts|0|Ksp describes the dissolution equilibrium.",
+        "For AgCl(s) <=> Ag+(aq) + Cl-(aq), which expression is Ksp?|[Ag+][Cl-]|[AgCl]/([Ag+][Cl-])|[Ag+]/[Cl-]|[AgCl][Ag+][Cl-]|0|Ksp is the product of dissolved ion concentrations for this 1:1 salt.",
+        "If Ksp of AgCl is 1.8 x 10^-10, what is the molar solubility of AgCl in pure water?|About 1.3 x 10^-5 M|About 1.8 x 10^-10 M|About 3.6 x 10^-10 M|About 1.0 M|0|For a 1:1 salt, solubility is the square root of Ksp.",
+        "What is the common-ion effect?|Adding an ion already present in the equilibrium shifts the equilibrium and often lowers solubility|Adding a common ion increases solubility without limit|Adding an ion always doubles Ksp|Removing water changes Ksp|0|A shared ion pushes the dissolution equilibrium toward the solid.",
+        "For Mg(OH)2(s) <=> Mg2+(aq) + 2OH-(aq), Ksp equals:|[Mg2+][OH-]^2|[Mg2+][OH-]|[Mg2+]^2[OH-]|[Mg(OH)2]/([Mg2+][OH-]^2)|0|The coefficient 2 becomes the exponent on [OH-].",
+        "If extra solid is added to a saturated solution at constant temperature, what happens?|The amount of dissolved ions stays the same in a dynamic equilibrium|Solubility increases without limit|Ksp increases|All ions precipitate completely|0|A saturated solution is already at equilibrium with solid.",
+        "If Q is less than Ksp for a slightly soluble salt, the solution is:|Unsaturated and more solid can dissolve|Supersaturated and must precipitate|At equilibrium with excess solid|Always neutral|0|Q below Ksp means the solution can dissolve more solid.",
+        "If Q is greater than Ksp, what tends to happen?|Precipitate forms until Q equals Ksp|More solid dissolves until Ksp increases|The salt becomes completely soluble|The equilibrium constant becomes zero|0|Q above Ksp means precipitation lowers ion concentrations.",
+        "Why does adding HCl to saturated CaCO3 tend to increase its solubility?|H+ consumes CO3^2- and shifts the dissolution equilibrium forward|HCl increases Ksp to infinity|Cl- reacts with Ca2+ to form a gas|H+ adds carbonate ions to the solution|0|Removing carbonate ions pulls more solid into solution.",
+        "Ksp values apply to a given salt at a stated temperature because:|The equilibrium constant depends on temperature|Ksp is the same at every temperature|Ksp depends only on container volume|Ksp changes when you add a catalyst|0|Equilibrium constants are temperature dependent."
+      ])
+    },
+    kinetics: {
+      "energy-profiles": decodeSet([
+        "What does the peak of a reaction energy profile represent?|The transition state at the top of the activation barrier|The final product energy|The initial reactant energy|The equilibrium concentration|0|The peak is the highest-energy transition state.",
+        "What is the activation energy, Ea, on an energy profile?|The energy difference from reactants to the transition state|The energy difference from products to reactants|The total energy released as heat|The difference in mass of reactants and products|0|Activation energy is measured from reactants up to the transition state.",
+        "How does a catalyst change an energy profile?|It provides a lower-energy pathway, lowering the activation energy|It raises the product energy above the reactant energy|It removes the transition state|It changes the enthalpy change of the reaction|0|A catalyst lowers the barrier along a different pathway.",
+        "In an energy profile, an exothermic reaction has:|Products lower in energy than reactants|Products higher in energy than reactants|The same energy for reactants and products|No activation barrier|0|Exothermic reactions release energy, so products lie lower.",
+        "What is a reaction intermediate in a multistep mechanism?|A species formed in one step and consumed in a later step|The final product of the overall reaction|A catalyst that is never changed|A spectator ion that does not react|0|Intermediates appear and then disappear during the mechanism.",
+        "How does increasing temperature affect the fraction of molecules with energy above Ea?|It increases because more molecules have high kinetic energy|It decreases because molecules slow down|It stays exactly the same|It becomes zero at high temperature|0|Higher temperature raises the fraction of energetic collisions.",
+        "Which statement about a catalyst is correct?|It speeds the forward and reverse reactions and is regenerated overall|It is consumed completely in the reaction|It changes delta H for the overall reaction|It shifts the equilibrium constant toward products|0|A catalyst lowers the barrier for both directions and is regenerated.",
+        "For a reaction with a large activation energy at a given temperature, the reaction is generally:|Slow because few collisions have enough energy to react|Fast because the barrier is easy to cross|At equilibrium immediately|Non-spontaneous under all conditions|0|A large barrier means few collisions can react.",
+        "What is the effect of a catalyst on delta H for an overall reaction?|No change; it only lowers the activation energy of the pathway|It makes delta H more negative|It makes delta H more positive|It sets delta H to zero|0|A catalyst does not change the energy difference between reactants and products.",
+        "In a potential energy diagram, the activated complex is located at:|The highest energy point along the reaction pathway|The lowest energy point among the products|The starting energy level of the reactants|The final energy level of the products|0|The activated complex sits at the energy maximum along the path."
+      ])
+    },
+    thermochemistry: {
+      "hess-law": decodeSet([
+        "What does Hess's law state?|The overall enthalpy change equals the sum of enthalpy changes for any path between the same initial and final states|The overall enthalpy change depends only on the number of steps|Enthalpy change is always negative|Entropy change equals enthalpy change at constant pressure|0|Enthalpy is a state function, so the path does not matter.",
+        "What is standard enthalpy of formation, delta H f?|The enthalpy change when one mole of a compound forms from elements in their standard states|The heat needed to dissolve one mole of a compound|The enthalpy change when a compound burns completely|The energy released when a bond forms|0|Formation enthalpy is defined from elements in standard states.",
+        "What is the standard enthalpy of formation of O2(g) at standard conditions?|0 kJ/mol|-393.5 kJ/mol|+285.8 kJ/mol|Always positive|0|Elements in their standard states have zero formation enthalpy.",
+        "How is reaction enthalpy calculated from formation enthalpies?|Sum of products minus sum of reactants, each multiplied by its stoichiometric coefficient|Sum of reactants minus sum of products|Product of all formation enthalpies|Average of reactant and product values|0|Products minus reactants gives the reaction enthalpy.",
+        "For a reaction with delta H rxn = -120 kJ, the reverse reaction has delta H rxn equal to:|+120 kJ|-120 kJ|0 kJ|-240 kJ|0|Reversing a reaction flips the sign of enthalpy change.",
+        "If a thermochemical equation is multiplied by 2, what happens to delta H?|It is multiplied by 2|It is divided by 2|It stays unchanged|It changes sign|0|Enthalpy scales with the amount of reaction.",
+        "Which quantity is a state function?|Enthalpy (H)|Heat (q) transferred at a changing path|Work (w) done along a path|Reaction rate|0|Enthalpy depends only on the state of the system.",
+        "What happens to delta H when a chemical equation is reversed?|The sign changes|The magnitude doubles|It becomes zero|It stays the same|0|Reversing reactants and products reverses heat flow.",
+        "Use Hess's law: add delta H = +50 kJ and delta H = -120 kJ, then add the reverse of a step with delta H = +30 kJ. What is the overall delta H?|-100 kJ|+200 kJ|+140 kJ|-40 kJ|0|50 minus 120 minus 30 equals -100 kJ.",
+        "Why can Hess's law use formation enthalpies when a reaction cannot be measured directly?|Enthalpy is a state function, so a pathway through elements gives the same overall change|Formation enthalpies are always zero|Every reaction occurs in one step|Energy is not conserved in chemical reactions|0|Any path between the same states gives the same enthalpy change."
+      ])
+    }
+  }).forEach(([lessonId, sets]) => { Object.assign(authoredQuestionSets[lessonId], sets); });
   const content = {};
   Object.keys(lessonContent).forEach(lessonId => {
     const lesson = lessonContent[lessonId];
     const authored = authoredQuestionSets[lessonId];
     const existingQuestionSets = {};
     lesson.existing.forEach(([id]) => { existingQuestionSets[id] = authored[id]; });
-    const newSublessons = lesson.modules.map(([id, title, intro, points, example]) => ({
-      id, title, intro, points: points.slice(), example, questions: authored[id]
+    const newSublessons = lesson.modules.map(([id, title, intro, points, example, terms]) => ({
+      id, title, intro, points: points.slice(), example,
+      ...(Array.isArray(terms) && terms.length ? { terms: terms.map(term => term.slice()) } : {}),
+      questions: authored[id]
     }));
     content[lessonId] = { existingQuestionSets, newSublessons };
   });
   window.chemicafeRandomMiniLessonContent = content;
+  window.chemicafeStudyLessonEnrichment = {
+    atoms: {
+      terms: [
+        ["Atomic number (Z)", "The number of protons in an atom's nucleus; it identifies the element."],
+        ["Mass number (A)", "The total number of protons and neutrons in one atom."],
+        ["Isotope", "An atom of the same element with the same proton count but a different neutron count."],
+        ["Cation", "A positively charged ion formed when an atom loses one or more electrons."],
+        ["Anion", "A negatively charged ion formed when an atom gains one or more electrons."],
+        ["Average atomic mass", "The abundance-weighted average mass of an element's naturally occurring isotopes."]
+      ],
+      lesson: {
+        title: "Count protons, neutrons, and electrons",
+        explanation: "An atom is identified by its proton count. The mass number adds protons and neutrons. In a neutral atom, electrons equal protons. In an ion, the electron count changes, but the nucleus stays the same.",
+        steps: ["Find the atomic number Z; it equals the proton count.", "Subtract Z from the mass number to get the neutron count.", "Subtract the signed charge from the proton count to get the electron count."],
+        example: "For sodium-23 ion, ²³Na⁺: 11 protons, 23 − 11 = 12 neutrons, and 11 − 1 = 10 electrons.",
+        mistake: "Do not change the proton count when forming an ordinary ion."
+      }
+    },
+    ions: {
+      terms: [
+        ["Ionic bond", "The electrostatic attraction between oppositely charged ions in a compound."],
+        ["Formula unit", "The smallest whole-number ratio of ions shown by an ionic formula."],
+        ["Binary ionic compound", "An ionic compound made of two elements, usually a metal and a nonmetal."],
+        ["Roman numeral", "A number such as (II) in a compound name that shows a metal ion's charge."],
+        ["Transition metal", "An element in Groups 3–12 that often forms more than one ion charge."],
+        ["Solubility", "The amount of a substance that dissolves in a given amount of solvent under stated conditions."]
+      ],
+      lesson: {
+        title: "Write a neutral ionic formula",
+        explanation: "An ionic formula shows the smallest whole-number ratio of ions that gives zero total charge. Write the cation first and the anion second. Use parentheses when more than one polyatomic ion is needed.",
+        steps: ["Write the cation formula with its charge, then the anion formula with its charge.", "Find the smallest ion counts whose charges add to zero.", "Wrap a repeated polyatomic ion in parentheses and put its count outside."],
+        example: "Al³⁺ and SO₄²⁻ need two Al³⁺ (+6) and three SO₄²⁻ (−6), giving Al₂(SO₄)₃.",
+        mistake: "Never change a subscript inside a polyatomic ion to balance charge."
+      }
+    },
+    "periodic-table": {
+      terms: [
+        ["Metalloid", "An element along the metal-nonmetal border with properties between both groups."],
+        ["Alkali metal", "A Group 1 element, such as sodium or potassium, that commonly forms a +1 ion."],
+        ["Alkaline earth metal", "A Group 2 element, such as magnesium or calcium, that commonly forms a +2 ion."],
+        ["Halogen", "A Group 17 element, such as fluorine or chlorine, that commonly gains one electron."],
+        ["Noble gas", "A Group 18 element with a filled outer valence shell and low reactivity."],
+        ["Transition metal", "An element in Groups 3–12 that often has variable ion charges and forms colorful compounds."]
+      ],
+      lesson: {
+        title: "Use groups and periods to predict behavior",
+        explanation: "A period is a row and a group is a column. Across a period, protons increase and atoms usually get smaller. Down a group, new shells are added and atoms usually get larger. Elements in one group often have the same valence-electron count.",
+        steps: ["Locate the element's period (row) and group (column).", "Use main-group patterns to estimate valence electrons.", "Check trends down and across rather than memorizing single facts."],
+        example: "Sodium is Group 1, Period 3. It has one valence electron and forms Na⁺; chlorine is Group 17, Period 3, with seven valence electrons and forms Cl⁻.",
+        mistake: "Do not use atomic mass to order elements; the modern table uses atomic number."
+      }
+    },
+    "bohr-model": {
+      terms: [
+        ["Ground state", "The lowest-energy arrangement of electrons in an atom."],
+        ["Excited state", "An arrangement in which an electron occupies a higher energy level than in the ground state."],
+        ["Electron configuration", "A notation that lists the occupied orbitals and their electron counts."],
+        ["Orbital", "A region of space where an electron is likely to be found; each holds at most two electrons."],
+        ["Photon", "A packet of light energy emitted or absorbed when an electron changes energy level."],
+        ["Emission spectrum", "The set of wavelengths of light emitted when excited atoms return to lower energy levels."]
+      ],
+      lesson: {
+        title: "Move from shells to electron configurations",
+        explanation: "Shell diagrams show how many electrons occupy each main energy level. Electron configurations give more detail by naming subshells such as 1s, 2s, and 2p. Electrons fill lower-energy orbitals first, and each orbital holds at most two electrons.",
+        steps: ["Count the total electrons from the atomic number for a neutral atom.", "Fill orbitals in increasing energy order: 1s, 2s, 2p, 3s, 3p, 4s, 3d.", "Electrons absorb energy when moving up a level and emit a photon when falling down."],
+        example: "Oxygen has eight electrons: 1s² 2s² 2p⁴. Its shell diagram is 2–6.",
+        mistake: "The third shell can hold more than eight electrons once 3d orbitals fill."
+      }
+    },
+    "lewis-diagrams": {
+      terms: [
+        ["Octet rule", "The tendency of many main-group atoms to reach eight valence electrons in bonds and lone pairs."],
+        ["Duet rule", "The tendency of hydrogen to reach two valence electrons through one single bond."],
+        ["Double bond", "Two shared electron pairs between two atoms, shown by two lines."],
+        ["Triple bond", "Three shared electron pairs between two atoms, shown by three lines."],
+        ["Formal charge", "A bookkeeping charge assigned to an atom in a Lewis structure."],
+        ["Resonance structure", "One of several valid electron-dot structures that differ only in electron placement."]
+      ],
+      lesson: {
+        title: "Build a Lewis structure step by step",
+        explanation: "A Lewis structure accounts for every valence electron. Bonds use shared pairs, and lone pairs sit on individual atoms. After drawing a skeleton, place remaining electrons, form multiple bonds when an atom lacks an octet, and check formal charges.",
+        steps: ["Count total valence electrons, adding one for each negative charge and subtracting one for each positive charge.", "Connect atoms with single bonds and place remaining electrons as lone pairs, starting with outer atoms.", "If a central atom lacks an octet, move lone pairs into double or triple bonds and check formal charges."],
+        example: "CO₂ has 4 + 2(6) = 16 valence electrons. Two C=O double bonds use 8 electrons; two lone pairs on each oxygen use the other 8.",
+        mistake: "Do not add or remove electrons without changing the overall charge."
+      }
+    },
+    bonding: {
+      terms: [
+        ["Electronegativity", "A measure of how strongly an atom attracts shared electrons in a bond."],
+        ["Polar covalent bond", "A covalent bond with unequal sharing of electrons because of different electronegativities."],
+        ["Nonpolar covalent bond", "A covalent bond with equal or nearly equal sharing of bonding electrons."],
+        ["Bond energy", "The energy needed to break one mole of a particular bond in a gaseous molecule."],
+        ["Intermolecular force", "An attraction between separate particles, weaker than a typical covalent bond."],
+        ["Hydrogen bond", "A strong intermolecular attraction between H bonded to N, O, or F and a lone pair on another N, O, or F."]
+      ],
+      lesson: {
+        title: "Connect bonding to properties",
+        explanation: "Bond type helps explain melting point, conductivity, and hardness. Ionic solids form lattices of ions and conduct only when ions can move. Metals have mobile delocalized electrons. Simple molecular substances have weak attractions between molecules, so they melt and boil at lower temperatures.",
+        steps: ["Identify whether atoms transfer electrons, share them, or pool them in a metal.", "For covalent substances, compare electronegativities to judge bond polarity.", "Look at the forces between particles to predict melting and boiling points."],
+        example: "NaCl has strong ionic attractions in a lattice, so it melts at a high temperature. CO₂ has covalent molecules held by weak dispersion forces, so it sublimes at a low temperature.",
+        mistake: "Boiling a molecular substance breaks intermolecular attractions, not the covalent bonds inside each molecule."
+      }
+    },
+    "molecular-shapes": {
+      terms: [
+        ["Electron geometry", "The arrangement of all electron domains around a central atom, including lone pairs."],
+        ["Molecular geometry", "The shape described by the positions of atoms only around the central atom."],
+        ["Bond angle", "The angle between two bonds that meet at the same atom."],
+        ["Dipole moment", "A measure of the separation and size of opposite charges in a polar bond or molecule."],
+        ["Polar molecule", "A molecule with a nonzero net dipole because of polar bonds and asymmetric shape."],
+        ["Nonpolar molecule", "A molecule whose bond dipoles cancel or that has no polar bonds."]
+      ],
+      lesson: {
+        title: "Go from electron domains to shape and polarity",
+        explanation: "VSEPR counts every bond and lone pair around the central atom as one electron domain. Electron domains repel and spread out. The molecular shape uses only atom positions; lone pairs change the shape name and can compress bond angles.",
+        steps: ["Count bonding domains and lone pairs on the central atom.", "Find the electron geometry, then remove lone pairs from the shape name to get the molecular geometry.", "Check whether bond dipoles cancel by symmetry to decide molecular polarity."],
+        example: "H₂O has two bonding domains and two lone pairs: tetrahedral electron geometry, bent molecular shape, and a net dipole.",
+        mistake: "Do not count a double or triple bond as multiple domains; each bond to an atom is one domain."
+      }
+    },
+    properties: {
+      terms: [
+        ["Extensive property", "A property, such as mass or volume, that depends on the amount of sample."],
+        ["Physical change", "A change in form, state, or mixture appearance without forming a new substance."],
+        ["Chemical change", "A change that forms new substances with different chemical compositions."],
+        ["Density", "Mass per unit volume of a substance, an intensive property."],
+        ["Phase change", "A change of state such as melting, boiling, or sublimation."],
+        ["Law of conservation of mass", "Mass is neither created nor destroyed in an ordinary chemical or physical change."]
+      ],
+      lesson: {
+        title: "Use properties to classify matter and changes",
+        explanation: "A physical change changes form, state, or mixture appearance without making a new substance. A chemical change forms new substances with different bonds and compositions. Intensive properties such as density do not depend on sample size; extensive properties such as mass do.",
+        steps: ["Ask whether the change produces a new substance with a new chemical formula.", "Check signs such as gas formation, color change, or precipitate, but confirm with composition.", "Use density as a ratio of mass to volume when identifying a sample."],
+        example: "Cutting aluminum foil is physical; burning magnesium ribbon in oxygen to form MgO is chemical.",
+        mistake: "Dissolving salt in water is a physical change even though the salt separates into ions."
+      }
+    },
+    "chemical-reactions": {
+      terms: [
+        ["Chemical equation", "A shorthand statement using formulas and an arrow to show reactants and products."],
+        ["Coefficient", "A number in front of a formula that multiplies the atoms in that formula."],
+        ["Subscript", "A small number inside a formula that shows the number of atoms of one element."],
+        ["Aqueous (aq)", "A state label meaning a substance is dissolved in water."],
+        ["Precipitate", "An insoluble solid that forms from ions in solution during a reaction."],
+        ["Synthesis reaction", "A reaction in which two or more substances combine to form one product."]
+      ],
+      lesson: {
+        title: "Balance equations without changing substances",
+        explanation: "A balanced equation has the same number of each element's atoms on both sides. Coefficients multiply every atom in the formula that follows. Subscripts are part of the substance's identity, so changing them changes the chemical.",
+        steps: ["List each element and count atoms on both sides.", "Adjust one coefficient at a time and recount, starting with elements that appear in only one reactant and one product.", "Check that total charge is balanced for ionic equations."],
+        example: "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O balances 3 C, 8 H, and 10 O on both sides.",
+        mistake: "Never fix an imbalance by changing a subscript such as H₂O to H₂O₂."
+      }
+    },
+    stoichiometry: {
+      terms: [
+        ["Avogadro's number", "The number 6.022 × 10²³, the number of particles in one mole."],
+        ["Molar volume", "The volume occupied by one mole of a gas, about 22.4 L at STP for an ideal gas."],
+        ["Limiting reactant", "The reactant that runs out first and limits the amount of product formed."],
+        ["Excess reactant", "A reactant that remains after a reaction because another reactant runs out first."],
+        ["Theoretical yield", "The maximum product mass predicted from the limiting reactant."],
+        ["Percent yield", "Actual yield divided by theoretical yield, multiplied by 100%."]
+      ],
+      lesson: {
+        title: "Solve a stoichiometry problem in order",
+        explanation: "Stoichiometry problems use the balanced equation as a map between amounts. Convert the starting quantity to moles, use the mole ratio from coefficients, then convert to the requested unit. When two reactants are given, find the limiting reactant first.",
+        steps: ["Balance the equation and convert the given quantity to moles.", "Multiply by the coefficient ratio to find moles of the target substance.", "Convert moles to grams, liters of gas, or particles, and check significant figures."],
+        example: "For 2H₂ + O₂ → 2H₂O, 4.0 mol H₂ with excess O₂ forms 4.0 mol H₂O, which is 4.0 × 18.02 = 72.1 g.",
+        mistake: "Use coefficients as mole ratios between substances; subscripts only describe atoms inside one formula."
+      }
+    },
+    solutions: {
+      terms: [
+        ["Aqueous solution", "A solution in which water is the solvent."],
+        ["Dilution", "Adding solvent to a solution to lower its concentration without changing solute moles."],
+        ["Stock solution", "A concentrated solution used to prepare more dilute solutions."],
+        ["Saturated solution", "A solution containing the maximum solute that can dissolve at a stated temperature."],
+        ["Unsaturated solution", "A solution that can still dissolve more solute at a stated temperature."],
+        ["Electrolyte", "A substance whose aqueous solution conducts electricity because it forms mobile ions."]
+      ],
+      lesson: {
+        title: "Track moles through concentration and dilution",
+        explanation: "Molarity is moles of solute per liter of solution. In a dilution, adding solvent changes volume and concentration but does not change the number of solute moles. Use M₁V₁ = M₂V₂ before and after dilution.",
+        steps: ["Convert mass of solute to moles with n = m ÷ M when needed.", "Use M = n ÷ V with V in liters for molarity.", "For dilution, set M₁V₁ = M₂V₂ and solve for the unknown."],
+        example: "50.0 mL of 2.00 M stock solution diluted to 200.0 mL gives M₂ = (2.00 × 50.0) ÷ 200.0 = 0.500 M.",
+        mistake: "Use liters of solution, not liters of solvent, when calculating molarity."
+      }
+    },
+    "acids-bases": {
+      terms: [
+        ["Conjugate acid-base pair", "Two species that differ by exactly one proton, such as NH₄⁺ and NH₃."],
+        ["Strong acid", "An acid that ionizes almost completely in water."],
+        ["Weak acid", "An acid that ionizes only partly in water and establishes an equilibrium."],
+        ["Neutralization", "A reaction between an acid and a base that forms water and a salt."],
+        ["pOH", "The negative base-10 logarithm of the hydroxide ion concentration."],
+        ["Indicator", "A dye that changes color over a characteristic pH range."]
+      ],
+      lesson: {
+        title: "Follow protons and pH calculations",
+        explanation: "Brønsted–Lowry acids donate H⁺ and bases accept H⁺. Removing one proton from an acid gives its conjugate base. In dilute aqueous solution at 25 °C, pH + pOH = 14 and pH = −log[H₃O⁺].",
+        steps: ["Identify which species loses or gains H⁺.", "For a strong acid or base, find [H₃O⁺] or [OH⁻] from concentration first.", "Convert between [H₃O⁺], pH, pOH, and [OH⁻] using pH + pOH = 14 at 25 °C."],
+        example: "A 0.010 M HCl solution has [H₃O⁺] = 0.010 M, so pH = 2.00 and pOH = 12.00 at 25 °C.",
+        mistake: "A weak acid is not necessarily dilute; strength describes how fully it ionizes, not how much is dissolved."
+      }
+    },
+    equilibrium: {
+      terms: [
+        ["Reversible reaction", "A reaction that can proceed in both forward and reverse directions."],
+        ["Equilibrium expression", "A ratio of product concentrations or pressures over reactant values, each raised to its coefficient."],
+        ["Le Châtelier's principle", "A system at equilibrium shifts to partly oppose a change in concentration, pressure, or temperature."],
+        ["Equilibrium position", "The relative amounts of reactants and products present at equilibrium."],
+        ["Solubility product (Ksp)", "The equilibrium constant for dissolving a sparingly soluble ionic solid."],
+        ["Catalyst", "A substance that speeds a reaction by lowering activation energy without being consumed overall."]
+      ],
+      lesson: {
+        title: "Use Q and K to predict change",
+        explanation: "At equilibrium, forward and reverse rates are equal and concentrations stay constant. The equilibrium constant K comes from the balanced equation with products over reactants, each raised to its coefficient. Q has the same form but uses current concentrations; comparing Q with K predicts the net direction.",
+        steps: ["Write the equilibrium expression, omitting pure solids and pure liquids.", "Calculate Q from current concentrations and compare it with K at the same temperature.", "If Q < K, net reaction moves forward; if Q > K, it moves backward; if Q = K, the system is at equilibrium."],
+        example: "For N₂O₄ ⇌ 2NO₂, K = [NO₂]² ÷ [N₂O₄]. If Q is smaller than K, more NO₂ forms until Q reaches K.",
+        mistake: "A catalyst speeds both directions equally and does not change K or the equilibrium position."
+      }
+    },
+    kinetics: {
+      terms: [
+        ["Collision theory", "The model that reactions occur when particles collide with enough energy and the right orientation."],
+        ["Effective collision", "A collision that has enough energy and proper orientation to form products."],
+        ["Reaction mechanism", "The step-by-step sequence of elementary reactions by which a reaction occurs."],
+        ["Rate law", "An equation that relates reaction rate to reactant concentrations and a rate constant."],
+        ["Reaction order", "The exponent of a reactant's concentration in an experimentally determined rate law."],
+        ["Half-life", "The time needed for half of a reactant to be consumed in a reaction."]
+      ],
+      lesson: {
+        title: "Connect collisions, rates, and energy barriers",
+        explanation: "Reaction rate measures how quickly reactant or product concentration changes. Only collisions with enough energy and the right orientation are effective. Temperature, concentration, surface area, and catalysts change rate by changing collision frequency or the fraction of successful collisions.",
+        steps: ["Write the rate law from experimental data; reaction orders are not simply the balanced equation coefficients.", "Use the slow step of a mechanism to reason about the rate-determining step.", "Use an energy profile to compare activation energy and the effect of a catalyst."],
+        example: "Doubling [A] doubles the rate when the rate law is rate = k[A], so the reaction is first order in A.",
+        mistake: "A catalyst lowers activation energy and speeds reaction but does not change ΔH or K."
+      }
+    },
+    thermochemistry: {
+      terms: [
+        ["Surroundings", "Everything outside the chosen system that can exchange energy with it."],
+        ["Exothermic process", "A process that releases heat to its surroundings and has negative ΔH."],
+        ["Endothermic process", "A process that absorbs heat from its surroundings and has positive ΔH."],
+        ["Calorimetry", "The experimental measurement of heat exchanged during a process."],
+        ["Standard enthalpy of formation", "The enthalpy change when one mole of a compound forms from elements in their standard states."],
+        ["Gibbs free energy (ΔG)", "A thermodynamic quantity that indicates whether a process is favored at stated conditions."]
+      ],
+      lesson: {
+        title: "Separate heat, enthalpy, and spontaneity",
+        explanation: "Calorimetry measures heat transfer using q = mcΔT. At constant pressure, enthalpy change equals heat transferred, so exothermic reactions have negative ΔH. Gibbs free energy combines enthalpy and entropy: ΔG = ΔH − TΔS, with T in kelvin.",
+        steps: ["Assign signs carefully: q positive means the chosen system absorbs heat.", "Convert ΔS to kJ/(mol·K) when ΔH is in kJ/mol before using ΔG.", "Use the sign of ΔG to judge thermodynamic favorability, not reaction speed."],
+        example: "If ΔH = −50 kJ/mol and TΔS = +20 kJ/mol at the stated temperature, ΔG = −50 − 20 = −70 kJ/mol, so the forward process is favored.",
+        mistake: "A negative ΔG does not mean the reaction will happen quickly; kinetics controls rate."
+      }
+    },
+    "lab-safety": {
+      terms: [
+        ["Hazard pictogram", "A symbol on a chemical label that shows a specific type of danger."],
+        ["Safety Data Sheet (SDS)", "A document that lists a chemical's hazards, handling, and emergency steps."],
+        ["Fume hood", "A ventilated enclosure used to limit exposure to vapors when instructed."],
+        ["Corrosive", "A substance that can damage skin, eyes, or metal on contact."],
+        ["Flammable", "A substance that catches fire easily near a heat or spark source."],
+        ["Wafting", "Gently moving vapors toward your nose to detect an odor safely when instructed."]
+      ],
+      lesson: {
+        title: "Read hazards before you begin",
+        explanation: "Chemical labels and Safety Data Sheets list hazards, handling, and emergency steps. A fume hood protects you from vapors when instructed. Good lab habits include reading the procedure first, using required PPE, and asking when a step is unclear.",
+        steps: ["Read the full procedure and identify hazardous steps before starting.", "Check labels and hazard pictograms; use a fume hood for volatile or toxic materials when directed.", "Know the locations of the eyewash, safety shower, fire extinguisher, and exits."],
+        example: "Before heating a flammable liquid, check the procedure and use a water bath or fume hood only as instructed; never use an open flame near flammable vapors.",
+        mistake: "Never smell a chemical directly; waft vapors toward your nose only when the procedure allows it."
+      }
+    }
+  };
 })();
