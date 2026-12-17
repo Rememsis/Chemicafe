@@ -598,6 +598,82 @@
     .builder-diagrams { margin-top: 14px; }
     .builder-intro { margin-bottom: 25px; }
     .builder-intro .intro-copy { max-width: 660px; }
+    .builder-presets { display: block; margin-bottom: 16px; padding: 16px 17px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, rgba(26,32,27,.9), rgba(20,24,21,.82)); }
+    .builder-presets-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 12px; }
+    .builder-presets-label { margin: 0; color: var(--accent); font-size: 9px; font-weight: 720; letter-spacing: .13em; }
+    .builder-presets-sub { color: #7f8a80; font-size: 10px; }
+    .builder-preset-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .builder-preset { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 11px 12px; border: 1px solid rgba(235,239,224,.09); border-radius: 12px; color: #b6beb3; background: rgba(255,255,255,.028); text-align: left; cursor: pointer; transition: border-color .22s var(--motion-ease), background .22s var(--motion-ease), transform .22s var(--motion-ease), box-shadow .22s var(--motion-ease); }
+    .builder-preset b { color: #e9eee3; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; font-weight: 640; letter-spacing: -.02em; line-height: 1; }
+    .builder-preset span { color: #909a90; font-size: 9px; line-height: 1.3; }
+    .builder-preset:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); transform: translateY(-2px); }
+    .builder-preset:hover b { color: var(--accent); }
+    .builder-preset[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 52%, transparent); background: color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,.03)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), 0 8px 20px rgba(0,0,0,.14); }
+    .builder-preset[aria-pressed="true"] b { color: var(--accent); }
+    .builder-preset[aria-pressed="true"] span { color: #cfd8cb; }
+    .builder-workbench { grid-template-columns: minmax(300px,.78fr) minmax(0,1.22fr); align-items: start; gap: 16px; }
+    .builder-controls { padding: 20px; }
+    .builder-controls h2 { font-size: 17px; letter-spacing: -.04em; }
+    .builder-controls > p { margin-bottom: 0; }
+    .builder-composition { margin-top: 15px; padding: 14px; border: 1px solid color-mix(in srgb, var(--accent) 17%, var(--line)); border-radius: 13px; background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%), rgba(9,13,10,.4); }
+    .builder-composition-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .builder-composition-label { color: #89958a; font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .builder-composition-formula { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1; }
+    .builder-domain-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 13px 0 10px; }
+    .builder-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 4px 9px; border: 1px solid rgba(235,239,224,.14); border-radius: 999px; background: rgba(255,255,255,.035); font-size: 10px; line-height: 1; }
+    .builder-chip b { font-size: 12px; font-weight: 720; }
+    .builder-chip i { font-style: normal; font-size: 9px; letter-spacing: .06em; }
+    .builder-chip-central { padding: 4px 10px; border-color: color-mix(in srgb, var(--accent) 42%, transparent); color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 12%, transparent); }
+    .builder-chip-central i { color: #9caa9c; }
+    .builder-chip-x { color: #e4eadf; }
+    .builder-chip-e { border-color: rgba(214,189,255,.3); color: #d6bdff; background: rgba(214,189,255,.08); }
+    .builder-chip-e i { color: #bda3f0; font-size: 11px; letter-spacing: .02em; }
+    .builder-chip-sep { color: #6f7b71; font-size: 11px; user-select: none; }
+    .builder-composition-count { margin: 0; color: #929b91; font-size: 10px; line-height: 1.55; }
+    .builder-field { gap: 8px; margin-top: 16px; }
+    .builder-stepper { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03); }
+    .builder-stepper .builder-range-value { min-width: 54px; text-align: center; font-size: 10px; }
+    .builder-step { display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #c6cec2; background: transparent; font-size: 14px; line-height: 1; cursor: pointer; }
+    .builder-step:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+    .builder-step:disabled { opacity: .32; cursor: default; }
+    .builder-range { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; accent-color: var(--accent); cursor: pointer; }
+    .builder-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 46%, #2b332c), #2a312b); }
+    .builder-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -6px; border: 2px solid #121712; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+    .builder-range::-moz-range-track { height: 6px; border-radius: 999px; background: #2a312b; }
+    .builder-range::-moz-range-progress { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 46%, #2b332c); }
+    .builder-range::-moz-range-thumb { width: 15px; height: 15px; border: 2px solid #121712; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+    .builder-range:focus-visible { outline: none; }
+    .builder-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent); }
+    .builder-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent); }
+    .builder-range:disabled { opacity: .4; cursor: default; }
+    .builder-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .builder-reset { margin-top: 0; padding: 9px 13px; border-radius: 10px; font-weight: 600; }
+    .builder-reset:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    .builder-result { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .builder-result-overview { position: relative; overflow: hidden; margin-bottom: 0; padding: 20px 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, rgba(30,39,34,.96)), rgba(21,25,30,.96)); }
+    .builder-result-overview::after { content: ""; position: absolute; top: -60px; right: -50px; width: 180px; height: 180px; border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 50%; box-shadow: 0 0 0 24px color-mix(in srgb, var(--accent) 2%, transparent), 0 0 0 52px color-mix(in srgb, var(--accent) 2%, transparent); pointer-events: none; }
+    .builder-result-overview > * { position: relative; z-index: 1; }
+    .builder-result-kicker { margin: 0 0 6px; color: var(--accent); font-size: 8px; font-weight: 720; letter-spacing: .14em; text-transform: uppercase; }
+    .builder-result-overview .molecule-title-row h2 { font-size: clamp(22px, 2.5vw, 32px); }
+    .builder-result-overview .molecule-badges { max-width: 260px; }
+    .builder-stage-card { border-radius: 17px; }
+    .builder-stage-card .builder-model { min-height: calc(345px * var(--model-scale)); background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 66%); }
+    .builder-angle-card { display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.024); }
+    .builder-angle-icon { display: grid; flex: 0 0 auto; width: 27px; height: 27px; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); border-radius: 8px; color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: 14px; font-weight: 700; }
+    .builder-angle-card .builder-note { margin: 0; color: #98a297; font-size: 10px; line-height: 1.6; }
+    .builder-diagrams { gap: 16px; margin-top: 16px; }
+    .builder-diagram-card { border-radius: 17px; }
+    .builder-diagram-card .diagram-box { min-height: calc(260px * var(--model-scale)); background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 68%); }
+    #builderPage .molecule-card:hover { transform: none; box-shadow: none; }
+    #builderPage .builder-stage-card:hover, #builderPage .builder-diagram-card:hover { border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); }
+    @media (max-width: 1180px) {
+      .builder-preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .builder-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .builder-workbench { grid-template-columns: 1fr; }
+      .builder-result-overview .molecule-badges { max-width: none; justify-content: flex-start; }
+    }
     .thermo-intro { margin-bottom: 25px; }
     .thermo-intro .intro-copy { max-width: 690px; }
     .thermo-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
@@ -6864,23 +6940,40 @@
     </section>
 
     <section class="builder-presets" aria-label="Common AXE arrangements">
-      <span class="builder-presets-label">Choose an AXE pattern</span>
-      <button class="builder-preset" type="button" data-builder-preset="bent">AX₂E₂ · Bent</button>
-      <button class="builder-preset" type="button" data-builder-preset="pyramidal">AX₃E · Trigonal pyramidal</button>
-      <button class="builder-preset" type="button" data-builder-preset="tetrahedral">AX₄ · Tetrahedral</button>
-      <button class="builder-preset" type="button" data-builder-preset="octahedral">AX₆ · Octahedral</button>
-      <button class="builder-preset" type="button" data-builder-preset="square-planar">AX₄E₂ · Square planar</button>
-      <button class="builder-preset" type="button" data-builder-preset="t-shaped">AX₃E₂ · T-shaped</button>
+      <div class="builder-presets-head">
+        <span class="builder-presets-label">Common AXE arrangements</span>
+        <span class="builder-presets-sub">Choose an AXE pattern</span>
+      </div>
+      <div class="builder-preset-grid">
+        <button class="builder-preset" type="button" data-builder-preset="bent" aria-pressed="false"><b>AX₂E₂</b><span>Bent</span></button>
+        <button class="builder-preset" type="button" data-builder-preset="pyramidal" aria-pressed="false"><b>AX₃E</b><span>Trigonal pyramidal</span></button>
+        <button class="builder-preset" type="button" data-builder-preset="tetrahedral" aria-pressed="false"><b>AX₄</b><span>Tetrahedral</span></button>
+        <button class="builder-preset" type="button" data-builder-preset="octahedral" aria-pressed="false"><b>AX₆</b><span>Octahedral</span></button>
+        <button class="builder-preset" type="button" data-builder-preset="square-planar" aria-pressed="false"><b>AX₄E₂</b><span>Square planar</span></button>
+        <button class="builder-preset" type="button" data-builder-preset="t-shaped" aria-pressed="false"><b>AX₃E₂</b><span>T-shaped</span></button>
+      </div>
     </section>
 
     <section class="builder-workbench" aria-label="Build and preview an AXE molecule">
       <article class="molecule-card builder-controls">
         <h2>Choose your domains</h2>
         <p>A is the generic central atom, X represents each bonded atom, and E represents each lone pair. Keep the total at six electron domains or fewer.</p>
+        <div class="builder-composition" aria-live="polite">
+          <div class="builder-composition-top">
+            <span class="builder-composition-label">Live arrangement</span>
+            <strong class="builder-composition-formula" id="builderLiveAxe"></strong>
+          </div>
+          <div class="builder-domain-chips" id="builderDomainChips" aria-hidden="true"></div>
+          <p class="builder-composition-count" id="builderDomainCount"></p>
+        </div>
         <div class="builder-field">
           <div class="builder-range-head">
             <label for="builderX">Bonded atoms (X)</label>
-            <output class="builder-range-value" id="builderXValue" for="builderX"></output>
+            <div class="builder-stepper">
+              <button type="button" class="builder-step" data-builder-step="x" data-builder-delta="-1" aria-label="Decrease bonded atoms">−</button>
+              <output class="builder-range-value" id="builderXValue" for="builderX"></output>
+              <button type="button" class="builder-step" data-builder-step="x" data-builder-delta="1" aria-label="Increase bonded atoms">+</button>
+            </div>
           </div>
           <input class="builder-range" id="builderX" type="range" min="2" max="6" step="1" value="2">
           <div class="builder-range-ends"><span>2 atoms</span><span>6 atoms</span></div>
@@ -6888,16 +6981,23 @@
         <div class="builder-field">
           <div class="builder-range-head">
             <label for="builderE">Central lone pairs (E)</label>
-            <output class="builder-range-value" id="builderEValue" for="builderE"></output>
+            <div class="builder-stepper">
+              <button type="button" class="builder-step" data-builder-step="e" data-builder-delta="-1" aria-label="Decrease lone pairs">−</button>
+              <output class="builder-range-value" id="builderEValue" for="builderE"></output>
+              <button type="button" class="builder-step" data-builder-step="e" data-builder-delta="1" aria-label="Increase lone pairs">+</button>
+            </div>
           </div>
           <input class="builder-range" id="builderE" type="range" min="0" max="4" step="1" value="2">
           <div class="builder-range-ends"><span>0 pairs</span><span id="builderEMax">4 pairs max</span></div>
         </div>
-        <button class="builder-reset" id="builderReset" type="button">Reset to AX₂E₂</button>
+        <div class="builder-actions">
+          <button class="builder-reset" id="builderReset" type="button">Reset to AX₂E₂</button>
+        </div>
       </article>
       <div class="builder-result">
         <section class="molecule-overview builder-result-overview" aria-live="polite">
           <div>
+            <p class="builder-result-kicker">Molecular shape</p>
             <div class="molecule-title-row"><h2 id="builderName"></h2><span class="molecule-formula" id="builderFormula"></span></div>
             <p id="builderSummary"></p>
           </div>
@@ -6907,20 +7007,23 @@
             <span class="molecule-badge">Molecular shape <b id="builderShape"></b></span>
           </div>
         </section>
-        <article class="molecule-card">
+        <article class="molecule-card builder-stage-card">
           <div class="molecule-card-head"><h3>3D bond arrangement</h3><span>Idealized VSEPR model</span></div>
           <div class="molecule-model builder-model" id="builderModel" aria-label="Interactive three-dimensional VSEPR model"><span class="molecule-model-status">Loading 3D model…</span></div>
         </article>
-        <p class="builder-note" id="builderAngle"></p>
+        <div class="builder-angle-card">
+          <span class="builder-angle-icon" aria-hidden="true">∠</span>
+          <p class="builder-note" id="builderAngle"></p>
+        </div>
       </div>
     </section>
 
     <section class="diagram-grid builder-diagrams" aria-label="Generated Lewis and VSEPR diagrams">
-      <article class="molecule-card">
+      <article class="molecule-card builder-diagram-card">
         <div class="molecule-card-head"><h3>Lewis sketch</h3><span>Bonds and central lone pairs</span></div>
         <div class="diagram-box" id="builderLewis"></div>
       </article>
-      <article class="molecule-card">
+      <article class="molecule-card builder-diagram-card">
         <div class="molecule-card-head"><h3>VSEPR electron domains</h3><span>Each bond, including multiple bonds, is one domain</span></div>
         <div class="diagram-box" id="builderVsepr"></div>
       </article>
@@ -12672,6 +12775,54 @@
       document.getElementById("builderElectronGeometry").textContent = electronGeometry;
       document.getElementById("builderShape").textContent = shape;
       document.getElementById("builderAngle").textContent = `Typical bond angle${angle.includes(",")?"s":""}: ${angle}. Lone pairs take up more space than bonding pairs, so actual angles can differ.`;
+      const liveAxe = document.getElementById("builderLiveAxe");
+      if (liveAxe) liveAxe.textContent = axe;
+      const chips = document.getElementById("builderDomainChips");
+      if (chips) {
+        chips.replaceChildren();
+        const addChip = (text, className, detail = "") => {
+          const chip = document.createElement("span");
+          chip.className = `builder-chip ${className}`;
+          const label = document.createElement("b");
+          label.textContent = text;
+          chip.append(label);
+          if (detail) {
+            const small = document.createElement("i");
+            small.textContent = detail;
+            chip.append(small);
+          }
+          chips.append(chip);
+        };
+        const addPlus = () => {
+          const plus = document.createElement("span");
+          plus.className = "builder-chip-sep";
+          plus.textContent = "+";
+          chips.append(plus);
+        };
+        addChip("A", "builder-chip-central", "center");
+        addPlus();
+        for (let index = 0; index < x; index += 1) addChip("X", "builder-chip-x");
+        if (e > 0) {
+          addPlus();
+          for (let index = 0; index < e; index += 1) addChip("E", "builder-chip-e", "••");
+        }
+      }
+      const domainCount = document.getElementById("builderDomainCount");
+      if (domainCount) {
+        domainCount.textContent = `${x} bonded atom${x===1?"":"s"} + ${e} lone pair${e===1?"":"s"} = ${domains} electron domain${domains===1?"":"s"}`;
+      }
+      document.querySelectorAll("[data-builder-preset]").forEach(button => {
+        const preset = builderPresets[button.dataset.builderPreset];
+        button.setAttribute("aria-pressed", String(Boolean(preset && preset.x === x && preset.e === e)));
+      });
+      const xInput = document.getElementById("builderX");
+      const eInput = document.getElementById("builderE");
+      document.querySelectorAll("[data-builder-step]").forEach(button => {
+        const control = button.dataset.builderStep === "x" ? xInput : eInput;
+        const delta = Number(button.dataset.builderDelta);
+        const value = Number(control.value);
+        button.disabled = control.disabled || (delta < 0 ? value <= Number(control.min) : value >= Number(control.max));
+      });
       updateMolecule3D("builderModel",molecule,{showLonePairs:true});
       document.getElementById("builderLewis").replaceChildren(renderMoleculeSvg(molecule,"lewis"));
       document.getElementById("builderVsepr").replaceChildren(renderMoleculeSvg(molecule,"vsepr"));
@@ -12706,6 +12857,17 @@
       };
       xControl.addEventListener("input",updateControls);
       eControl.addEventListener("input",renderBuilder);
+      document.querySelectorAll("[data-builder-step]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const control = button.dataset.builderStep === "x" ? xControl : eControl;
+          const delta = Number(button.dataset.builderDelta);
+          const next = Math.min(Number(control.max), Math.max(Number(control.min), Number(control.value) + delta));
+          if (next === Number(control.value)) return;
+          control.value = String(next);
+          if (control === xControl) updateControls();
+          else renderBuilder();
+        });
+      });
       document.querySelectorAll("[data-builder-preset]").forEach(button=>{
         button.addEventListener("click",()=>setBuilderPreset(button.dataset.builderPreset));
       });
