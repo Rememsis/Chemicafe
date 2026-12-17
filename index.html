@@ -11255,30 +11255,48 @@
           const controller = new AbortController();
           spectrumAbortController = controller;
           const query = `?species=${encodeURIComponent(species)}`;
-          const endpoints = ["/api/spectrum", "/.netlify/functions/spectrum"];
+          const endpoints = [
+            `/api/spectrum${query}`,
+            `/.netlify/functions/spectrum${query}`,
+            `./spectra/${element.symbol}-${charge + 1}.json`
+          ];
           let lastRouteError = null;
           for (let index = 0; index < endpoints.length; index += 1) {
-            const response = await fetch(`${endpoints[index]}${query}`, {signal: controller.signal});
-            if (!response.ok) {
-              const error = new Error(`Spectrum API returned HTTP ${response.status}`);
-              if (index === 0 && (response.status === 404 || response.status === 405)) {
-                lastRouteError = error;
-                continue;
-              }
-              throw error;
+            const isStatic = index === endpoints.length - 1;
+            let response;
+            try {
+              response = await fetch(endpoints[index], {signal: controller.signal});
+            } catch (error) {
+              if (error.name === "AbortError") throw error;
+              lastRouteError = error;
+              continue;
             }
-            if (!response.headers.get("content-type")?.includes("application/json")) {
-              lastRouteError = new Error("Spectrum API returned a non-JSON response");
-              if (index === 0) continue;
+            if (!response.ok) {
+              lastRouteError = new Error(`Spectrum API returned HTTP ${response.status}`);
+              if (index < endpoints.length - 1) continue;
               throw lastRouteError;
             }
-            const data = await response.json();
+            if (!isStatic && !response.headers.get("content-type")?.includes("application/json")) {
+              lastRouteError = new Error("Spectrum API returned a non-JSON response");
+              continue;
+            }
+            let data;
+            try {
+              data = await response.json();
+            } catch {
+              lastRouteError = new Error("Spectrum API returned invalid JSON");
+              continue;
+            }
             if (!Array.isArray(data.lines) || !Array.isArray(data.sources)) {
               lastRouteError = new Error("Spectrum API returned invalid data");
-              if (index === 0) continue;
-              throw lastRouteError;
+              continue;
             }
-            spectrumRecord = {lines: data.lines, sources: data.sources, rangeNm: data.rangeNm};
+            const lines = Array.isArray(data.kinds)
+              ? data.lines.map(entry => Array.isArray(entry)
+                ? {wavelength: entry[0], kinds: [data.kinds[entry[1]] || "reference"]}
+                : entry)
+              : data.lines;
+            spectrumRecord = {lines, sources: data.sources, rangeNm: data.rangeNm};
             spectrumCache.set(spectrumKey, spectrumRecord);
             buildSpectrum(spectrumRecord.lines);
             renderLoadedSpectrumStatus();
