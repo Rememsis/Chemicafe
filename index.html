@@ -663,13 +663,87 @@
     .builder-diagram-card .diagram-box { min-height: calc(260px * var(--model-scale)); background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 68%); }
     #builderPage .molecule-card:hover { transform: none; box-shadow: none; }
     #builderPage .builder-stage-card:hover, #builderPage .builder-diagram-card:hover { border-color: color-mix(in srgb, var(--accent) 27%, var(--line)); }
+    /* Overhaul layer */
+    .builder-presets-label { text-transform: uppercase; }
+    .builder-preset-grid { gap: 9px; }
+    .builder-preset { display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-areas: "glyph formula" "glyph label"; align-items: center; column-gap: 10px; row-gap: 2px; padding: 10px 12px; border-radius: 12px; }
+    .builder-preset-glyph { grid-area: glyph; width: 42px; height: 30px; overflow: visible; }
+    .builder-preset-glyph line { stroke: color-mix(in srgb, var(--accent) 42%, var(--line)); stroke-width: 2.2; stroke-linecap: round; transition: stroke .22s var(--motion-ease); }
+    .builder-preset-glyph .g-atom { fill: color-mix(in srgb, var(--accent) 24%, var(--surface)); stroke: color-mix(in srgb, var(--accent) 68%, var(--line)); stroke-width: 1.4; transition: fill .22s var(--motion-ease), stroke .22s var(--motion-ease); }
+    .builder-preset-glyph .g-center { fill: var(--accent); }
+    .builder-preset-glyph .g-depth { fill: color-mix(in srgb, var(--accent) 24%, var(--surface)); stroke: color-mix(in srgb, var(--accent) 52%, var(--line)); stroke-width: 1.2; opacity: .75; }
+    .builder-preset b { grid-area: formula; }
+    .builder-preset span { grid-area: label; }
+    .builder-preset:hover .builder-preset-glyph line, .builder-preset[aria-pressed="true"] .builder-preset-glyph line { stroke: var(--accent); }
+    .builder-preset:hover .builder-preset-glyph .g-atom, .builder-preset[aria-pressed="true"] .builder-preset-glyph .g-atom { fill: color-mix(in srgb, var(--accent) 38%, var(--surface)); stroke: var(--accent); }
+    .builder-real-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--line) 82%, transparent); }
+    .builder-real-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .builder-real-chip { padding: 5px 10px; border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--line)); border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--surface) 82%, var(--page)); font-size: 10px; font-weight: 650; line-height: 1.1; cursor: pointer; transition: color .22s var(--motion-ease), border-color .22s var(--motion-ease), background .22s var(--motion-ease), transform .22s var(--motion-ease); }
+    .builder-real-chip:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); transform: translateY(-1px); }
+    .builder-real-chip[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); background: color-mix(in srgb, var(--accent) 13%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent); }
+    .builder-composition { position: relative; overflow: hidden; padding: 15px 15px 14px; border-radius: 14px; }
+    .builder-composition::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent 72%); opacity: .65; pointer-events: none; }
+    .builder-domain-chips { gap: 7px; margin: 14px 0 11px; }
+    .builder-chip { min-height: 30px; padding: 5px 10px; font-size: 11px; }
+    .builder-chip b { font-size: 13px; }
+    .builder-composition-count { font-size: 10.5px; }
+    .builder-example { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed color-mix(in srgb, var(--accent) 26%, var(--line)); color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .builder-example b { color: var(--accent); font-weight: 680; }
+    .builder-field { gap: 9px; margin-top: 17px; }
+    .builder-field > label { font-size: 11px; font-weight: 650; letter-spacing: .01em; }
+    .builder-stepper .builder-range-value { min-width: 58px; font-variant-numeric: tabular-nums; }
+    .builder-range { height: 28px; }
+    .builder-range::-webkit-slider-runnable-track { height: 7px; }
+    .builder-range::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -6.5px; }
+    .builder-range::-moz-range-track, .builder-range::-moz-range-progress { height: 7px; }
+    .builder-range::-moz-range-thumb { width: 16px; height: 16px; }
+    .builder-actions { flex-wrap: wrap; margin-top: 18px; padding-top: 14px; }
+    .builder-reset { padding: 10px 14px; }
+    .builder-surprise { display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px; border: 1px solid transparent; border-radius: 10px; color: var(--accent-ink); background: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: .02em; cursor: pointer; box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 22%, transparent); transition: transform .22s var(--motion-ease), box-shadow .22s var(--motion-ease), filter .22s var(--motion-ease); }
+    .builder-surprise span { font-size: 12px; line-height: 1; }
+    .builder-surprise:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 30%, transparent); }
+    .builder-surprise:active { transform: translateY(0); }
+    .builder-preset:focus-visible, .builder-real-chip:focus-visible, .builder-step:focus-visible, .builder-reset:focus-visible, .builder-surprise:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent); outline-offset: 2px; }
+    .builder-workbench { grid-template-columns: minmax(290px, .72fr) minmax(0, 1.28fr); gap: 14px; }
+    .builder-controls { padding: 19px; }
+    .builder-controls h2 { font-size: 16px; }
+    .builder-stage-card { position: relative; overflow: hidden; }
+    .builder-stage-card::before { content: ""; position: absolute; top: -38%; right: 18%; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 15%, transparent), transparent 68%); filter: blur(6px); pointer-events: none; animation: builderStageGlow 8s ease-in-out infinite alternate; }
+    @keyframes builderStageGlow {
+      from { transform: translate3d(0, 0, 0) scale(1); opacity: .7; }
+      to { transform: translate3d(-14px, 10px, 0) scale(1.08); opacity: 1; }
+    }
+    .builder-stage-card > .molecule-card-head { position: relative; z-index: 2; }
+    .builder-stage-wrap { position: relative; z-index: 1; }
+    .builder-stage-card .builder-model { min-height: calc(450px * var(--model-scale)); }
+    .builder-hud-top { position: absolute; top: 12px; left: 14px; right: 14px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .builder-hud-formula { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line)); border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--surface) 84%, transparent); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 1; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 8%, transparent); }
+    .builder-hud-formula::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .builder-hud-hint { padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--surface) 76%, transparent); font-size: 9px; line-height: 1; }
+    .builder-hud-domains { position: absolute; left: 14px; bottom: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); border-radius: 12px; color: var(--muted); background: color-mix(in srgb, var(--surface) 84%, transparent); font-size: 8px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; line-height: 1; pointer-events: none; }
+    .builder-hud-domains strong { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 19px; font-weight: 650; letter-spacing: -.02em; line-height: 1; }
+    :root[data-glass="off"] .builder-hud-formula, :root[data-glass="off"] .builder-hud-hint, :root[data-glass="off"] .builder-hud-domains { background: var(--surface); }
+    .builder-diagram-card .diagram-box { min-height: calc(280px * var(--model-scale)); }
+    .builder-diagrams { gap: 14px; margin-top: 14px; }
+    :root[data-reduce-lag="on"] .builder-stage-card::before { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .builder-stage-card::before { animation: none; }
+      .builder-preset, .builder-real-chip, .builder-surprise, .builder-reset { transition: none; }
+    }
     @media (max-width: 1180px) {
       .builder-preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    @media (max-width: 960px) {
+      .builder-workbench { grid-template-columns: 1fr; }
+    }
     @media (max-width: 760px) {
       .builder-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .builder-workbench { grid-template-columns: 1fr; }
+      .builder-preset { grid-template-columns: 36px minmax(0, 1fr); padding: 9px 10px; }
+      .builder-preset-glyph { width: 36px; height: 27px; }
       .builder-result-overview .molecule-badges { max-width: none; justify-content: flex-start; }
+      .builder-stage-card .builder-model { min-height: calc(340px * var(--model-scale)); }
+      .builder-hud-hint { display: none; }
+      .builder-actions { gap: 8px; }
     }
     .thermo-intro { margin-bottom: 25px; }
     .thermo-intro .intro-copy { max-width: 690px; }
@@ -6938,16 +7012,45 @@
 
     <section class="builder-presets molecule-card" aria-label="Common AXE arrangements">
       <div class="builder-presets-head">
-        <span class="builder-presets-label">Common AXE arrangements</span>
-        <span class="builder-presets-sub">Choose an AXE pattern</span>
+        <span class="builder-presets-label">Shape gallery</span>
+        <span class="builder-presets-sub">Choose an AXE pattern — or roll a random one below</span>
       </div>
       <div class="builder-preset-grid">
-        <button class="builder-preset" type="button" data-builder-preset="bent" aria-pressed="false"><b>AX₂E₂</b><span>Bent</span></button>
-        <button class="builder-preset" type="button" data-builder-preset="pyramidal" aria-pressed="false"><b>AX₃E</b><span>Trigonal pyramidal</span></button>
-        <button class="builder-preset" type="button" data-builder-preset="tetrahedral" aria-pressed="false"><b>AX₄</b><span>Tetrahedral</span></button>
-        <button class="builder-preset" type="button" data-builder-preset="octahedral" aria-pressed="false"><b>AX₆</b><span>Octahedral</span></button>
-        <button class="builder-preset" type="button" data-builder-preset="square-planar" aria-pressed="false"><b>AX₄E₂</b><span>Square planar</span></button>
-        <button class="builder-preset" type="button" data-builder-preset="t-shaped" aria-pressed="false"><b>AX₃E₂</b><span>T-shaped</span></button>
+        <button class="builder-preset" type="button" data-builder-preset="bent" aria-pressed="false">
+          <svg class="builder-preset-glyph" viewBox="0 0 56 36" aria-hidden="true"><line x1="28" y1="13" x2="15" y2="27"/><line x1="28" y1="13" x2="41" y2="27"/><circle class="g-center" cx="28" cy="13" r="3.4"/><circle class="g-atom" cx="15" cy="27" r="2.7"/><circle class="g-atom" cx="41" cy="27" r="2.7"/></svg>
+          <b>AX₂E₂</b><span>Bent</span>
+        </button>
+        <button class="builder-preset" type="button" data-builder-preset="pyramidal" aria-pressed="false">
+          <svg class="builder-preset-glyph" viewBox="0 0 56 36" aria-hidden="true"><line x1="28" y1="16" x2="28" y2="5"/><line x1="28" y1="16" x2="13" y2="29"/><line x1="28" y1="16" x2="43" y2="29"/><circle class="g-center" cx="28" cy="16" r="3.4"/><circle class="g-atom" cx="28" cy="5" r="2.7"/><circle class="g-atom" cx="13" cy="29" r="2.7"/><circle class="g-atom" cx="43" cy="29" r="2.7"/></svg>
+          <b>AX₃E</b><span>Trigonal pyramidal</span>
+        </button>
+        <button class="builder-preset" type="button" data-builder-preset="tetrahedral" aria-pressed="false">
+          <svg class="builder-preset-glyph" viewBox="0 0 56 36" aria-hidden="true"><line x1="28" y1="17" x2="28" y2="4"/><line x1="28" y1="17" x2="12" y2="25"/><line x1="28" y1="17" x2="44" y2="25"/><line x1="28" y1="17" x2="28" y2="32"/><circle class="g-center" cx="28" cy="17" r="3.2"/><circle class="g-atom" cx="28" cy="4" r="2.5"/><circle class="g-atom" cx="12" cy="25" r="2.5"/><circle class="g-atom" cx="44" cy="25" r="2.5"/><circle class="g-atom" cx="28" cy="32" r="2.5"/></svg>
+          <b>AX₄</b><span>Tetrahedral</span>
+        </button>
+        <button class="builder-preset" type="button" data-builder-preset="octahedral" aria-pressed="false">
+          <svg class="builder-preset-glyph" viewBox="0 0 56 36" aria-hidden="true"><line x1="28" y1="18" x2="28" y2="4"/><line x1="28" y1="18" x2="28" y2="32"/><line x1="28" y1="18" x2="12" y2="18"/><line x1="28" y1="18" x2="44" y2="18"/><circle class="g-center" cx="28" cy="18" r="3.3"/><circle class="g-depth" cx="20" cy="26" r="2.1"/><circle class="g-depth" cx="36" cy="10" r="2.1"/><circle class="g-atom" cx="28" cy="4" r="2.5"/><circle class="g-atom" cx="28" cy="32" r="2.5"/><circle class="g-atom" cx="12" cy="18" r="2.5"/><circle class="g-atom" cx="44" cy="18" r="2.5"/></svg>
+          <b>AX₆</b><span>Octahedral</span>
+        </button>
+        <button class="builder-preset" type="button" data-builder-preset="square-planar" aria-pressed="false">
+          <svg class="builder-preset-glyph" viewBox="0 0 56 36" aria-hidden="true"><line x1="28" y1="18" x2="13" y2="8"/><line x1="28" y1="18" x2="43" y2="8"/><line x1="28" y1="18" x2="13" y2="28"/><line x1="28" y1="18" x2="43" y2="28"/><circle class="g-center" cx="28" cy="18" r="3.4"/><circle class="g-atom" cx="13" cy="8" r="2.6"/><circle class="g-atom" cx="43" cy="8" r="2.6"/><circle class="g-atom" cx="13" cy="28" r="2.6"/><circle class="g-atom" cx="43" cy="28" r="2.6"/></svg>
+          <b>AX₄E₂</b><span>Square planar</span>
+        </button>
+        <button class="builder-preset" type="button" data-builder-preset="t-shaped" aria-pressed="false">
+          <svg class="builder-preset-glyph" viewBox="0 0 56 36" aria-hidden="true"><line x1="28" y1="24" x2="28" y2="5"/><line x1="28" y1="24" x2="11" y2="24"/><line x1="28" y1="24" x2="45" y2="24"/><circle class="g-center" cx="28" cy="24" r="3.4"/><circle class="g-atom" cx="28" cy="5" r="2.7"/><circle class="g-atom" cx="11" cy="24" r="2.7"/><circle class="g-atom" cx="45" cy="24" r="2.7"/></svg>
+          <b>AX₃E₂</b><span>T-shaped</span>
+        </button>
+      </div>
+      <div class="builder-real-row">
+        <span class="builder-presets-label">Real molecules</span>
+        <div class="builder-real-chips">
+          <button class="builder-real-chip" type="button" data-builder-x="2" data-builder-e="2" aria-pressed="false" title="Water">H₂O</button>
+          <button class="builder-real-chip" type="button" data-builder-x="3" data-builder-e="1" aria-pressed="false" title="Ammonia">NH₃</button>
+          <button class="builder-real-chip" type="button" data-builder-x="4" data-builder-e="0" aria-pressed="false" title="Methane">CH₄</button>
+          <button class="builder-real-chip" type="button" data-builder-x="2" data-builder-e="0" aria-pressed="false" title="Carbon dioxide">CO₂</button>
+          <button class="builder-real-chip" type="button" data-builder-x="6" data-builder-e="0" aria-pressed="false" title="Sulfur hexafluoride">SF₆</button>
+          <button class="builder-real-chip" type="button" data-builder-x="4" data-builder-e="2" aria-pressed="false" title="Xenon tetrafluoride">XeF₄</button>
+        </div>
       </div>
     </section>
 
@@ -6962,6 +7065,7 @@
           </div>
           <div class="builder-domain-chips" id="builderDomainChips" aria-hidden="true"></div>
           <p class="builder-composition-count" id="builderDomainCount"></p>
+          <p class="builder-example" id="builderExample" hidden></p>
         </div>
         <div class="builder-field">
           <div class="builder-range-head">
@@ -6989,6 +7093,7 @@
         </div>
         <div class="builder-actions">
           <button class="builder-reset" id="builderReset" type="button">Reset to AX₂E₂</button>
+          <button class="builder-surprise" id="builderSurprise" type="button"><span aria-hidden="true">✦</span> Surprise me</button>
         </div>
       </article>
       <div class="builder-result">
@@ -7006,7 +7111,14 @@
         </section>
         <article class="molecule-card builder-stage-card">
           <div class="molecule-card-head"><h3>3D bond arrangement</h3><span>Idealized VSEPR model</span></div>
-          <div class="molecule-model builder-model" id="builderModel" aria-label="Interactive three-dimensional VSEPR model"><span class="molecule-model-status">Loading 3D model…</span></div>
+          <div class="builder-stage-wrap">
+            <div class="molecule-model builder-model" id="builderModel" aria-label="Interactive three-dimensional VSEPR model"><span class="molecule-model-status">Loading 3D model…</span></div>
+            <div class="builder-hud-top">
+              <span class="builder-hud-formula" id="builderHudFormula"></span>
+              <span class="builder-hud-hint">Drag to rotate · scroll to zoom</span>
+            </div>
+            <div class="builder-hud-domains"><span>Electron domains</span><strong id="builderHudDomains"></strong></div>
+          </div>
         </article>
         <div class="builder-angle-card molecule-card">
           <span class="builder-angle-icon" aria-hidden="true">∠</span>
@@ -8134,7 +8246,7 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.2.2</p><h2>Spectra Bug Fix and Zoom<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>Fixed the full spectrum not loading on the deployed site. You can now zoom the spectrum view with the mouse wheel, trackpad, or the zoom buttons, and pan across the zoomed range to inspect dense groups of lines more easily.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.3</p><h2>AXE Molecule Builder Overhaul and Spectra Zoom<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>The Build an AXE molecule page has been rebuilt to match the site's themes, with preset shape diagrams, real molecule examples, a larger live 3D model, and a Surprise me button that picks a random arrangement. Fixed the full spectrum not loading on the deployed site. You can now zoom the spectrum view with the mouse wheel, trackpad, or the zoom buttons, and pan across the zoomed range to inspect dense groups of lines more easily.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.2.1</p><h2>A Improved Periodic Table experience along with bohr model and ions improvements<span class="update-badge">MAJOR UPDATE</span></h2><p>Improved the electron spectra by adding more waves (infared, UV, etc) and improved the Electron Orbitals. Switched to three.js for Ions and Bohr Models to make it interactive.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.2</p><h2>A New Periodic Table and Atom Experience<span class="update-badge">MAJOR UPDATE</span></h2><p>The Periodic Table has been rebuilt into a richer, more interactive element explorer. Element popups now feature expanded facts, representative isotopes, accurate proton and neutron counts, tightly clustered nuclei, and more useful heatmap options. Three.js atom models include smoother movement, a graceful pause-and-resume effect, and an upgraded spectrum view with a slider and wavelength details. When browsing through elements, the popup remembers whether you were viewing Structure, Orbitals, or Spectrum. Navigation has also been refined throughout the app with polished sliding indicators. New Science Units settings let you choose Celsius, Fahrenheit, or Kelvin; kJ/mol, kcal/mol, or J/mol; atm, kPa, or mmHg; mol/L or mmol/L; and g/mol or kg/mol, with compatible thermochemistry values and labels updating automatically.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.1</p><h2>Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Added a reduce lag feature along with compacting the settings tab</p></article>
@@ -12671,6 +12783,22 @@
       "t-shaped":{x:3,e:2}
     };
 
+    const builderExamples = {
+      "2-0":{formula:"CO₂",name:"carbon dioxide"},
+      "2-1":{formula:"SO₂",name:"sulfur dioxide"},
+      "2-2":{formula:"H₂O",name:"water"},
+      "2-3":{formula:"XeF₂",name:"xenon difluoride"},
+      "3-0":{formula:"BF₃",name:"boron trifluoride"},
+      "3-1":{formula:"NH₃",name:"ammonia"},
+      "3-2":{formula:"ClF₃",name:"chlorine trifluoride"},
+      "4-0":{formula:"CH₄",name:"methane"},
+      "4-1":{formula:"SF₄",name:"sulfur tetrafluoride"},
+      "4-2":{formula:"XeF₄",name:"xenon tetrafluoride"},
+      "5-0":{formula:"PCl₅",name:"phosphorus pentachloride"},
+      "5-1":{formula:"BrF₅",name:"bromine pentafluoride"},
+      "6-0":{formula:"SF₆",name:"sulfur hexafluoride"}
+    };
+
     function builderGeometry(domains, lonePairs) {
       const geometries = {
         2:"Linear",
@@ -12774,6 +12902,25 @@
       document.getElementById("builderAngle").textContent = `Typical bond angle${angle.includes(",")?"s":""}: ${angle}. Lone pairs take up more space than bonding pairs, so actual angles can differ.`;
       const liveAxe = document.getElementById("builderLiveAxe");
       if (liveAxe) liveAxe.textContent = axe;
+      const hudFormula = document.getElementById("builderHudFormula");
+      if (hudFormula) hudFormula.textContent = axe;
+      const hudDomains = document.getElementById("builderHudDomains");
+      if (hudDomains) hudDomains.textContent = String(domains);
+      const exampleLine = document.getElementById("builderExample");
+      if (exampleLine) {
+        const example = builderExamples[`${x}-${e}`];
+        exampleLine.hidden = !example;
+        exampleLine.replaceChildren();
+        if (example) {
+          const lead = document.createElement("span");
+          lead.textContent = "Common example: ";
+          const formula = document.createElement("b");
+          formula.textContent = example.formula;
+          const name = document.createElement("span");
+          name.textContent = ` · ${example.name}`;
+          exampleLine.append(lead, formula, name);
+        }
+      }
       const chips = document.getElementById("builderDomainChips");
       if (chips) {
         chips.replaceChildren();
@@ -12812,6 +12959,10 @@
         const preset = builderPresets[button.dataset.builderPreset];
         button.setAttribute("aria-pressed", String(Boolean(preset && preset.x === x && preset.e === e)));
       });
+      document.querySelectorAll(".builder-real-chip").forEach(button => {
+        const active = Number(button.dataset.builderX) === x && Number(button.dataset.builderE) === e;
+        button.setAttribute("aria-pressed", String(active));
+      });
       const xInput = document.getElementById("builderX");
       const eInput = document.getElementById("builderE");
       document.querySelectorAll("[data-builder-step]").forEach(button => {
@@ -12825,35 +12976,44 @@
       document.getElementById("builderVsepr").replaceChildren(renderMoleculeSvg(molecule,"vsepr"));
     }
 
-    function setBuilderPreset(preset) {
-      const controls = builderPresets[preset];
-      if (!controls) return;
+    function applyBuilderDomain(xValue, eValue) {
       const xControl = document.getElementById("builderX");
       const eControl = document.getElementById("builderE");
-      xControl.value = controls.x;
-      const maxLonePairs = 6 - controls.x;
+      const x = Math.min(Number(xControl.max), Math.max(Number(xControl.min), Number(xValue)));
+      const maxLonePairs = 6 - x;
+      const e = Math.min(maxLonePairs, Math.max(0, Number(eValue)));
+      xControl.value = String(x);
       eControl.max = String(maxLonePairs);
-      eControl.value = controls.e;
+      eControl.value = String(e);
       eControl.disabled = maxLonePairs === 0;
       eControl.style.opacity = eControl.disabled ? "0.45" : "1";
       document.getElementById("builderEMax").textContent = `${maxLonePairs} pair${maxLonePairs===1?"":"s"} max`;
       renderBuilder();
     }
 
+    function setBuilderPreset(preset) {
+      const controls = builderPresets[preset];
+      if (!controls) return;
+      applyBuilderDomain(controls.x, controls.e);
+    }
+
+    function surpriseBuilder() {
+      const choices = [];
+      for (let x = 2; x <= 6; x += 1) {
+        for (let e = 0; e <= 6 - x; e += 1) choices.push({x,e});
+      }
+      const current = choices.findIndex(choice => choice.x === Number(document.getElementById("builderX").value) && choice.e === Number(document.getElementById("builderE").value));
+      let index = Math.floor(Math.random() * (choices.length - 1));
+      if (current >= 0 && index >= current) index += 1;
+      applyBuilderDomain(choices[index].x, choices[index].e);
+    }
+
     function initializeBuilder() {
       const xControl = document.getElementById("builderX");
       const eControl = document.getElementById("builderE");
-      const updateControls = () => {
-        const maxLonePairs = 6 - Number(xControl.value);
-        eControl.max = String(maxLonePairs);
-        if (Number(eControl.value)>maxLonePairs) eControl.value = String(maxLonePairs);
-        eControl.disabled = maxLonePairs === 0;
-        eControl.style.opacity = eControl.disabled ? "0.45" : "1";
-        document.getElementById("builderEMax").textContent = `${maxLonePairs} pair${maxLonePairs===1?"":"s"} max`;
-        renderBuilder();
-      };
+      const updateControls = () => applyBuilderDomain(Number(xControl.value), Number(eControl.value));
       xControl.addEventListener("input",updateControls);
-      eControl.addEventListener("input",renderBuilder);
+      eControl.addEventListener("input",() => applyBuilderDomain(Number(xControl.value), Number(eControl.value)));
       document.querySelectorAll("[data-builder-step]").forEach(button=>{
         button.addEventListener("click",()=>{
           const control = button.dataset.builderStep === "x" ? xControl : eControl;
@@ -12861,13 +13021,17 @@
           const next = Math.min(Number(control.max), Math.max(Number(control.min), Number(control.value) + delta));
           if (next === Number(control.value)) return;
           control.value = String(next);
-          if (control === xControl) updateControls();
-          else renderBuilder();
+          applyBuilderDomain(Number(xControl.value), Number(eControl.value));
         });
       });
       document.querySelectorAll("[data-builder-preset]").forEach(button=>{
         button.addEventListener("click",()=>setBuilderPreset(button.dataset.builderPreset));
       });
+      document.querySelectorAll(".builder-real-chip").forEach(button=>{
+        button.addEventListener("click",()=>applyBuilderDomain(Number(button.dataset.builderX), Number(button.dataset.builderE)));
+      });
+      const surpriseButton = document.getElementById("builderSurprise");
+      if (surpriseButton) surpriseButton.addEventListener("click", surpriseBuilder);
       document.getElementById("builderReset").addEventListener("click",()=>setBuilderPreset("bent"));
       updateControls();
     }
