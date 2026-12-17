@@ -8034,7 +8034,8 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.2.1</p><h2>A Improved Periodic Table experience along with bohr model and ions improvements<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Improved the electron spectra by adding more waves (infared, UV, etc) and improved the Electron Orbitals. Switched to three.js for Ions and Bohr Models to make it interactive.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.2.2</p><h2>Spectra Bug Fix and Zoom<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>Fixed the full spectrum not loading on the deployed site. You can now zoom the spectrum view with the mouse wheel, trackpad, or the zoom buttons, and pan across the zoomed range to inspect dense groups of lines more easily.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.2.1</p><h2>A Improved Periodic Table experience along with bohr model and ions improvements<span class="update-badge">MAJOR UPDATE</span></h2><p>Improved the electron spectra by adding more waves (infared, UV, etc) and improved the Electron Orbitals. Switched to three.js for Ions and Bohr Models to make it interactive.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.2</p><h2>A New Periodic Table and Atom Experience<span class="update-badge">MAJOR UPDATE</span></h2><p>The Periodic Table has been rebuilt into a richer, more interactive element explorer. Element popups now feature expanded facts, representative isotopes, accurate proton and neutron counts, tightly clustered nuclei, and more useful heatmap options. Three.js atom models include smoother movement, a graceful pause-and-resume effect, and an upgraded spectrum view with a slider and wavelength details. When browsing through elements, the popup remembers whether you were viewing Structure, Orbitals, or Spectrum. Navigation has also been refined throughout the app with polished sliding indicators. New Science Units settings let you choose Celsius, Fahrenheit, or Kelvin; kJ/mol, kcal/mol, or J/mol; atm, kPa, or mmHg; mol/L or mmol/L; and g/mol or kg/mol, with compatible thermochemistry values and labels updating automatically.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.1</p><h2>Fixes<span class="update-badge">MINOR UPDATE</span></h2><p>Added a reduce lag feature along with compacting the settings tab</p></article>
       <article class="molecule-card update-entry"><p>Version 3.1.0</p><h2>Improvements and New chemistry tools!<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>Improved and updated the Learning Path, added a feature where you can share links for practice quizzes, added a Daily chemistry puzzle, improved Chema and the Virtual Lab, added added 1000+ more questions to the practice quiz and the learning path, and fixed mobile use. </p></article>
@@ -11087,6 +11088,8 @@
       }));
       scene.add(starField);
 
+      let spectrumZoom = 1;
+      const spectrumLabelSprites = [];
       const buildSpectrum = wavelengthData => {
         while (spectrumRoot.children.length) {
           const child = spectrumRoot.children[0];
@@ -11098,6 +11101,7 @@
             material.dispose();
           });
         }
+        spectrumLabelSprites.length = 0;
         const range = spectrumRanges[document.getElementById("spectrumRange").value] || spectrumRanges.visible;
         const spectrumX = wavelength => -5 + (range.scale === "linear"
           ? (wavelength - range.min) / (range.max - range.min)
@@ -11117,7 +11121,9 @@
           texture.colorSpace=THREE.SRGBColorSpace;
           const label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
           label.position.set(THREE.MathUtils.clamp(x,-4.55,4.55),-1.58,0.12);
-          label.scale.set(.86,.18,1);
+          label.userData.baseScaleX = .86;
+          label.scale.set(.86 / spectrumZoom, .18, 1);
+          spectrumLabelSprites.push(label);
           spectrumRoot.add(label);
         };
         const spectrumBack = new THREE.Mesh(
@@ -11316,19 +11322,48 @@
       spectrumRoot.visible = false;
       let spectrumOffset = 0;
       const spectrumSlider = document.getElementById("spectrumSlider");
+      const spectrumHalfWidth = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+      const spectrumPanLimit = () => Math.max(0, 5 * spectrumZoom - spectrumHalfWidth());
+      const updateSpectrumCaption = () => {
+        if (atomView !== "spectrum") return;
+        const range = spectrumRanges[spectrumRangeSelect.value] || spectrumRanges.visible;
+        document.querySelector(".atom-stage-caption").textContent = `Wavelength scale · ${range.label}${spectrumZoom > 1.01 ? ` · ${spectrumZoom.toFixed(1)}× zoom` : ""}`;
+      };
+      const applySpectrumTransform = () => {
+        const limit = spectrumPanLimit();
+        spectrumOffset = THREE.MathUtils.clamp(spectrumOffset, -limit, limit);
+        root.position.x = spectrumOffset;
+        root.scale.set(spectrumZoom, 1, 1);
+        spectrumLabelSprites.forEach(label => {
+          label.scale.set((label.userData.baseScaleX || .86) / spectrumZoom, .18, 1);
+        });
+        if (spectrumSlider) spectrumSlider.value = limit > 0 ? String(THREE.MathUtils.clamp(-spectrumOffset / limit, -1, 1)) : "0";
+        updateSpectrumCaption();
+        if (atomView === "spectrum") renderer.render(scene, camera);
+      };
+      const setSpectrumZoom = (nextZoom, cursorNdcX = 0) => {
+        const clampedZoom = THREE.MathUtils.clamp(nextZoom, 1, 12);
+        if (Math.abs(clampedZoom - spectrumZoom) < 0.001) return;
+        const halfWidth = spectrumHalfWidth();
+        const localX = (cursorNdcX * halfWidth - spectrumOffset) / spectrumZoom;
+        spectrumZoom = clampedZoom;
+        spectrumOffset = cursorNdcX * halfWidth - localX * spectrumZoom;
+        applySpectrumTransform();
+      };
       if (spectrumSlider) {
         spectrumSlider.value = "0";
         spectrumSlider.oninput = () => {
-          spectrumOffset = -Number(spectrumSlider.value) * 2.35;
-          root.position.x = spectrumOffset;
-          if (atomPaused) renderer.render(scene, camera);
+          spectrumOffset = -Number(spectrumSlider.value) * spectrumPanLimit();
+          applySpectrumTransform();
         };
       }
       const spectrumRangeSelect = document.getElementById("spectrumRange");
       spectrumRangeSelect.onchange = () => {
         const fullRange = spectrumRangeSelect.value === "full";
         spectrumOffset = 0;
+        spectrumZoom = 1;
         root.position.x = 0;
+        root.scale.set(1, 1, 1);
         if (spectrumSlider) {
           spectrumSlider.value = "0";
           spectrumSlider.hidden = atomView !== "spectrum" || !fullRange;
@@ -11337,9 +11372,9 @@
         renderLoadedSpectrumStatus();
         const hint = canvas.closest(".atom-canvas-wrap").querySelector(".atom-hint");
         hint.textContent = fullRange
-          ? "Drag or use the slider to pan the full spectrum"
-          : "Select a wavelength range to inspect its lines";
-        document.querySelector(".atom-stage-caption").textContent = `Wavelength scale · ${spectrumRanges[spectrumRangeSelect.value].label}`;
+          ? "Scroll to zoom · drag or use the slider to pan"
+          : "Scroll to zoom · drag to pan";
+        updateSpectrumCaption();
         if (atomPaused) renderer.render(scene, camera);
       };
 
@@ -11364,19 +11399,25 @@
         const hint = wrap.querySelector(".atom-hint");
         if (view === "spectrum") {
           spectrumOffset = 0;
+          spectrumZoom = 1;
           if (spectrumSlider) spectrumSlider.value = "0";
           hint.textContent = spectrumRangeSelect.value === "full"
-            ? "Drag or use the slider to pan the full spectrum"
-            : "Select a wavelength range to inspect its lines";
+            ? "Scroll to zoom · drag or use the slider to pan"
+            : "Scroll to zoom · drag to pan";
           atomRotation = {x:0,y:0};
           atomZoom = 1;
           camera.position.set(0,0,8.7);
           root.rotation.set(0,0,0);
           root.position.x = 0;
-          root.scale.setScalar(1);
+          root.scale.set(1, 1, 1);
+          spectrumLabelSprites.forEach(label => label.scale.set(label.userData.baseScaleX || .86, .18, 1));
+          updateSpectrumCaption();
           renderer.render(scene,camera);
         } else {
           hint.textContent = "Drag to rotate · scroll to zoom";
+          root.position.x = 0;
+          root.scale.setScalar(atomZoom);
+          root.rotation.set(atomRotation.x, atomRotation.y, 0);
         }
         setAtomView(view, element);
         canvas.setAttribute("aria-label", `${element.name} ${view} visualization`);
@@ -11447,7 +11488,7 @@
         if (atomView === "spectrum") {
           root.rotation.set(0,0,0);
           root.position.x = spectrumOffset;
-          root.scale.setScalar(1);
+          root.scale.set(spectrumZoom, 1, 1);
         } else {
           root.rotation.x = atomRotation.x;
           root.rotation.y = atomRotation.y;
@@ -11473,6 +11514,12 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         camera.aspect = Math.max(1, resized.width) / Math.max(1, resized.height);
         camera.updateProjectionMatrix();
+        if (atomView === "spectrum") {
+          const limit = spectrumPanLimit();
+          spectrumOffset = THREE.MathUtils.clamp(spectrumOffset, -limit, limit);
+          root.position.x = spectrumOffset;
+          if (spectrumSlider) spectrumSlider.value = limit > 0 ? String(THREE.MathUtils.clamp(-spectrumOffset / limit, -1, 1)) : "0";
+        }
         renderer.render(scene, camera);
       });
       atomResizeObserver.observe(canvas);
@@ -11485,9 +11532,9 @@
         updateSpectrumTooltip(event);
         if (!atomPointer || atomPointer.id !== event.pointerId) return;
         if (atomView === "spectrum") {
-          spectrumOffset = THREE.MathUtils.clamp(spectrumOffset + (event.clientX - atomPointer.x) * 0.018, -2.35, 2.35);
-          if (spectrumSlider) spectrumSlider.value = String(-spectrumOffset / 2.35);
-          root.position.x = spectrumOffset;
+          const limit = spectrumPanLimit();
+          spectrumOffset = THREE.MathUtils.clamp(spectrumOffset + (event.clientX - atomPointer.x) * 0.018 * spectrumZoom, -limit, limit);
+          applySpectrumTransform();
         } else {
           atomRotation.y += (event.clientX - atomPointer.x) * 0.009;
           atomRotation.x = THREE.MathUtils.clamp(atomRotation.x + (event.clientY - atomPointer.y) * 0.009, -1.45, 1.45);
@@ -11502,9 +11549,15 @@
       canvas.onwheel = event => {
         event.preventDefault();
         if (atomView === "spectrum") {
-          spectrumOffset = THREE.MathUtils.clamp(spectrumOffset - event.deltaY * 0.006, -2.35, 2.35);
-          if (spectrumSlider) spectrumSlider.value = String(-spectrumOffset / 2.35);
-          root.position.x = spectrumOffset;
+          if (event.shiftKey) {
+            const limit = spectrumPanLimit();
+            spectrumOffset = THREE.MathUtils.clamp(spectrumOffset - event.deltaY * 0.006 * spectrumZoom, -limit, limit);
+            applySpectrumTransform();
+          } else {
+            const bounds = canvas.getBoundingClientRect();
+            const cursorNdcX = bounds.width ? ((event.clientX - bounds.left) / bounds.width) * 2 - 1 : 0;
+            setSpectrumZoom(spectrumZoom * Math.exp(-event.deltaY * 0.0018), cursorNdcX);
+          }
         } else {
           atomZoom = THREE.MathUtils.clamp(atomZoom - event.deltaY * 0.001, 0.65, 1.8);
         }
@@ -11525,14 +11578,21 @@
           }
         };
       });
-      document.querySelector(".atom-zoom-in").onclick = () => { atomZoom = Math.min(1.8, atomZoom + 0.12); };
-      document.querySelector(".atom-zoom-out").onclick = () => { atomZoom = Math.max(0.65, atomZoom - 0.12); };
+      document.querySelector(".atom-zoom-in").onclick = () => {
+        if (atomView === "spectrum") setSpectrumZoom(spectrumZoom * 1.5);
+        else atomZoom = Math.min(1.8, atomZoom + 0.12);
+      };
+      document.querySelector(".atom-zoom-out").onclick = () => {
+        if (atomView === "spectrum") setSpectrumZoom(spectrumZoom / 1.5);
+        else atomZoom = Math.max(0.65, atomZoom - 0.12);
+      };
       document.querySelector(".atom-reset").onclick = () => {
         atomRotation = {x:-0.28,y:0.45};
         atomZoom = 1;
         if (atomView === "spectrum") {
+          spectrumZoom = 1;
           spectrumOffset = 0;
-          if (spectrumSlider) spectrumSlider.value = "0";
+          applySpectrumTransform();
         }
       };
       document.querySelectorAll(".atom-view-button").forEach(button => {
