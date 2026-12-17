@@ -217,6 +217,8 @@
     .top-note { color: var(--muted); font-size: 11px; letter-spacing: .035em; }
     .top-note b { color: var(--accent); font-weight: 650; }
     .language-picker { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 9px; }
+    .language-picker-box { position: relative; display: inline-flex; align-items: center; }
+    .language-picker-icon { display: none; }
     .language-select { max-width: 128px; height: 34px; padding: 0 25px 0 9px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--surface); font-size: 10px; cursor: pointer; }
     .study-level-badge { display: inline-flex; align-items: center; margin-left: 7px; padding: 3px 6px; border: 1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); border-radius: 999px; color: var(--accent); font-size: 8px; font-weight: 750; line-height: 1; white-space: nowrap; }
     .study-level-filtered { display: none !important; }
@@ -2032,7 +2034,7 @@
       .global-search.is-open .global-search-toggle::after { content: "×"; font-size: 21px; line-height: 1; }
       .global-search.is-open .global-search-popover { top: calc(100% + 8px); }
       .instagram-top-link { min-height: 32px; }
-      .language-picker > span { display: none; }
+      .language-picker > .language-picker-label { display: none; }
       .language-select { width: 88px; max-width: 27vw; padding: 0 19px 0 6px; font-size: 9px; }
       .page-tabs { position: fixed; top: 66px; right: auto; bottom: 0; left: 0; width: min(84vw, 320px); height: auto; min-height: 0; max-height: calc(100vh - 66px); max-height: calc(100dvh - 66px); padding: 20px 14px calc(20px + env(safe-area-inset-bottom)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; transform: translateX(-105%); visibility: hidden; box-shadow: 20px 0 60px rgba(0,0,0,.32); transition: transform .24s var(--motion-ease), visibility 0s linear .24s; }
       body.nav-collapsed .page-tabs { width: min(84vw, 320px); padding-right: 14px; padding-left: 14px; }
@@ -6447,6 +6449,58 @@
       }
     }
 
+    @media (max-width: 760px) {
+      .language-picker {
+        display: inline-flex;
+        flex: 0 0 38px;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--surface);
+      }
+
+      .language-picker-label {
+        display: none;
+      }
+
+      .language-picker-box {
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .language-picker-icon {
+        display: block;
+        width: 18px;
+        height: 18px;
+        color: var(--ink);
+        pointer-events: none;
+      }
+
+      .language-picker .language-select {
+        position: absolute;
+        inset: -1px;
+        width: calc(100% + 2px);
+        max-width: none;
+        height: calc(100% + 2px);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .language-picker:focus-within {
+        border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+    }
+
     @media (max-width: 420px) {
       .topbar {
         gap: 5px;
@@ -6463,14 +6517,22 @@
         gap: 4px;
       }
 
-      .language-select {
-        width: 64px;
-        max-width: 64px;
-      }
-
       .table-inner {
         width: 1080px;
         min-width: 1080px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .language-picker {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+      }
+
+      .language-picker-icon {
+        width: 16px;
+        height: 16px;
       }
     }
     .page-tabs::before { z-index: 0; }
@@ -6528,7 +6590,7 @@
     </form>
     <div class="topbar-right">
 
-      <label class="language-picker" data-header-setting="language"><span>Language</span><select id="languageSelect" class="language-select" aria-label="Language">
+      <div class="language-picker" data-header-setting="language"><span class="language-picker-label">Language</span><span class="language-picker-box"><svg class="language-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.5 4.2 5.5 4.2 9s-1.4 6.5-4.2 9M12 3C9.2 5.5 7.8 8.5 7.8 12s1.4 6.5 4.2 9"/></svg><select id="languageSelect" class="language-select" aria-label="Language">
         <option value="en">English</option>
         <option value="es">Español</option>
         <option value="zh-CN">简体中文</option>
@@ -6536,7 +6598,7 @@
         <option value="fr">Français</option>
         <option value="ko">한국어</option>
         <option value="ja">日本語</option>
-      </select></label><span class="language-load-status" id="languageLoadStatus" data-header-setting="language" role="status" aria-live="polite" hidden></span>
+      </select></span></div><span class="language-load-status" id="languageLoadStatus" data-header-setting="language" role="status" aria-live="polite" hidden></span>
       <button class="menu-button popout-tool-button" id="popoutToolButton" data-header-setting="popout" type="button" aria-label="Pop out current tool" title="Pop out current tool">↗</button>
       <button class="menu-button" id="topReset" data-header-setting="reset" aria-label="Reset filters" title="Reset table">↺</button>
     </div>
