@@ -12784,20 +12784,31 @@
     };
 
     const builderExamples = {
-      "2-0":{formula:"CO₂",name:"carbon dioxide"},
-      "2-1":{formula:"SO₂",name:"sulfur dioxide"},
-      "2-2":{formula:"H₂O",name:"water"},
-      "2-3":{formula:"XeF₂",name:"xenon difluoride"},
-      "3-0":{formula:"BF₃",name:"boron trifluoride"},
-      "3-1":{formula:"NH₃",name:"ammonia"},
-      "3-2":{formula:"ClF₃",name:"chlorine trifluoride"},
-      "4-0":{formula:"CH₄",name:"methane"},
-      "4-1":{formula:"SF₄",name:"sulfur tetrafluoride"},
-      "4-2":{formula:"XeF₄",name:"xenon tetrafluoride"},
-      "5-0":{formula:"PCl₅",name:"phosphorus pentachloride"},
-      "5-1":{formula:"BrF₅",name:"bromine pentafluoride"},
-      "6-0":{formula:"SF₆",name:"sulfur hexafluoride"}
+      "2-0":{formula:"CO₂",name:"Carbon dioxide"},
+      "2-1":{formula:"SO₂",name:"Sulfur dioxide"},
+      "2-2":{formula:"H₂O",name:"Water"},
+      "2-3":{formula:"XeF₂",name:"Xenon difluoride"},
+      "3-0":{formula:"BF₃",name:"Boron trifluoride"},
+      "3-1":{formula:"NH₃",name:"Ammonia"},
+      "3-2":{formula:"ClF₃",name:"Chlorine trifluoride"},
+      "4-0":{formula:"CH₄",name:"Methane"},
+      "4-1":{formula:"SF₄",name:"Sulfur tetrafluoride"},
+      "4-2":{formula:"XeF₄",name:"Xenon tetrafluoride"},
+      "5-0":{formula:"PCl₅",name:"Phosphorus pentachloride"},
+      "5-1":{formula:"BrF₅",name:"Bromine pentafluoride"},
+      "6-0":{formula:"SF₆",name:"Sulfur hexafluoride"}
     };
+
+    function builderWord(value) {
+      return activeLanguage === "en" ? value : translateValue(value);
+    }
+
+    function builderText(key, fallback, values = {}) {
+      if (activeLanguage === "en") {
+        return fallback.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? `{${name}}`));
+      }
+      return translateMessage(key, fallback, values);
+    }
 
     function builderGeometry(domains, lonePairs) {
       const geometries = {
@@ -12891,15 +12902,32 @@
         atoms,bonds
       };
 
-      document.getElementById("builderXValue").textContent = `${x} atom${x===1?"":"s"}`;
-      document.getElementById("builderEValue").textContent = `${e} pair${e===1?"":"s"}`;
-      document.getElementById("builderName").textContent = `${shape} shape`;
+      const atomLabel = count => builderText(`builder.atoms.${count===1?"one":"other"}`, `{count} atom${count===1?"":"s"}`, {count});
+      const pairLabel = count => builderText(`builder.pairs.${count===1?"one":"other"}`, `{count} pair${count===1?"":"s"}`, {count});
+      const bondLabel = count => builderText(`builder.bonds.${count===1?"one":"other"}`, `{count} bonded atom${count===1?"":"s"}`, {count});
+      const lonePairLabel = count => builderText(`builder.lonePairs.${count===1?"one":"other"}`, `{count} lone pair${count===1?"":"s"}`, {count});
+      const domainLabel = count => builderText(`builder.domains.${count===1?"one":"other"}`, `{count} electron domain${count===1?"":"s"}`, {count});
+      const shapeLabel = builderWord(shape);
+      const geometryLabel = builderWord(electronGeometry);
+      const bondsText = bondLabel(x);
+      const pairsText = lonePairLabel(e);
+      const domainsText = domainLabel(domains);
+
+      document.getElementById("builderXValue").textContent = atomLabel(x);
+      document.getElementById("builderEValue").textContent = pairLabel(e);
+      document.getElementById("builderName").textContent = builderText("builder.name","{shape} shape",{shape:shapeLabel});
       document.getElementById("builderFormula").textContent = axe;
-      document.getElementById("builderSummary").textContent = `${axe}: ${x} bonded atom${x===1?"":"s"} and ${e} lone pair${e===1?"":"s"} around A make ${domains} electron domains.`;
+      document.getElementById("builderSummary").textContent = builderText("builder.summary","{axe}: {bonds} and {pairs} around A make {domains}.",{axe,bonds:bondsText,pairs:pairsText,domains:domainsText});
       document.getElementById("builderAxe").textContent = axe;
-      document.getElementById("builderElectronGeometry").textContent = electronGeometry;
-      document.getElementById("builderShape").textContent = shape;
-      document.getElementById("builderAngle").textContent = `Typical bond angle${angle.includes(",")?"s":""}: ${angle}. Lone pairs take up more space than bonding pairs, so actual angles can differ.`;
+      document.getElementById("builderElectronGeometry").textContent = geometryLabel;
+      document.getElementById("builderShape").textContent = shapeLabel;
+      const angleLabel = angle.replace(/varies/g, builderWord("varies"));
+      const anglePlural = angle.includes(",");
+      document.getElementById("builderAngle").textContent = builderText(
+        `builder.angle.${anglePlural?"other":"one"}`,
+        `Typical bond angle${anglePlural?"s":""}: {angle}. Lone pairs take up more space than bonding pairs, so actual angles can differ.`,
+        {angle:angleLabel}
+      );
       const liveAxe = document.getElementById("builderLiveAxe");
       if (liveAxe) liveAxe.textContent = axe;
       const hudFormula = document.getElementById("builderHudFormula");
@@ -12913,11 +12941,11 @@
         exampleLine.replaceChildren();
         if (example) {
           const lead = document.createElement("span");
-          lead.textContent = "Common example: ";
+          lead.textContent = `${builderWord("Common example:")} `;
           const formula = document.createElement("b");
           formula.textContent = example.formula;
           const name = document.createElement("span");
-          name.textContent = ` · ${example.name}`;
+          name.textContent = ` · ${builderWord(example.name)}`;
           exampleLine.append(lead, formula, name);
         }
       }
@@ -12943,7 +12971,7 @@
           plus.textContent = "+";
           chips.append(plus);
         };
-        addChip("A", "builder-chip-central", "center");
+        addChip("A", "builder-chip-central", builderWord("center"));
         addPlus();
         for (let index = 0; index < x; index += 1) addChip("X", "builder-chip-x");
         if (e > 0) {
@@ -12953,7 +12981,7 @@
       }
       const domainCount = document.getElementById("builderDomainCount");
       if (domainCount) {
-        domainCount.textContent = `${x} bonded atom${x===1?"":"s"} + ${e} lone pair${e===1?"":"s"} = ${domains} electron domain${domains===1?"":"s"}`;
+        domainCount.textContent = builderText("builder.countLine","{bonds} + {pairs} = {domains}",{bonds:bondsText,pairs:pairsText,domains:domainsText});
       }
       document.querySelectorAll("[data-builder-preset]").forEach(button => {
         const preset = builderPresets[button.dataset.builderPreset];
@@ -12987,7 +13015,7 @@
       eControl.value = String(e);
       eControl.disabled = maxLonePairs === 0;
       eControl.style.opacity = eControl.disabled ? "0.45" : "1";
-      document.getElementById("builderEMax").textContent = `${maxLonePairs} pair${maxLonePairs===1?"":"s"} max`;
+      document.getElementById("builderEMax").textContent = builderText(`builder.pairsMax.${maxLonePairs===1?"one":"other"}`, maxLonePairs===1?"{count} pair max":"{count} pairs max", {count:maxLonePairs});
       renderBuilder();
     }
 
@@ -22586,6 +22614,14 @@
       if(resonanceContributor)return translateMessage("resonance.contributor","Resonance contributor {current} of {total}",{current:resonanceContributor[1],total:resonanceContributor[2]});
       const ionCharge=value.match(/^Polyatomic ion · net charge (\d+[+−])$/);
       if(ionCharge)return translateMessage("ion.netCharge","Polyatomic ion · net charge {charge}",{charge:ionCharge[1]});
+      const spectrumCaption=value.match(/^Wavelength scale · (.+?)(?: · ([\d.]+)× zoom)?$/);
+      if(spectrumCaption) {
+        const range=translateValue(spectrumCaption[1]);
+        const base=translateMessage("spectrum.caption","Wavelength scale · {range}",{range});
+        return spectrumCaption[2]
+          ?base+translateMessage("spectrum.captionZoom"," · {zoom}× zoom",{zoom:spectrumCaption[2]})
+          :base;
+      }
       const atomicMassError=value.match(/^No atomic mass is available for ([A-Z][a-z]?)\.$/);
       if(atomicMassError)return translateMessage("atomicMass.unavailable","No atomic mass is available for {symbol}.",{symbol:atomicMassError[1]});
       const positiveAmountError=value.match(/^Enter a positive amount for (.+)\.$/);
@@ -22678,6 +22714,7 @@
       document.getElementById("welcomeLanguageSelect").value=activeLanguage;
       document.documentElement.lang=activeLanguage==="zh-CN"?"zh-Hans":activeLanguage==="zh-TW"?"zh-Hant":activeLanguage;
 
+      renderBuilder();
       localizeSubtree(document.body);
       refreshGlobalSearchIndex();
       renderMatterState(activeMatterState);

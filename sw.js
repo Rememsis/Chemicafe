@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "chemicafe-";
-const PRECACHE_NAME = `${CACHE_PREFIX}precache-v13`;
+const PRECACHE_NAME = `${CACHE_PREFIX}precache-v14`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
 const PRECACHE_URLS = [
   "./",
