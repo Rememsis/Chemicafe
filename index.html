@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d0a12">
+  <meta name="theme-color" content="#080b10">
   <title>Chemicafe — A Full-On Chemistry Site</title>
   <meta name="description" content="Explore the periodic table, interactive Bohr models and Lewis diagrams, molecular shapes, chemical bonds, and chemistry lessons with Chemicafe.">
   <meta name="robots" content="index, follow">
@@ -6718,244 +6718,246 @@
     body.home-mode main.home-screen { display: flex; }
     .home-screen-inner { position: relative; z-index: 1; width: min(1120px, 100%); margin: 0 auto; }
 
-    /* Modern "Solar Noir" theme */
+    /* Modern "Solidity" theme: solid surfaces, crisp borders, code-like accents */
     :root,
     :root[data-theme] {
       color-scheme: dark;
-      --theme-page: #0d0a12;
+      --theme-page: #080b10;
       --page: var(--theme-page);
-      --ink: #fbf5f0;
-      --muted: #ad9fae;
-      --line: rgba(255, 214, 196, .14);
-      --surface: #17101e;
-      --surface-raised: #211729;
-      --accent: #ff8a5c;
-      --accent-ink: #200b03;
-      --ambient-glow: rgba(255, 122, 88, .18);
-      --radius: 22px;
-      --tile-text: #fffaf6;
+      --ink: #e8eef7;
+      --muted: #8c99ad;
+      --line: #222c3b;
+      --surface: #0f141c;
+      --surface-raised: #151c27;
+      --accent: #7a9bff;
+      --accent-ink: #071026;
+      --ambient-glow: transparent;
+      --radius: 14px;
+      --tile-text: #f4f7fb;
     }
-    :root[data-theme="ocean"] { --accent: #56ccff; --accent-ink: #041722; --ambient-glow: rgba(86, 204, 255, .18); }
-    :root[data-theme="violet"] { --accent: #c7a6ff; --accent-ink: #22103d; --ambient-glow: rgba(180, 140, 255, .20); }
-    :root[data-theme="sunset"] { --accent: #ffb07c; --accent-ink: #2b1408; --ambient-glow: rgba(255, 150, 100, .18); }
-    :root[data-theme="forest"] { --accent: #8ee6a0; --accent-ink: #062011; --ambient-glow: rgba(120, 230, 160, .16); }
-    :root[data-theme="rose"] { --accent: #ff9bc0; --accent-ink: #361021; --ambient-glow: rgba(255, 130, 170, .18); }
-    :root[data-theme="sunlight"] { --accent: #ffe27a; --accent-ink: #2a2003; --ambient-glow: rgba(255, 220, 100, .16); }
-    :root[data-theme="aurora"] { --accent: #6cf0c7; --accent-ink: #032018; --ambient-glow: rgba(90, 240, 190, .18); }
-    :root[data-theme="nebula"] { --accent: #c3a6ff; --accent-ink: #1c0f38; --ambient-glow: rgba(160, 120, 255, .22); }
-    :root[data-theme="sakura"] { --accent: #ff9fca; --accent-ink: #381326; --ambient-glow: rgba(255, 150, 200, .20); }
-    :root[data-theme="arctic"] { --accent: #8cdef5; --accent-ink: #04202b; --ambient-glow: rgba(120, 210, 245, .18); }
-    :root[data-theme="ember"] { --accent: #ff9f6e; --accent-ink: #301408; --ambient-glow: rgba(255, 140, 80, .20); }
+    :root[data-theme="ocean"] { --accent: #56ccff; --accent-ink: #041722; }
+    :root[data-theme="violet"] { --accent: #b79aff; --accent-ink: #1b0e38; }
+    :root[data-theme="sunset"] { --accent: #ff9a62; --accent-ink: #2b1206; }
+    :root[data-theme="forest"] { --accent: #74d68a; --accent-ink: #062011; }
+    :root[data-theme="rose"] { --accent: #ff8fb8; --accent-ink: #361021; }
+    :root[data-theme="sunlight"] { --accent: #ffd75e; --accent-ink: #2a2003; }
+    :root[data-theme="aurora"] { --accent: #52e0b8; --accent-ink: #032018; }
+    :root[data-theme="nebula"] { --accent: #b69cff; --accent-ink: #1c0f38; }
+    :root[data-theme="sakura"] { --accent: #ff9ec8; --accent-ink: #381326; }
+    :root[data-theme="arctic"] { --accent: #7fd6f0; --accent-ink: #04202b; }
+    :root[data-theme="ember"] { --accent: #ff9166; --accent-ink: #301408; }
 
     html { background: var(--theme-page); }
     body {
       background:
         var(--interface-background-overlay),
         var(--interface-background-image),
-        radial-gradient(ellipse 70% 50% at 82% -12%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
-        radial-gradient(ellipse 55% 45% at -5% 55%, rgba(164, 112, 255, .13), transparent 65%),
-        radial-gradient(ellipse 45% 40% at 95% 95%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%),
+        linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px),
         var(--theme-page) !important;
       background-attachment: fixed !important;
-      background-size: cover, cover, auto, auto, auto, auto !important;
-      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+      background-size: cover, cover, 34px 34px, 34px 34px, auto !important;
+      background-repeat: no-repeat, no-repeat, repeat, repeat, no-repeat !important;
       color: var(--ink);
       font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
-    ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--ink); }
-    * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 32%, var(--surface-raised)) transparent; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    * { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb {
       border: 2px solid transparent;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--accent) 30%, var(--surface-raised));
+      border-radius: 4px;
+      background: #334155;
       background-clip: padding-box;
     }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: padding-box; }
 
-    h1, h2, h3, h4 { letter-spacing: -.045em; }
-    h1 { color: var(--ink) !important; font-size: clamp(46px, 5.2vw, 78px) !important; font-weight: 760 !important; line-height: .95 !important; letter-spacing: -.055em !important; }
+    h1, h2, h3, h4 { letter-spacing: -.035em; }
+    h1, h2, h3, h4 { font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; }
+    h1 { color: var(--ink) !important; font-size: clamp(44px, 5vw, 72px) !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -.045em !important; }
     h1 em {
       font-family: inherit !important;
-      font-weight: 760 !important;
+      font-style: normal !important;
+      font-weight: 800 !important;
       letter-spacing: inherit !important;
-      background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 42%, #ffe8d8));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent !important;
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      color: var(--accent) !important;
+      -webkit-text-fill-color: var(--accent) !important;
     }
     .eyebrow {
       width: fit-content;
       margin-bottom: 14px;
-      padding: 6px 11px 6px 9px;
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
-      border-radius: 999px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
       color: var(--accent) !important;
-      background: color-mix(in srgb, var(--accent) 7%, transparent);
-      font-size: 9px;
-      font-weight: 740;
-      letter-spacing: .15em;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
     }
     .eyebrow::before {
-      width: 6px !important;
-      height: 6px;
-      border-radius: 50%;
+      display: inline-block;
+      width: 7px !important;
+      height: 7px !important;
+      margin-right: 8px;
+      border-radius: 1px;
       background: var(--accent) !important;
-      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 75%, transparent);
+      box-shadow: none !important;
+      vertical-align: 1px;
     }
     .intro-copy, .home-copy {
-      color: color-mix(in srgb, var(--ink) 70%, var(--muted)) !important;
+      color: var(--muted) !important;
       font-size: 15px !important;
       line-height: 1.75 !important;
     }
 
     .topbar {
-      min-height: 74px !important;
+      min-height: 68px !important;
       border-bottom: 1px solid var(--line) !important;
-      background: color-mix(in srgb, var(--theme-page) 78%, transparent) !important;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, .22) !important;
-      backdrop-filter: blur(24px) saturate(155%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+      background: var(--surface) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
     .brand-mark {
-      width: 40px !important;
-      height: 40px !important;
-      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent) !important;
-      border-radius: 13px !important;
-      background: var(--surface) !important;
-      box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+      width: 36px !important;
+      height: 36px !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 9px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: none !important;
     }
-    .brand-name { color: var(--ink) !important; font-size: 18px !important; font-weight: 800 !important; }
-    .brand-name span { color: color-mix(in srgb, var(--accent) 42%, var(--muted)) !important; }
-    .top-note { color: var(--muted) !important; }
+    .brand-name { color: var(--ink) !important; font-size: 17px !important; font-weight: 800 !important; }
+    .brand-name span { color: var(--muted) !important; }
+    .top-note {
+      color: var(--muted) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 9px !important;
+    }
     .top-note b { color: var(--accent) !important; }
     .global-search-input {
-      height: 44px !important;
+      height: 40px !important;
       padding-right: 40px !important;
-      padding-left: 42px !important;
+      padding-left: 40px !important;
       border: 1px solid var(--line) !important;
-      border-radius: 999px !important;
+      border-radius: 9px !important;
       color: var(--ink) !important;
-      background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
-      box-shadow: inset 0 1px rgba(255, 255, 255, .04) !important;
+      background: var(--theme-page) !important;
+      box-shadow: none !important;
     }
-    .global-search-icon { left: 15px !important; }
+    .global-search-icon { left: 14px !important; }
     .global-search-input:focus, .search:focus {
-      border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent) !important;
     }
     .global-search-popover {
-      border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)) !important;
-      border-radius: 18px !important;
-      background: color-mix(in srgb, var(--surface-raised) 96%, transparent) !important;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
-      backdrop-filter: blur(24px) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 10px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .55) !important;
+      backdrop-filter: none !important;
     }
     .language-select, .nav-toggle, .menu-button, .filter-select, .clear-button, .search, .popout-close {
       border: 1px solid var(--line) !important;
-      border-radius: 12px !important;
+      border-radius: 8px !important;
       color: var(--ink) !important;
-      background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+      background: var(--surface-raised) !important;
     }
-    .language-select { border-radius: 999px !important; padding-left: 12px !important; }
-    .nav-toggle, .menu-button { border-radius: 50% !important; }
+    .language-select { padding-left: 10px !important; }
+    .nav-toggle, .menu-button { border-radius: 8px !important; }
     .language-select:hover, .nav-toggle:hover, .menu-button:hover, .filter-select:hover, .clear-button:hover {
-      border-color: color-mix(in srgb, var(--accent) 40%, var(--line)) !important;
+      border-color: var(--accent) !important;
       color: var(--accent) !important;
-      background: color-mix(in srgb, var(--accent) 7%, var(--surface)) !important;
+      background: var(--surface-raised) !important;
     }
 
     .page-tabs {
-      top: 88px !important;
-      bottom: 16px !important;
-      left: 16px !important;
-      width: 250px !important;
-      gap: 14px !important;
-      padding: 16px 11px !important;
+      top: 80px !important;
+      bottom: 14px !important;
+      left: 14px !important;
+      width: 242px !important;
+      gap: 12px !important;
+      padding: 14px 10px !important;
       border: 1px solid var(--line) !important;
-      border-radius: 26px !important;
-      background:
-        linear-gradient(150deg, rgba(255, 255, 255, .045), transparent 42%),
-        color-mix(in srgb, var(--surface) 82%, transparent) !important;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .06) !important;
-      backdrop-filter: blur(24px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+      border-radius: 14px !important;
+      background: var(--surface) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
     .page-tabs::before { display: none !important; }
     .nav-section + .nav-section { border-top: 1px solid var(--line) !important; }
-    .nav-section-label { color: color-mix(in srgb, var(--accent) 42%, var(--muted)) !important; font-size: 8px !important; letter-spacing: .18em !important; }
+    .nav-section-label {
+      color: var(--muted) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 8px !important;
+      letter-spacing: .16em !important;
+    }
     .page-tabs .page-tab {
-      min-height: 42px !important;
-      padding: 0 13px !important;
+      min-height: 38px !important;
+      padding: 0 12px !important;
       border: 1px solid transparent !important;
-      border-radius: 14px !important;
+      border-radius: 8px !important;
       color: var(--muted) !important;
       background: transparent !important;
       box-shadow: none !important;
       font-size: 11.5px !important;
       font-weight: 650 !important;
-      transition: color .18s var(--motion-ease), background .18s var(--motion-ease), border-color .18s var(--motion-ease), transform .18s var(--motion-ease) !important;
+      transition: color .15s ease, background .15s ease, border-color .15s ease !important;
     }
-    .page-tabs .page-tab::before { color: color-mix(in srgb, var(--accent) 30%, var(--muted)) !important; }
+    .page-tabs .page-tab::before { color: var(--muted) !important; }
     .page-tabs .page-tab:hover {
-      transform: translateX(2px) !important;
+      transform: none !important;
       color: var(--ink) !important;
-      background: color-mix(in srgb, var(--ink) 6%, transparent) !important;
+      background: var(--surface-raised) !important;
     }
     .page-tabs .page-tab:hover::before { color: var(--accent) !important; }
     .page-tabs .page-tab[aria-selected="true"] {
       color: var(--ink) !important;
-      border-color: color-mix(in srgb, var(--accent) 32%, transparent) !important;
-      background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)) !important;
-      box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 10px 26px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+      border-color: color-mix(in srgb, var(--accent) 38%, var(--line)) !important;
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+      box-shadow: inset 2px 0 0 var(--accent) !important;
     }
     .page-tabs .page-tab[aria-selected="true"]::before { color: var(--accent) !important; }
     .instagram-top-link {
       border: 1px solid var(--line) !important;
-      border-radius: 14px !important;
+      border-radius: 8px !important;
       color: var(--muted) !important;
-      background: color-mix(in srgb, var(--ink) 3%, transparent) !important;
+      background: var(--surface-raised) !important;
     }
-    .instagram-top-link:hover { color: var(--accent) !important; border-color: color-mix(in srgb, var(--accent) 32%, var(--line)) !important; }
+    .instagram-top-link:hover { color: var(--accent) !important; border-color: var(--accent) !important; }
 
     .intro {
-      min-height: 270px !important;
-      padding: clamp(30px, 4vw, 52px) !important;
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)) !important;
-      border-radius: 30px !important;
-      background:
-        radial-gradient(circle at 82% 22%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 20rem),
-        radial-gradient(circle at 10% 100%, rgba(164, 112, 255, .16), transparent 24rem),
-        linear-gradient(135deg, #1d1526, #0f0b15) !important;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .08) !important;
-      backdrop-filter: blur(18px) saturate(140%) !important;
+      min-height: 260px !important;
+      padding: clamp(28px, 4vw, 48px) !important;
+      border: 1px solid var(--line) !important;
+      border-top: 3px solid var(--accent) !important;
+      border-radius: 18px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
     }
-    .intro::before {
-      top: 50% !important;
-      right: clamp(24px, 6vw, 82px) !important;
-      width: clamp(190px, 19vw, 290px) !important;
-      height: clamp(190px, 19vw, 290px) !important;
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent) !important;
-      border-radius: 50% !important;
-      background:
-        radial-gradient(circle at 50% 50%, var(--accent) 0 4px, transparent 5px),
-        radial-gradient(circle at 50% 50%, transparent 0 42%, color-mix(in srgb, var(--accent) 20%, transparent) 43% 44%, transparent 45%),
-        conic-gradient(from 210deg, transparent, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%) !important;
-      box-shadow: 0 0 80px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 0 50px color-mix(in srgb, var(--accent) 8%, transparent) !important;
-      transform: translateY(-50%) !important;
-      opacity: .85 !important;
-    }
-    .intro::after { display: none !important; }
+    .intro::before, .intro::after { display: none !important; }
     .intro-aside {
       border: 1px solid var(--line) !important;
-      border-radius: 20px !important;
-      background: color-mix(in srgb, var(--theme-page) 55%, transparent) !important;
-      box-shadow: inset 0 1px rgba(255, 255, 255, .05) !important;
-      backdrop-filter: blur(18px) !important;
+      border-radius: 10px !important;
+      background: var(--surface) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
     }
-    .stat strong { color: var(--ink) !important; font-weight: 720 !important; }
+    .stat strong {
+      color: var(--ink) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 700 !important;
+    }
     .stat span { color: var(--muted) !important; }
     .stat { border-right-color: var(--line) !important; }
 
@@ -6999,91 +7001,86 @@
     .about-photo-frame,
     .update-entry {
       border: 1px solid var(--line) !important;
-      border-radius: 22px !important;
-      background:
-        linear-gradient(155deg, rgba(255, 255, 255, .035), transparent 46%),
-        linear-gradient(150deg, color-mix(in srgb, var(--surface-raised) 94%, transparent), color-mix(in srgb, var(--surface) 92%, transparent)) !important;
-      box-shadow: 0 18px 50px rgba(4, 2, 8, .30), inset 0 1px rgba(255, 255, 255, .055) !important;
-      backdrop-filter: blur(16px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+      border-radius: 14px !important;
+      background: var(--surface) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
-    .intro {
-      border-color: color-mix(in srgb, var(--accent) 22%, var(--line)) !important;
-      border-radius: 30px !important;
-      background:
-        radial-gradient(circle at 82% 22%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 20rem),
-        radial-gradient(circle at 10% 100%, rgba(164, 112, 255, .16), transparent 24rem),
-        linear-gradient(135deg, #1d1526, #0f0b15) !important;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .08) !important;
-    }
-    .toolbar { border-radius: 20px !important; }
-    .table-shell {
-      border-radius: 24px !important;
-      background:
-        radial-gradient(circle at 50% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent 42rem),
-        linear-gradient(150deg, color-mix(in srgb, var(--surface-raised) 94%, transparent), color-mix(in srgb, var(--surface) 94%, transparent)) !important;
-    }
+    .toolbar { border-radius: 12px !important; }
+    .table-shell { border-radius: 16px !important; background: var(--surface) !important; }
     .home-feature:hover, .update-entry:hover, .lesson-card:hover, .study-lesson-card:hover {
-      border-color: color-mix(in srgb, var(--accent) 28%, var(--line)) !important;
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
     }
 
     .element {
       min-height: 72px !important;
-      border: 1px solid rgba(255, 255, 255, .16) !important;
-      border-radius: 14px !important;
-      box-shadow: 0 6px 16px rgba(8, 4, 14, .26), inset 0 1px rgba(255, 255, 255, .15) !important;
-      transition: transform .18s var(--motion-ease), box-shadow .18s var(--motion-ease), filter .18s var(--motion-ease) !important;
+      border: 1px solid rgba(255, 255, 255, .2) !important;
+      border-radius: 9px !important;
+      box-shadow: none !important;
+      transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease !important;
     }
     .element:hover, .element:focus-visible {
-      transform: translateY(-5px) scale(1.03) !important;
-      border-color: color-mix(in srgb, var(--accent) 60%, white) !important;
-      box-shadow: 0 16px 32px rgba(8, 4, 14, .42), 0 0 24px color-mix(in srgb, var(--accent) 20%, transparent) !important;
-      outline: 2px solid color-mix(in srgb, var(--accent) 72%, white) !important;
+      transform: translateY(-3px) scale(1.02) !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .45) !important;
+      outline: 2px solid var(--accent) !important;
       outline-offset: 1px !important;
     }
     .element.is-selected { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; }
     .display-mode, .tile-data-settings summary {
       border: 1px solid var(--line) !important;
-      border-radius: 999px !important;
-      background: color-mix(in srgb, var(--surface) 86%, transparent) !important;
+      border-radius: 8px !important;
+      background: var(--surface-raised) !important;
     }
-    .display-mode button { border-radius: 999px !important; }
+    .display-mode button {
+      border-radius: 6px !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 9px !important;
+    }
     .table-control-title { color: var(--ink) !important; }
     .table-control-hint, .group-label { color: var(--muted) !important; }
 
-    .lesson-index, .thermo-lesson-index, .lab-rule-index { color: var(--accent) !important; font-weight: 720 !important; letter-spacing: .06em; }
-    .molecule-badge, .bond-type-tag, .tool-level-tag, .update-badge {
-      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line)) !important;
-      border-radius: 999px !important;
+    .lesson-index, .thermo-lesson-index, .lab-rule-index {
       color: var(--accent) !important;
-      background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+    }
+    .molecule-badge, .bond-type-tag, .tool-level-tag, .update-badge {
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)) !important;
+      border-radius: 5px !important;
+      color: var(--accent) !important;
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
     }
     .lesson-card-link {
-      padding: 9px 14px !important;
-      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line)) !important;
-      border-radius: 999px !important;
+      padding: 8px 13px !important;
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)) !important;
+      border-radius: 7px !important;
       color: var(--accent) !important;
-      background: color-mix(in srgb, var(--accent) 8%, transparent) !important;
+      background: color-mix(in srgb, var(--accent) 9%, var(--surface)) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
       font-size: 10px !important;
-      font-weight: 700 !important;
-      transition: transform .18s var(--motion-ease), background .18s var(--motion-ease), border-color .18s var(--motion-ease) !important;
+      font-weight: 600 !important;
+      transition: background .15s ease, border-color .15s ease !important;
     }
     .lesson-card-link:hover {
-      transform: translateY(-1px) !important;
-      border-color: color-mix(in srgb, var(--accent) 50%, transparent) !important;
-      background: color-mix(in srgb, var(--accent) 17%, transparent) !important;
+      transform: none !important;
+      border-color: var(--accent) !important;
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
     }
     .practice-action {
-      min-height: 40px !important;
-      padding: 9px 15px !important;
+      min-height: 38px !important;
+      padding: 8px 14px !important;
       border: 1px solid var(--line) !important;
-      border-radius: 999px !important;
+      border-radius: 8px !important;
       color: var(--ink) !important;
-      background: color-mix(in srgb, var(--ink) 4%, transparent) !important;
-      font-weight: 680 !important;
-      transition: transform .18s var(--motion-ease), border-color .18s var(--motion-ease), background .18s var(--motion-ease) !important;
+      background: var(--surface-raised) !important;
+      font-weight: 650 !important;
+      transition: border-color .15s ease, background .15s ease !important;
     }
-    .practice-action:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)) !important; background: color-mix(in srgb, var(--accent) 9%, transparent) !important; }
+    .practice-action:hover { transform: none !important; border-color: var(--accent) !important; background: var(--surface-raised) !important; }
     .practice-action.primary,
     .welcome-actions .welcome-start,
     .guide-actions .guide-next,
@@ -7091,11 +7088,11 @@
     .home-start-button,
     .feedback-contact,
     .chem-interactive-action {
-      border: 0 !important;
-      border-radius: 999px !important;
+      border: 1px solid var(--accent) !important;
+      border-radius: 8px !important;
       color: var(--accent-ink) !important;
-      background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 48%, #ffe4cf)) !important;
-      box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 24%, transparent) !important;
+      background: var(--accent) !important;
+      box-shadow: none !important;
       font-weight: 750 !important;
     }
     .practice-action.primary:hover,
@@ -7103,35 +7100,40 @@
     .guide-actions .guide-next:hover,
     .update-actions .update-view-log:hover,
     .home-start-button:hover,
-    .feedback-contact:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .feedback-contact:hover {
+      background: color-mix(in srgb, var(--accent) 86%, white) !important;
+      border-color: color-mix(in srgb, var(--accent) 86%, white) !important;
+      filter: none !important;
+      transform: none !important;
+    }
     .practice-action:disabled { opacity: .45; }
     .builder-preset, .builder-real-chip, .atom-view-button, .unit-input, .quick-reference-button {
       border: 1px solid var(--line) !important;
-      border-radius: 14px !important;
-      background: color-mix(in srgb, var(--surface-raised) 80%, transparent) !important;
+      border-radius: 8px !important;
+      background: var(--surface-raised) !important;
     }
     .builder-preset:hover, .builder-real-chip:hover, .atom-view-button:hover, .quick-reference-button:hover {
-      border-color: color-mix(in srgb, var(--accent) 38%, var(--line)) !important;
-      background: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
+      border-color: var(--accent) !important;
+      background: var(--surface-raised) !important;
     }
     .chem-interactive-options button, .ion-filter-controls button, .thermo-toggle, .settings-reset, .save-code-actions button {
-      border-radius: 999px !important;
+      border-radius: 8px !important;
       border-color: var(--line) !important;
-      transition: transform .18s var(--motion-ease), border-color .18s var(--motion-ease), background .18s var(--motion-ease);
+      transition: border-color .15s ease, background .15s ease;
     }
     .chem-interactive-options button:hover, .ion-filter-controls button:hover, .settings-reset:hover, .save-code-actions button:hover {
-      border-color: color-mix(in srgb, var(--accent) 40%, var(--line)) !important;
+      border-color: var(--accent) !important;
       color: var(--accent) !important;
-      background: color-mix(in srgb, var(--accent) 8%, transparent) !important;
-      transform: translateY(-1px);
+      background: var(--surface-raised) !important;
+      transform: none !important;
     }
     .study-example, .study-lesson-section {
       border-color: var(--line) !important;
-      border-radius: 16px !important;
+      border-radius: 10px !important;
     }
     .study-example {
-      border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent) !important;
-      background: color-mix(in srgb, var(--accent) 5%, transparent) !important;
+      border-left: 3px solid var(--accent) !important;
+      background: var(--surface-raised) !important;
     }
     .update-entry .update-badge { vertical-align: middle; }
 
@@ -7139,15 +7141,15 @@
     select,
     textarea {
       border-color: var(--line) !important;
-      border-radius: 12px;
+      border-radius: 8px !important;
       color: var(--ink) !important;
-      background-color: color-mix(in srgb, var(--surface) 82%, transparent) !important;
+      background-color: var(--theme-page) !important;
     }
     select option { background: var(--surface); color: var(--ink); }
-    input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent) !important; }
+    input::placeholder, textarea::placeholder { color: #63708a !important; }
     input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent) !important;
-      outline-offset: 2px;
+      outline: 2px solid var(--accent) !important;
+      outline-offset: 2px !important;
     }
     .settings-field input[type="range"], .builder-range { accent-color: var(--accent) !important; }
     .chem-interactive, .solution-tool, .thermo-card { border-color: var(--line) !important; }
@@ -7155,9 +7157,9 @@
     .equation-balancer-result, .stoich-mass-result, .stoich-solver-result, .thermo-result-value, .molecule-formula, .builder-composition-formula { color: var(--accent) !important; }
     .precipitate-equation, .electron-configuration-output, .electron-shorthand-output, .half-reaction-output {
       border-color: var(--line) !important;
-      border-radius: 12px !important;
+      border-radius: 8px !important;
       color: var(--ink) !important;
-      background: color-mix(in srgb, var(--theme-page) 55%, transparent) !important;
+      background: var(--theme-page) !important;
     }
 
     dialog.welcome-dialog,
@@ -7168,82 +7170,86 @@
     dialog.danger-dialog,
     dialog.support-dialog,
     .learning-sublesson-dialog {
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line)) !important;
-      border-radius: 26px !important;
+      border: 1px solid var(--line) !important;
+      border-top: 3px solid var(--accent) !important;
+      border-radius: 16px !important;
       color: var(--ink) !important;
-      background: linear-gradient(160deg, #1f1628, #0d0913 72%) !important;
-      box-shadow: 0 34px 110px rgba(0, 0, 0, .62), inset 0 1px rgba(255, 255, 255, .08) !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .65) !important;
     }
-    dialog::backdrop { background: rgba(6, 3, 10, .76) !important; backdrop-filter: blur(8px); }
+    dialog::backdrop { background: rgba(4, 6, 10, .82) !important; backdrop-filter: none !important; }
     .detail-panel, .equipment-panel, .periodic-reference-panel {
       border: 1px solid var(--line) !important;
-      border-radius: 24px !important;
-      background: linear-gradient(160deg, #1d1526, #0d0913) !important;
-      box-shadow: 0 28px 90px rgba(0, 0, 0, .55) !important;
+      border-radius: 16px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
     }
     .guide-dialog[open] {
-      border-color: color-mix(in srgb, var(--accent) 42%, transparent) !important;
-      background: linear-gradient(150deg, #201629, #0c0811 74%) !important;
-      box-shadow: 0 22px 64px rgba(0, 0, 0, .6), 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 40px color-mix(in srgb, var(--accent) 10%, transparent) !important;
+      border-color: var(--line) !important;
+      border-top-color: var(--accent) !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .65) !important;
     }
-    .welcome-content h2, .update-dialog h2, .guide-dialog h2, .quick-reference-dialog h2, .formula-inspect-dialog h2 { color: var(--ink) !important; font-weight: 760 !important; }
-    .welcome-kicker { color: var(--accent) !important; }
+    .welcome-content h2, .update-dialog h2, .guide-dialog h2, .quick-reference-dialog h2, .formula-inspect-dialog h2 {
+      color: var(--ink) !important;
+      font-weight: 760 !important;
+    }
+    .welcome-kicker {
+      color: var(--accent) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    }
     .welcome-description, .guide-description, .update-release-description, .update-release-title {
       color: var(--muted) !important;
     }
     .update-release-title { color: var(--ink) !important; font-weight: 700 !important; }
     .welcome-highlights li {
       border: 1px solid var(--line) !important;
-      border-radius: 14px !important;
+      border-radius: 8px !important;
       color: var(--ink) !important;
-      background: color-mix(in srgb, var(--ink) 4%, transparent) !important;
+      background: var(--surface) !important;
     }
     .welcome-highlights li::before { color: var(--accent) !important; }
     .welcome-actions button {
-      min-height: 42px !important;
-      border-radius: 999px !important;
-      font-weight: 680 !important;
+      min-height: 40px !important;
+      border-radius: 8px !important;
+      font-weight: 650 !important;
     }
     .welcome-language-picker { color: var(--muted) !important; }
 
     .home-hero {
-      padding: clamp(32px, 5vw, 64px) !important;
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line)) !important;
-      border-radius: 34px !important;
-      background:
-        radial-gradient(circle at 82% 22%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 24rem),
-        radial-gradient(circle at 8% 100%, rgba(164, 112, 255, .18), transparent 26rem),
-        linear-gradient(140deg, #201629, #0d0913) !important;
-      box-shadow: 0 40px 100px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 255, 255, .09) !important;
+      padding: clamp(30px, 4.6vw, 58px) !important;
+      border: 1px solid var(--line) !important;
+      border-top: 4px solid var(--accent) !important;
+      border-radius: 20px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: none !important;
     }
-    .home-hero::before {
-      border-color: color-mix(in srgb, var(--accent) 22%, transparent) !important;
-      background:
-        radial-gradient(circle at 50% 50%, var(--accent) 0 5px, transparent 6px),
-        radial-gradient(circle at 50% 50%, transparent 0 42%, color-mix(in srgb, var(--accent) 22%, transparent) 43% 44%, transparent 45%),
-        conic-gradient(from 210deg, transparent, color-mix(in srgb, var(--accent) 28%, transparent), transparent 60%) !important;
-      box-shadow: 0 0 0 30px color-mix(in srgb, var(--accent) 3%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 20%, transparent) !important;
-    }
-    .home-hero h1 { font-size: clamp(54px, 6.6vw, 94px) !important; font-weight: 780 !important; letter-spacing: -.06em !important; }
+    .home-hero::before { display: none !important; }
+    .home-hero h1 { font-size: clamp(50px, 6vw, 86px) !important; font-weight: 820 !important; letter-spacing: -.05em !important; }
     .home-art {
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)) !important;
-      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), color-mix(in srgb, var(--theme-page) 60%, transparent) !important;
-      box-shadow: 0 0 70px color-mix(in srgb, var(--accent) 20%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
-    }
-    .home-start-button { min-height: 58px !important; padding: 0 32px !important; font-size: 15px !important; }
-    .home-feature { border-radius: 24px !important; }
-    .home-feature-icon {
-      width: 44px !important;
-      height: 44px !important;
-      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line)) !important;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)) !important;
       border-radius: 14px !important;
-      color: var(--accent) !important;
-      background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
-      box-shadow: inset 0 1px rgba(255, 255, 255, .08) !important;
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
+      box-shadow: none !important;
     }
-    .home-feature h2 { color: var(--ink) !important; font-size: 16px !important; font-weight: 760 !important; }
+    .home-start-button { min-height: 54px !important; padding: 0 28px !important; font-size: 15px !important; }
+    .home-feature { border-radius: 14px !important; }
+    .home-feature-icon {
+      width: 42px !important;
+      height: 42px !important;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line)) !important;
+      border-radius: 9px !important;
+      color: var(--accent) !important;
+      background: color-mix(in srgb, var(--accent) 11%, var(--surface)) !important;
+      box-shadow: none !important;
+    }
+    .home-feature h2 { color: var(--ink) !important; font-size: 15px !important; font-weight: 760 !important; }
     .home-feature p { color: var(--muted) !important; font-size: 12px !important; line-height: 1.7 !important; }
-    .home-start-note { color: var(--muted) !important; }
+    .home-start-note {
+      color: var(--muted) !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10px !important;
+    }
 
     footer {
       margin-top: 36px;
@@ -7253,23 +7259,28 @@
       color: var(--muted) !important;
       font-size: 10px;
     }
-    footer a { color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
-    footer a:hover { color: var(--accent); }
+    footer a { color: var(--accent); }
+    footer a:hover { color: color-mix(in srgb, var(--accent) 70%, white); }
     .schema-status, .practice-status, .language-load-status { color: var(--muted) !important; }
-    .contact-nudge-launch { border: 1px solid var(--line) !important; background: color-mix(in srgb, var(--surface-raised) 90%, transparent) !important; }
-    .contact-nudge-card { border-radius: 20px !important; border-color: var(--line) !important; background: linear-gradient(160deg, #211729, #120c18) !important; box-shadow: 0 22px 60px rgba(0, 0, 0, .5) !important; }
+    .contact-nudge-launch { border: 1px solid var(--line) !important; background: var(--surface-raised) !important; }
+    .contact-nudge-card {
+      border-radius: 12px !important;
+      border-color: var(--line) !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .5) !important;
+    }
     .display-mode button { color: var(--muted) !important; }
     .display-mode button:hover { color: var(--ink) !important; }
     .display-mode button[aria-pressed="true"] {
-      border-color: transparent !important;
+      border-color: var(--accent) !important;
       color: var(--accent-ink) !important;
-      background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffe4cf)) !important;
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+      background: var(--accent) !important;
+      box-shadow: none !important;
     }
     .atom-view-button[aria-pressed="true"] {
-      border-color: transparent !important;
+      border-color: var(--accent) !important;
       color: var(--accent-ink) !important;
-      background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffe4cf)) !important;
+      background: var(--accent) !important;
     }
   </style>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W24Z5TSD"></script>
