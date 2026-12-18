@@ -1,3 +1,10 @@
+/* ============================================================
+   LOCAL DEV SERVER
+   Used for local testing only: node server.js
+   SAFE TO EDIT: port and host defaults if your local setup needs it.
+   DO NOT EDIT: /api/spectrum routing and static file safety checks
+   unless you are fixing the server.
+   ============================================================ */
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");

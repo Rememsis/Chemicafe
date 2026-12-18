@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 // Pre-builds spectrum JSON files for GitHub Pages (static hosting has no API server).
 // Usage: node scripts/generate-spectra.js [--force] [--concurrency=4]
+// ============================================================
+// SPECTRA GENERATOR — DO NOT EDIT for normal content changes
+// This script writes files in spectra/. Edit only if you are fixing
+// spectrum data generation. Do not edit files in spectra/ by hand.
+// ============================================================
 const fs = require("node:fs");
 const path = require("node:path");
 const {getSpectrum} = require("../spectrum-service");

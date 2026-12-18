@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!--
+    CHEMICAFE QUICK EDIT MAP
+    SAFE TO EDIT:
+    - Home page text and cards: search for "HOME SCREEN — EDIT HERE".
+    - Home page look: search for "HOME LANDING PAGE — EDIT STYLES HERE" in the CSS below.
+    - Text on each tool page: search for "TOOL PAGES — EDIT CONTENT HERE".
+    - Update log: search for "UPDATE LOG: add new release cards".
+    - Visible text and help text inside each <main> block.
+    DO NOT EDIT UNLESS YOU MEAN TO:
+    - id, class, name, data-i18n, and aria-* attributes. CSS and JavaScript use them.
+    - Shared CSS at the top of <style id="siteStyles"> and the color variables in :root.
+    - Lists in the app script that match HTML ids (tabs, routes, navigation settings).
+    - vendor/ files. They are third-party code.
+    - JSON files cannot hold comments. Keep them valid JSON.
+    Full guide: see EDITING.md.
+  -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101311">
@@ -23,6 +39,12 @@
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <style id="siteStyles">
+    /* ============================================================
+       STYLES
+       SAFE TO EDIT: colors in :root and rules marked for a page.
+       DO NOT EDIT: shared layout rules, class names, or ids used by the
+       app script. Edit home styles only in the home block near the end.
+       ============================================================ */
     :root {
       color-scheme: dark;
       --ink: #f3f2e9;
@@ -6564,6 +6586,12 @@
         to { opacity: 1; transform: translateX(0); }
       }
     }
+    /* ============================================================
+       HOME LANDING PAGE — EDIT STYLES HERE
+       These rules apply only when body has class "home-mode".
+       Edit home colors, spacing, cards, and phone layout in this block.
+       Do not edit shared styles above to change the home page.
+       ============================================================ */
     /* Home landing page: all home styles live in this one block */
     body.home-mode .topbar,
     body.home-mode #pageNavigation,
@@ -6995,6 +7023,14 @@
     </defs>
   </svg>
   <!--Home Screen-->
+  <!-- ============================================================
+       HOME SCREEN — EDIT HERE
+       Edit the text and feature cards in this block.
+       Keep these names so the layout and button work:
+       id="homeScreen", class="home-screen", id="startLearningButton",
+       class="home-feature-grid", class="home-feature".
+       Text with data-i18n="home.*" comes from translations/*.json.
+       ============================================================ -->
   <main class="home-screen" id="homeScreen">
     <div class="home-screen-inner">
     <section class="home-hero">
@@ -7047,6 +7083,8 @@
     </section>
     </div>
   </main>
+  <!-- TOP BAR: you can change visible labels here. Keep every id, input,
+       link, and button used by search and settings. -->
   <header class="topbar">
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Collapse navigation" aria-controls="pageNavigation" aria-expanded="true" title="Collapse navigation">☰</button>
     <a class="brand" href="#home" aria-label="Chemicafe home">
@@ -7083,6 +7121,8 @@
     </div>
   </header>
   <div class="popout-status" id="popoutStatus" role="status" aria-live="polite" hidden></div>
+  <!-- DIALOGS: edit wording only. Keep dialog ids and form controls.
+       Scripts open and close these dialogs by id. -->
   <dialog class="quick-reference-dialog" id="quickReferenceDialog" aria-labelledby="quickReferenceTitle">
     <div class="quick-reference-content">
       <header class="quick-reference-header">
@@ -7117,6 +7157,8 @@
     </div>
   </dialog>
 
+  <!-- NAVIGATION MENU: do not remove or rename a tab unless you also update
+       the tab lists in the app script. Each tab needs its matching <main id="...Page">. -->
   <nav class="page-tabs" id="pageNavigation" role="tablist" aria-label="Chemicafe topics">
     <div class="nav-section" id="socialsNavSection" role="presentation">
       <span class="nav-section-label" aria-hidden="true">Socials</span>
@@ -7176,6 +7218,12 @@
     <button class="popout-close" id="closePopoutButton" type="button">Close window</button>
   </div>
 
+  <!-- ============================================================
+       TOOL PAGES — EDIT CONTENT HERE
+       Each <main id="...Page"> is one tool page. You can edit headings,
+       paragraphs, labels, and help text. Keep ids, names, data-* attributes,
+       buttons, inputs, and output elements. JavaScript uses them.
+       ============================================================ -->
   <main id="periodicPage" role="tabpanel" aria-labelledby="periodicTab">
     <section class="intro" aria-labelledby="page-title">
       <div>
@@ -8782,6 +8830,8 @@
     </section>
   </main>
 
+  <!-- UPDATE LOG: add new release cards at the top of .update-list.
+       Keep the newest entry first and keep the same article structure. -->
   <main id="updatesPage" role="tabpanel" aria-labelledby="updatesTab" hidden>
     <section class="intro thermo-intro">
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
@@ -10034,6 +10084,7 @@
     </section>
 </main>
 
+  <!-- MAIN DIALOGS: edit wording only. Keep dialog ids and form controls. -->
   <dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailSymbol">
     <article class="detail-panel" id="detailPanel" aria-live="polite" aria-label="Selected element details"></article>
   </dialog>
@@ -10215,8 +10266,21 @@
     <span><a href="https://iupac.org/what-we-do/periodic-table-of-elements/" target="_blank" rel="noreferrer">Element names follow IUPAC ↗</a> · <a href="#" id="updatesFooterLink">What’s new</a></span>
   </footer>
 
+  <!-- ============================================================
+       SCRIPTS
+       SAFE TO EDIT: visible messages and explanation text. For translated
+       text, change translations/*.json instead of the HTML.
+       DO NOT EDIT UNLESS YOU MEAN TO: element and quiz data tables,
+       id lists, route maps, storage keys, and service worker logic.
+       Home button logic is in initializeHomePage.
+       ============================================================ -->
   <script src="./learning-mini-lessons.js"></script>
   <script>
+    /* APP SCRIPT — READ BEFORE EDITING
+       Safe to edit: explanation text and messages inside functions.
+       Do not edit: storage keys (Chemicafe-*), tab ids in setPageTab,
+       pageRouteByTab, navigationSettingItems, or ids used by the HTML.
+       If you remove an element from the HTML, remove its entry here too. */
     const supportedLanguages=["en","es","zh-CN","zh-TW","fr","ko","ja"];
     let activeLanguage="en";
     const requestedPopoutTool=new URLSearchParams(window.location.search).get("popout");
@@ -19943,6 +20007,8 @@
       });
     }
 
+    /* NAVIGATION SETTINGS: item.elementId must match an element id in the HTML.
+       Remove an item from navigationSettingGroups if you remove its HTML element. */
     function renderNavigationVisibility() {
       navigationSettingItems.forEach(item=>{
         const element=document.getElementById(item.elementId);
@@ -21520,12 +21586,15 @@
       if(window.location.hash!==nextHash)history.pushState({chemicafeRoute:route},"",nextHash);
     }
 
+    /* HOME PAGE SWITCHING: adds or removes body class "home-mode". */
     function setHomeMode(enabled,{updateRoute=true}={}) {
       document.body.classList.toggle("home-mode",enabled);
       if(enabled&&updateRoute&&window.location.hash!=="#home")history.pushState({chemicafeRoute:"home"},"","#home");
       if(enabled)window.scrollTo(0,0);
     }
 
+    /* PAGE SWITCHING: the tab names below must match every <main id="...Page">
+       and every tab id. Do not rename entries without changing the HTML too. */
     function setPageTab(tab,{updateRoute=true}={}) {
       const requestedTab=document.getElementById(`${tab}Tab`);
       if(requestedTab?.classList.contains("study-level-filtered")) {
@@ -21646,6 +21715,8 @@
       }
     }
 
+    /* URL ROUTES: route names like "periodic-table" map to tab names.
+       Keep these routes in sync with pageRouteByTab and setPageTab. */
     function initializePageRouting() {
       const readRoute=()=>{
         const route=window.location.hash.slice(1);
@@ -23819,6 +23890,9 @@
       else if(!startsOnHome)showIfNewRelease();
     }
 
+    /* HOME START BUTTON: opens the periodic table, then the welcome dialog
+       for new visitors or the update dialog for returning visitors.
+       Keep id="startLearningButton" in the home page HTML. */
     function initializeHomePage() {
       const startButton=document.getElementById("startLearningButton");
       if(!startButton)return;
@@ -24967,7 +25041,11 @@
     localizationObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","placeholder","title","alt"]});
 
   </script>
+  <!-- 3D VIEWS: Three.js models. Edit colors and sizes only. Keep the module
+       import and error handling unless you are fixing a 3D bug. -->
   <script type="module">
+    // 3D VIEWS: safe to change colors and atom radii. Do not edit the loader
+    // or renderer unless you are fixing a 3D model bug.
     const modelContainers = [...document.querySelectorAll(".molecule-model")];
     const bohrModelContainer=document.getElementById("bohrModelStage");
     const ionModelContainer=document.getElementById("ionModel");

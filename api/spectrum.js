@@ -1,3 +1,8 @@
+/* ============================================================
+   SPECTRUM API — DO NOT EDIT for normal content changes
+   Serverless endpoint that sends spectrum data to the site.
+   Edit only if you are fixing the spectrum API.
+   ============================================================ */
 const {getSpectrum} = require("../spectrum-service");
 
 const allowedSpecies = /^[A-Z][a-z]? (I{1,3}|IV|VI{0,3}|IX|X(?:I{1,3}|V)?|[1-9][0-9]*)$/;

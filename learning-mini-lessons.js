@@ -1,5 +1,13 @@
 "use strict";
 
+/* ============================================================
+   MINI LESSONS DATA
+   SAFE TO EDIT: lesson titles, explanations, steps, examples, mistakes,
+   key terms, and questions inside lessonContent.
+   DO NOT EDIT: the lesson keys (such as "lab-safety" and "atoms"),
+   the data shape, or the code after lessonContent. The app reads them.
+   Keep the same structure: existing, modules, keyTerms, lesson.
+   ============================================================ */
 (function () {
   const lessonContent = {
     "lab-safety": {

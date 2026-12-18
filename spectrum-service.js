@@ -1,3 +1,8 @@
+/* ============================================================
+   SPECTRUM SERVICE — DO NOT EDIT for normal content changes
+   Fetches and cleans atomic spectrum data from outside data sources.
+   Edit only if you are fixing spectrum data or adding a data source.
+   ============================================================ */
 const atomicLineListRanges = [
   [0.05, 0.5],
   [0.5, 5],

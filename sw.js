@@ -1,6 +1,16 @@
+/* ============================================================
+   SERVICE WORKER — OFFLINE CACHE
+   SAFE TO EDIT: PRECACHE_NAME (increase the version number after you
+   change cached files), and PRECACHE_URLS (add a new file here if the
+   site needs it offline).
+   DO NOT EDIT: the install, activate, and fetch logic below unless you
+   are fixing an offline caching bug.
+   ============================================================ */
 const CACHE_PREFIX = "chemicafe-";
+// Bump this version (v30 -> v31) after you change cached files.
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v30`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
+// Files saved for offline use. Add new static files here.
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -18,6 +28,7 @@ const PRECACHE_URLS = [
   "./translations/zh-TW.json"
 ];
 
+// ---- DO NOT EDIT BELOW unless you are fixing offline caching. ----
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(PRECACHE_NAME)
