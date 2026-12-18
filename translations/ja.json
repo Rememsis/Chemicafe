@@ -4689,7 +4689,9 @@
     "home.feature2.title": "インタラクティブモデル",
     "home.feature2.desc": "原子や分子を 3D で回転できます。",
     "home.feature3.title": "レッスンとクイズ",
-    "home.feature3.desc": "ステップごとに学んで、理解度を確認できます。"
+    "home.feature3.desc": "ステップごとに学んで、理解度を確認できます。",
+    "home.feature4.title": "無料",
+    "home.feature4.desc": "すべての機能を無料で、広告なしで利用できます。"
 },
   "chema": {
     "terms": [

@@ -4689,7 +4689,9 @@
     "home.feature2.title": "Interactive models",
     "home.feature2.desc": "Rotate atoms and molecules in 3D.",
     "home.feature3.title": "Lessons and quizzes",
-    "home.feature3.desc": "Learn step by step and test what you know."
+    "home.feature3.desc": "Learn step by step and test what you know.",
+    "home.feature4.title": "Free",
+    "home.feature4.desc": "Access all features without any cost or ads."
 },
   "chema": {
     "terms": [
