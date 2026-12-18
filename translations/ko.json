@@ -4677,8 +4677,20 @@
     "support.popup.title": "제 활동을 후원해 주실 수 있나요?",
     "support.popup.description": "화학을 무료로 쉽게 배울 수 있도록 Chemicafe를 만들었습니다. 유용하게 이용하셨다면 선택적 기부로 사이트를 계속 개선하는 데 도움을 주실 수 있습니다. 부담 갖지 마세요. 함께 배워 주셔서 감사합니다.",
     "support.popup.later": "나중에 하기",
-    "site.metaDescription": "Chemicafe에서 주기율표와 대화형 원자·분자 모형을 탐구하고 화학 학습 자료를 확인하세요."
-  },
+    "site.metaDescription": "Chemicafe에서 주기율표와 대화형 원자·분자 모형을 탐구하고 화학 학습 자료를 확인하세요.",
+    "home.eyebrow": "Chemicafe에 오신 것을 환영합니다",
+    "home.titleLead": "화학을,",
+    "home.titleAccent": "더 쉽게.",
+    "home.description": "118가지 원소, 인터랙티브 모델, 이해하기 쉬운 레슨으로 화학을 배워 보세요.",
+    "home.start": "무료로 학습 시작하기",
+    "home.note": "계정이 필요 없습니다. 언제나 무료입니다.",
+    "home.feature1.title": "주기율표",
+    "home.feature1.desc": "118가지 원소를 살펴보고 어떻게 연결되는지 확인하세요.",
+    "home.feature2.title": "인터랙티브 모델",
+    "home.feature2.desc": "원자와 분자를 3D로 회전해 보세요.",
+    "home.feature3.title": "레슨과 퀴즈",
+    "home.feature3.desc": "단계별로 배우고 아는 내용을 확인하세요."
+},
   "chema": {
     "terms": [
       [

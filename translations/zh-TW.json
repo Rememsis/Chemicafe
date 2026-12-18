@@ -4677,8 +4677,20 @@
     "support.popup.title": "願意支援我的工作嗎？",
     "support.popup.description": "我建立 Chemicafe，是為了讓化學學習免費且更容易入門。如果它對你有幫助，自願捐款可以幫助我持續改進網站。完全沒有壓力，謝謝你和我一起學習。",
     "support.popup.later": "稍後再說",
-    "site.metaDescription": "使用 Chemicafe 探索元素週期表、互動式波耳模型與路易斯結構、分子形狀、化學鍵和化學課程。"
-  },
+    "site.metaDescription": "使用 Chemicafe 探索元素週期表、互動式波耳模型與路易斯結構、分子形狀、化學鍵和化學課程。",
+    "home.eyebrow": "歡迎來到 Chemicafe",
+    "home.titleLead": "化學，",
+    "home.titleAccent": "一目了然。",
+    "home.description": "探索全部 118 種元素、互動模型和課程，讓化學變得容易理解。",
+    "home.start": "免費開始學習",
+    "home.note": "無需帳號，始終免費。",
+    "home.feature1.title": "元素週期表",
+    "home.feature1.desc": "探索全部 118 種元素，了解它們的規律。",
+    "home.feature2.title": "互動模型",
+    "home.feature2.desc": "在 3D 中旋轉原子和分子。",
+    "home.feature3.title": "課程與測驗",
+    "home.feature3.desc": "一步步學習，檢驗你掌握的知識。"
+},
   "chema": {
     "terms": [
       [

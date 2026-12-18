@@ -4677,8 +4677,20 @@
     "support.popup.title": "愿意支持我的工作吗？",
     "support.popup.description": "我创建 Chemicafe，是为了让化学学习免费且更容易入门。如果它对你有帮助，自愿捐赠可以帮助我继续改进网站。完全没有压力，感谢你和我一起学习。",
     "support.popup.later": "稍后再说",
-    "site.metaDescription": "使用 Chemicafe 探索元素周期表、交互式玻尔模型与路易斯结构、分子形状、化学键和化学课程。"
-  },
+    "site.metaDescription": "使用 Chemicafe 探索元素周期表、交互式玻尔模型与路易斯结构、分子形状、化学键和化学课程。",
+    "home.eyebrow": "欢迎来到 Chemicafe",
+    "home.titleLead": "化学，",
+    "home.titleAccent": "一目了然。",
+    "home.description": "探索全部 118 种元素、互动模型和课程，让化学变得容易理解。",
+    "home.start": "免费开始学习",
+    "home.note": "无需账号，始终免费。",
+    "home.feature1.title": "元素周期表",
+    "home.feature1.desc": "探索全部 118 种元素，了解它们的规律。",
+    "home.feature2.title": "互动模型",
+    "home.feature2.desc": "在 3D 中旋转原子和分子。",
+    "home.feature3.title": "课程与测验",
+    "home.feature3.desc": "一步步学习，检验你掌握的知识。"
+},
   "chema": {
     "terms": [
       [

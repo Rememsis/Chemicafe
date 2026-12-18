@@ -4677,8 +4677,20 @@
     "support.popup.title": "Pourriez-vous soutenir mon travail ?",
     "support.popup.description": "J’ai créé Chemicafe pour rendre l’apprentissage de la chimie gratuit et accessible. Si le site vous a été utile, un don facultatif m’aide à continuer à l’améliorer. Aucune obligation : merci d’apprendre avec moi.",
     "support.popup.later": "Peut-être plus tard",
-    "site.metaDescription": "Explorez le tableau périodique, les modèles interactifs de Bohr et de Lewis, les formes moléculaires, les liaisons chimiques et les leçons de chimie avec Chemicafe."
-  },
+    "site.metaDescription": "Explorez le tableau périodique, les modèles interactifs de Bohr et de Lewis, les formes moléculaires, les liaisons chimiques et les leçons de chimie avec Chemicafe.",
+    "home.eyebrow": "Bienvenue sur Chemicafe",
+    "home.titleLead": "La chimie, rendue",
+    "home.titleAccent": "claire.",
+    "home.description": "Explorez les 118 éléments, des modèles interactifs et des leçons qui rendent la chimie facile à comprendre.",
+    "home.start": "Commencer à apprendre gratuitement",
+    "home.note": "Aucun compte requis. Toujours gratuit.",
+    "home.feature1.title": "Le tableau périodique",
+    "home.feature1.desc": "Explorez les 118 éléments et découvrez comment ils s'organisent.",
+    "home.feature2.title": "Modèles interactifs",
+    "home.feature2.desc": "Faites pivoter des atomes et des molécules en 3D.",
+    "home.feature3.title": "Leçons et quiz",
+    "home.feature3.desc": "Apprenez pas à pas et testez vos connaissances."
+},
   "chema": {
     "terms": [
       [

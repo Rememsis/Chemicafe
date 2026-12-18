@@ -4677,8 +4677,20 @@
     "support.popup.title": "Could you support my work?",
     "support.popup.description": "I made Chemicafe to make chemistry learning free and approachable. If you’ve found it useful, an optional donation helps me keep improving it. No pressure—thanks for learning with me.",
     "support.popup.later": "Maybe later",
-    "site.metaDescription": "Explore the periodic table, interactive Bohr models and Lewis diagrams, molecular shapes, chemical bonds, and chemistry lessons with Chemicafe."
-  },
+    "site.metaDescription": "Explore the periodic table, interactive Bohr models and Lewis diagrams, molecular shapes, chemical bonds, and chemistry lessons with Chemicafe.",
+    "home.eyebrow": "Welcome to Chemicafe",
+    "home.titleLead": "Chemistry, made",
+    "home.titleAccent": "clear.",
+    "home.description": "Explore all 118 elements, interactive models, and lessons that make chemistry easy to understand.",
+    "home.start": "Start Learning For Free",
+    "home.note": "No account needed. Always free.",
+    "home.feature1.title": "The periodic table",
+    "home.feature1.desc": "Explore all 118 elements and see how they fit together.",
+    "home.feature2.title": "Interactive models",
+    "home.feature2.desc": "Rotate atoms and molecules in 3D.",
+    "home.feature3.title": "Lessons and quizzes",
+    "home.feature3.desc": "Learn step by step and test what you know."
+},
   "chema": {
     "terms": [
       [

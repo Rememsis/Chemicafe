@@ -4677,8 +4677,20 @@
     "support.popup.title": "私の活動を応援していただけますか？",
     "support.popup.description": "化学を無料で親しみやすく学べるように、私はChemicafeを作りました。役に立ったと感じたら、任意の寄付でサイトの改善を応援していただけると嬉しいです。無理のない範囲で大丈夫です。一緒に学んでくれてありがとうございます。",
     "support.popup.later": "また今度",
-    "site.metaDescription": "Chemicafe で周期表、インタラクティブなボーア模型とルイス構造、分子の形、化学結合、化学レッスンを探索しましょう。"
-  },
+    "site.metaDescription": "Chemicafe で周期表、インタラクティブなボーア模型とルイス構造、分子の形、化学結合、化学レッスンを探索しましょう。",
+    "home.eyebrow": "Chemicafe へようこそ",
+    "home.titleLead": "化学を、",
+    "home.titleAccent": "わかりやすく。",
+    "home.description": "118 種類の元素、インタラクティブなモデル、わかりやすいレッスンで化学を学べます。",
+    "home.start": "無料で学習を始める",
+    "home.note": "アカウント不要。いつでも無料です。",
+    "home.feature1.title": "周期表",
+    "home.feature1.desc": "118 種類の元素を調べて、そのつながりを見てみましょう。",
+    "home.feature2.title": "インタラクティブモデル",
+    "home.feature2.desc": "原子や分子を 3D で回転できます。",
+    "home.feature3.title": "レッスンとクイズ",
+    "home.feature3.desc": "ステップごとに学んで、理解度を確認できます。"
+},
   "chema": {
     "terms": [
       [
