@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1eee4">
+  <meta name="theme-color" content="#f4efe3">
   <title>Chemicafe — A Full-On Chemistry Site</title>
   <meta name="description" content="Explore the periodic table, interactive Bohr models and Lewis diagrams, molecular shapes, chemical bonds, and chemistry lessons with Chemicafe.">
   <meta name="robots" content="index, follow">
@@ -6722,16 +6722,17 @@
     :root,
     :root[data-theme] {
       color-scheme: light;
-      --theme-page: #f1eee4;
+      --theme-page: #f4efe3;
       --page: var(--theme-page);
       --ink: #10151f;
-      --muted: #5b6575;
-      --line: #d7d1c2;
-      --surface: #fbfaf6;
+      --muted: #5a6372;
+      --line: #cbc4b4;
+      --surface: #fbf8f0;
       --surface-raised: #ffffff;
-      --accent: #2347ff;
+      --accent: #1f3cff;
       --accent-ink: #ffffff;
-      --accent-2: #d8f25f;
+      --accent-2: #d7f35a;
+      --accent-3: #ff5b35;
       --ambient-glow: transparent;
       --radius: 14px;
       --tile-text: #ffffff;
@@ -7599,6 +7600,428 @@
       .intro { display: block !important; }
     }
 
+    /* Bold editorial layer: dark nav dock, cobalt banner, animated hero */
+    body {
+      background:
+        var(--interface-background-overlay),
+        var(--interface-background-image),
+        radial-gradient(circle at 88% -4%, rgba(31, 60, 255, .13), transparent 34rem),
+        radial-gradient(circle at 0% 100%, rgba(255, 91, 53, .10), transparent 32rem),
+        radial-gradient(rgba(16, 21, 31, .15) 1.2px, transparent 1.3px),
+        var(--theme-page) !important;
+      background-attachment: fixed !important;
+      background-size: cover, cover, auto, auto, 22px 22px, auto !important;
+      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+    }
+    ::selection { background: var(--accent-3); color: var(--ink); }
+
+    .page-tabs {
+      background: var(--ink) !important;
+      border: 2px solid var(--ink) !important;
+      color: #d5d9e2 !important;
+    }
+    @media (min-width: 761px) {
+      .page-tabs { box-shadow: 6px 6px 0 var(--accent) !important; padding: 9px 10px !important; }
+      .page-tabs { scrollbar-color: #4a566c transparent !important; }
+      .page-tabs::-webkit-scrollbar-thumb { background: #4a566c !important; }
+    }
+    .page-tabs .nav-section + .nav-section { border-color: #323b4c !important; }
+    .page-tabs .nav-section-label { color: #98a4b8 !important; }
+    .page-tabs .page-tab { color: #c8cfdc !important; }
+    .page-tabs .page-tab::before { color: #8f9bb0 !important; }
+    .page-tabs .page-tab:hover {
+      color: #ffffff !important;
+      border-color: #3b475c !important;
+      background: #1e2635 !important;
+    }
+    .page-tabs .page-tab:hover::before { color: var(--accent-2) !important; }
+    .page-tabs .page-tab[aria-selected="true"] {
+      color: var(--ink) !important;
+      border-color: var(--accent-2) !important;
+      background: var(--accent-2) !important;
+    }
+    .page-tabs .page-tab[aria-selected="true"]::before { color: var(--ink) !important; }
+    .page-tabs .update-badge {
+      border: 1px solid var(--ink) !important;
+      color: var(--ink) !important;
+      background: var(--accent-3) !important;
+    }
+    .page-tabs .page-tab[aria-selected="true"] .update-badge {
+      color: var(--accent-2) !important;
+      background: var(--ink) !important;
+    }
+    .page-tabs .instagram-top-link {
+      border: 1px solid #3b475c !important;
+      color: #c8cfdc !important;
+      background: #1e2635 !important;
+    }
+    .page-tabs .instagram-top-link:hover,
+    .page-tabs .instagram-top-link:hover svg {
+      border-color: var(--accent-2) !important;
+      color: var(--ink) !important;
+      background: var(--accent-2) !important;
+    }
+
+    .topbar { border-bottom: 2px solid var(--ink) !important; background: var(--surface-raised) !important; }
+    .brand-mark { border: 1.5px solid var(--ink) !important; border-radius: 9px !important; }
+    .global-search-input { border: 1.5px solid var(--ink) !important; background: var(--surface-raised) !important; font-weight: 500; }
+    .global-search-input:focus, .search:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(31, 60, 255, .2) !important;
+    }
+    .language-select, .nav-toggle, .menu-button, .filter-select, .clear-button, .search, .popout-close {
+      border-color: var(--ink) !important;
+    }
+
+    h1, h1 em { font-weight: 900 !important; letter-spacing: -.055em !important; }
+    .eyebrow {
+      background: var(--accent-2) !important;
+      border: 1.5px solid var(--ink) !important;
+      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 9.5px !important;
+      letter-spacing: .15em !important;
+    }
+
+    .intro {
+      position: relative;
+      border: 2px solid var(--ink) !important;
+      border-left: 2px solid var(--ink) !important;
+      border-radius: 18px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 6px 6px 0 var(--line) !important;
+    }
+    #periodicPage > .intro {
+      border-color: var(--ink) !important;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(215, 243, 90, .24), transparent 18rem),
+        var(--accent) !important;
+      box-shadow: 7px 7px 0 var(--ink) !important;
+    }
+    #periodicPage > .intro::after {
+      display: block !important;
+      content: "";
+      position: absolute;
+      right: clamp(24px, 5vw, 72px);
+      top: 50%;
+      width: 150px;
+      height: 150px;
+      background: transparent !important;
+      border: 2px solid rgba(255, 255, 255, .2);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(255, 255, 255, .05), 0 0 0 58px rgba(255, 255, 255, .03);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    #periodicPage > .intro > * { position: relative; z-index: 1; }
+    #periodicPage > .intro h1 { color: #ffffff !important; font-size: clamp(46px, 5vw, 78px) !important; }
+    #periodicPage > .intro h1 em { color: var(--accent-2) !important; -webkit-text-fill-color: var(--accent-2) !important; }
+    #periodicPage > .intro .eyebrow { background: var(--accent-2) !important; color: var(--ink) !important; }
+    #periodicPage > .intro .intro-copy { color: rgba(255, 255, 255, .84) !important; }
+    #periodicPage > .intro .intro-aside {
+      background: var(--surface-raised) !important;
+      border: 2px solid var(--ink) !important;
+      box-shadow: 4px 4px 0 var(--ink) !important;
+      border-radius: 12px !important;
+    }
+    #periodicPage > .intro .stat { border-right-color: var(--line) !important; }
+    #periodicPage > .intro .stat strong { color: var(--ink) !important; }
+    #periodicPage > .intro .stat span { color: var(--muted) !important; }
+
+    .toolbar {
+      border: 2px solid var(--ink) !important;
+      border-radius: 14px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 5px 5px 0 var(--line) !important;
+    }
+    .table-shell {
+      border: 2px solid var(--ink) !important;
+      border-radius: 18px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 6px 6px 0 var(--accent-2) !important;
+    }
+    .legend-panel {
+      border: 1.5px solid var(--ink) !important;
+      border-radius: 16px !important;
+      box-shadow: 4px 4px 0 var(--line) !important;
+    }
+    .element {
+      border-radius: 10px !important;
+      border: 1.5px solid rgba(16, 21, 31, .45) !important;
+    }
+    .element:hover, .element:focus-visible {
+      box-shadow: 4px 4px 0 var(--ink) !important;
+      outline: 2px solid var(--accent) !important;
+    }
+    .display-mode { border: 1.5px solid var(--ink) !important; border-radius: 9px !important; }
+    .display-mode button { border-radius: 6px !important; }
+    .display-mode button[aria-pressed="true"] { background: var(--accent) !important; color: #ffffff !important; }
+
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) auto !important;
+      gap: clamp(24px, 4vw, 56px) !important;
+      padding: clamp(34px, 5vw, 66px) !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: 24px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 10px 10px 0 var(--ink) !important;
+    }
+    .home-hero h1 {
+      font-size: clamp(52px, 6.6vw, 100px) !important;
+      font-weight: 900 !important;
+      line-height: .88 !important;
+      letter-spacing: -.065em !important;
+    }
+    .home-copy {
+      max-width: 520px;
+      margin-top: 22px !important;
+      color: var(--muted) !important;
+      font-size: 16px !important;
+      line-height: 1.65 !important;
+    }
+    .home-actions { margin-top: 30px !important; gap: 16px !important; }
+    .home-start-button {
+      min-height: 58px !important;
+      padding: 0 32px !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: 10px !important;
+      color: var(--ink) !important;
+      background: var(--accent-3) !important;
+      box-shadow: 4px 4px 0 var(--ink) !important;
+      font-size: 16px !important;
+      font-weight: 800 !important;
+    }
+    .home-start-button:hover {
+      background: var(--accent-3) !important;
+      border-color: var(--ink) !important;
+      transform: translate(-1px, -1px) !important;
+      box-shadow: 5px 5px 0 var(--ink) !important;
+    }
+    .home-start-note { font-size: 9.5px !important; }
+
+    .home-art {
+      position: relative !important;
+      display: grid !important;
+      place-items: center !important;
+      width: clamp(270px, 27vw, 360px) !important;
+      aspect-ratio: 1 !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: 22px !important;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .22), transparent 40%),
+        var(--accent) !important;
+      box-shadow: 7px 7px 0 var(--accent-2) !important;
+      overflow: hidden !important;
+      isolation: isolate;
+    }
+    .home-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, .25) 1.2px, transparent 1.4px);
+      background-size: 16px 16px;
+      opacity: .55;
+      pointer-events: none;
+    }
+    .home-orbit {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, .42);
+      pointer-events: none;
+    }
+    .home-orbit-one { width: 74%; aspect-ratio: 1; animation: home-spin 28s linear infinite; }
+    .home-orbit-two { width: 96%; aspect-ratio: 1; border-style: solid; border-color: rgba(255, 255, 255, .16); animation: home-spin 44s linear infinite reverse; }
+    .home-art-core {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 42%;
+      aspect-ratio: 1;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      background: var(--surface-raised);
+      box-shadow: 6px 6px 0 var(--ink);
+      transform: rotate(-4deg);
+    }
+    .home-art-core img {
+      width: 74% !important;
+      height: auto !important;
+      border-radius: 14px !important;
+      box-shadow: none !important;
+    }
+    .home-chip {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: clamp(34px, 3.4vw, 46px);
+      aspect-ratio: 1;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      background: var(--surface-raised);
+      color: var(--ink);
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: clamp(11px, 1.15vw, 14px);
+      font-weight: 800;
+      box-shadow: 3px 3px 0 var(--ink);
+      animation: home-float 4.6s ease-in-out infinite;
+    }
+    .home-chip-h { top: 11%; left: 11%; background: var(--accent-2); transform: rotate(-8deg); }
+    .home-chip-o { top: 15%; right: 10%; background: var(--accent-3); transform: rotate(7deg); animation-delay: -1.2s; }
+    .home-chip-fe { bottom: 13%; left: 9%; background: var(--surface-raised); transform: rotate(5deg); animation-delay: -2.4s; }
+    .home-chip-au { bottom: 10%; right: 12%; background: var(--accent-2); transform: rotate(-6deg); animation-delay: -3.1s; }
+    @keyframes home-spin { to { transform: rotate(360deg); } }
+    @keyframes home-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+    @keyframes home-marquee { to { transform: translateX(-50%); } }
+
+    .home-symbol-strip {
+      margin-top: 22px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: var(--ink);
+      color: #f7f2e8;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 var(--accent);
+    }
+    .home-symbol-track {
+      display: flex;
+      width: max-content;
+      animation: home-marquee 38s linear infinite;
+    }
+    .home-symbol-group {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      padding: 11px 15px 11px 30px;
+    }
+    .home-symbol-group span {
+      color: #f7f2e8;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .home-symbol-group span:nth-child(4n+1) { color: var(--accent-2); }
+    .home-symbol-group span:nth-child(4n+3) { color: #ff8a6b; }
+
+    .home-feature-grid { gap: 20px !important; margin-top: 26px !important; }
+    .home-feature {
+      padding: 26px !important;
+      border: 1.5px solid var(--ink) !important;
+      border-radius: 18px !important;
+      background: var(--surface-raised) !important;
+      box-shadow: 4px 4px 0 rgba(16, 21, 31, .12) !important;
+    }
+    .home-feature:first-child {
+      border: 2px solid var(--ink) !important;
+      box-shadow: 6px 6px 0 var(--accent-3) !important;
+    }
+    .home-feature:not(:first-child) {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 140px !important;
+    }
+    .home-feature:not(:first-child):hover {
+      transform: translate(-2px, -2px) !important;
+      border-color: var(--ink) !important;
+      box-shadow: 6px 6px 0 var(--ink) !important;
+    }
+    .home-feature-icon {
+      width: 42px !important;
+      height: 42px !important;
+      margin-bottom: 16px !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: 10px !important;
+      background: var(--accent-2) !important;
+      color: var(--ink) !important;
+      box-shadow: 2px 2px 0 var(--ink) !important;
+    }
+    .home-feature h2 { color: var(--ink) !important; font-size: 19px !important; font-weight: 820 !important; letter-spacing: -.03em !important; }
+    .home-feature p { color: var(--muted) !important; font-size: 12.5px !important; line-height: 1.65 !important; }
+    .home-mini-table span { border-radius: 4px; border-width: 1.5px; }
+    .home-mini-table { grid-template-rows: repeat(4, 30px) !important; gap: 5px !important; }
+
+    .home-atom-visual {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      width: 96px;
+      height: 96px;
+      transform: translateY(-50%);
+    }
+    .home-atom-visual span {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 40%;
+      margin-top: -20%;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+    }
+    .home-atom-visual span:nth-child(2) { transform: rotate(60deg); border-color: var(--accent-3); }
+    .home-atom-visual span:nth-child(3) { transform: rotate(120deg); border-color: var(--ink); }
+    .home-atom-visual i {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 15px;
+      height: 15px;
+      margin: -7.5px 0 0 -7.5px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+    .home-lesson-bars {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      width: 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transform: translateY(-50%);
+    }
+    .home-lesson-bars span {
+      display: block;
+      height: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      background: var(--accent-2);
+    }
+    .home-lesson-bars span:nth-child(1) { width: 100%; background: var(--accent-2); }
+    .home-lesson-bars span:nth-child(2) { width: 76%; background: var(--accent); }
+    .home-lesson-bars span:nth-child(3) { width: 52%; background: var(--accent-3); }
+
+    @media (max-width: 900px) {
+      .home-art {
+        display: grid !important;
+        width: min(260px, 72vw) !important;
+        margin: 2px auto 0;
+      }
+      .home-hero { grid-template-columns: minmax(0, 1fr) !important; gap: 30px !important; }
+    }
+    @media (max-width: 760px) {
+      .home-hero { padding: 28px 20px 24px !important; box-shadow: 6px 6px 0 var(--ink) !important; }
+      .home-hero h1 { font-size: clamp(44px, 13.5vw, 64px) !important; }
+      .home-symbol-strip { margin-top: 16px; }
+      .home-feature-grid { gap: 16px !important; }
+      .home-feature { padding: 20px !important; }
+      .home-feature:not(:first-child) { padding-right: 118px !important; }
+      .home-atom-visual, .home-lesson-bars { width: 78px; right: 16px; }
+      .home-chip { width: 38px; font-size: 12px; }
+      #periodicPage > .intro::after { display: none !important; }
+      #periodicPage > .intro h1 { font-size: clamp(38px, 11.5vw, 54px) !important; }
+      .home-mini-table { grid-template-rows: repeat(4, 18px) !important; gap: 3px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-orbit, .home-chip, .home-symbol-track { animation: none !important; }
+    }
+
   </style>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W24Z5TSD"></script>
   <script>
@@ -7629,8 +8052,22 @@
           <span class="home-start-note" data-i18n="home.note">No account needed. Always free.</span>
         </div>
       </div>
-      <div class="home-art" aria-hidden="true"><img src="./logo.png" alt=""></div>
+      <div class="home-art" aria-hidden="true">
+        <span class="home-orbit home-orbit-one"></span>
+        <span class="home-orbit home-orbit-two"></span>
+        <div class="home-art-core"><img src="./logo.png" alt=""></div>
+        <span class="home-chip home-chip-h">H</span>
+        <span class="home-chip home-chip-o">O</span>
+        <span class="home-chip home-chip-fe">Fe</span>
+        <span class="home-chip home-chip-au">Au</span>
+      </div>
     </section>
+    <div class="home-symbol-strip" aria-hidden="true">
+      <div class="home-symbol-track">
+        <div class="home-symbol-group"><span>H</span><span>He</span><span>Li</span><span>Be</span><span>B</span><span>C</span><span>N</span><span>O</span><span>F</span><span>Ne</span><span>Na</span><span>Mg</span><span>Al</span><span>Si</span><span>P</span><span>S</span><span>Cl</span><span>Ar</span><span>K</span><span>Ca</span></div>
+        <div class="home-symbol-group"><span>H</span><span>He</span><span>Li</span><span>Be</span><span>B</span><span>C</span><span>N</span><span>O</span><span>F</span><span>Ne</span><span>Na</span><span>Mg</span><span>Al</span><span>Si</span><span>P</span><span>S</span><span>Cl</span><span>Ar</span><span>K</span><span>Ca</span></div>
+      </div>
+    </div>
     <section class="home-feature-grid">
       <article class="home-feature">
         <span class="home-feature-icon" aria-hidden="true">▦</span>
@@ -7642,11 +8079,13 @@
         <span class="home-feature-icon" aria-hidden="true">◎</span>
         <h2 data-i18n="home.feature2.title">Interactive models</h2>
         <p data-i18n="home.feature2.desc">Rotate atoms and molecules in 3D.</p>
+        <div class="home-atom-visual" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
       </article>
       <article class="home-feature">
         <span class="home-feature-icon" aria-hidden="true">▤</span>
         <h2 data-i18n="home.feature3.title">Lessons and quizzes</h2>
         <p data-i18n="home.feature3.desc">Learn step by step and test what you know.</p>
+        <div class="home-lesson-bars" aria-hidden="true"><span></span><span></span><span></span></div>
       </article>
     </section>
     </div>
