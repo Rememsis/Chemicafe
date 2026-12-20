@@ -6868,7 +6868,7 @@
 
     body.home-mode .home-feature-grid {
       display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
       gap: 0 !important;
       width: 100% !important;
       margin: 0 !important;
@@ -6877,7 +6877,7 @@
     body.home-mode .home-feature {
       position: relative;
       overflow: hidden;
-      padding: clamp(22px, 2.2vw, 34px) clamp(24px, 4vw, 64px) !important;
+      padding: clamp(20px, 1.8vw, 30px) clamp(16px, 1.5vw, 26px) !important;
       border: 0 !important;
       border-right: 1px solid var(--line) !important;
       border-radius: 0 !important;
@@ -6937,21 +6937,30 @@
     body.home-mode .home-feature h2 {
       margin: 0 !important;
       color: var(--ink) !important;
-      font-size: 15px !important;
+      font-size: clamp(13px, 1.05vw, 15px) !important;
       font-weight: 700 !important;
+      line-height: 1.3 !important;
       letter-spacing: -.02em !important;
+      overflow-wrap: anywhere;
     }
     body.home-mode .home-feature p {
       margin: 8px 0 0 !important;
       color: var(--muted) !important;
       font-size: 12px !important;
-      line-height: 1.65 !important;
+      line-height: 1.55 !important;
     }
 
+    @media (min-width: 1081px) and (max-width: 1279px) {
+      body.home-mode .home-feature-grid { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
+      body.home-mode .home-feature { grid-column: span 2; padding: clamp(20px, 2.2vw, 28px) clamp(16px, 2vw, 24px) !important; border-bottom: 1px solid var(--line) !important; }
+      body.home-mode .home-feature:nth-child(4) { border-right: 0 !important; }
+      body.home-mode .home-feature:nth-child(7) { grid-column: span 4; border-right: 0 !important; border-bottom: 0 !important; }
+    }
     @media (min-width: 761px) and (max-width: 1080px) {
       body.home-mode .home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-      body.home-mode .home-feature:nth-child(2) { border-right: 0 !important; }
-      body.home-mode .home-feature:nth-child(-n+2) { border-bottom: 1px solid var(--line) !important; }
+      body.home-mode .home-feature { padding: clamp(22px, 3vw, 32px) clamp(20px, 4vw, 44px) !important; border-bottom: 1px solid var(--line) !important; }
+      body.home-mode .home-feature:nth-child(2n) { border-right: 0 !important; }
+      body.home-mode .home-feature:nth-child(7) { grid-column: 1 / -1; border-right: 0 !important; border-bottom: 0 !important; }
     }
     @media (max-width: 900px) {
       body.home-mode .home-screen-inner { min-height: 0; }
@@ -6968,37 +6977,22 @@
       body.home-mode .home-art { max-width: 200px !important; border-radius: 24px !important; }
       body.home-mode .home-art-chip { min-width: 38px; height: 38px; padding: 0 8px; border-radius: 11px; font-size: 11px; }
       body.home-mode .home-feature-grid {
-        display: flex !important;
-        flex-direction: row !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0 !important;
         width: 100% !important;
-        overflow-x: auto !important;
-        overflow-y: hidden !important;
-        scroll-snap-type: x mandatory !important;
-        overscroll-behavior-x: contain;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
-      }
-      body.home-mode .home-feature-grid::-webkit-scrollbar { height: 4px; display: block; }
-      body.home-mode .home-feature-grid::-webkit-scrollbar-track { background: transparent; }
-      body.home-mode .home-feature-grid::-webkit-scrollbar-thumb {
-        border: 0;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 45%, transparent);
       }
       body.home-mode .home-feature {
-        flex: 0 0 100% !important;
-        width: 100% !important;
-        min-width: 100% !important;
-        padding: 26px 20px 30px !important;
-        border-right: 0 !important;
+        grid-column: auto;
+        padding: 20px 16px 22px !important;
+        border-right: 1px solid var(--line) !important;
         border-bottom: 1px solid var(--line) !important;
-        border-radius: 0 !important;
-        scroll-snap-align: start !important;
-        scroll-snap-stop: always;
       }
-      body.home-mode .home-feature:last-child { border-bottom: 0 !important; }
-      body.home-mode .home-feature::after { top: 26px; right: 20px; }
+      body.home-mode .home-feature:nth-child(2n) { border-right: 0 !important; }
+      body.home-mode .home-feature:nth-child(7) { grid-column: 1 / -1; border-right: 0 !important; border-bottom: 0 !important; padding: 22px 20px !important; }
+      body.home-mode .home-feature-icon { width: 38px !important; height: 38px !important; margin-bottom: 14px; font-size: 16px !important; }
+      body.home-mode .home-feature::after { top: 20px; right: 16px; }
+      body.home-mode .home-feature:nth-child(7)::after { right: 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .home-art-ring, .home-art-chip { animation: none !important; }
@@ -7078,7 +7072,7 @@
       <article class="home-feature">
         <span class="home-feature-icon" aria-hidden="true">✓</span>
         <h2 data-i18n="home.feature7.title">Easy to memorize</h2>
-        <p data-i18n="home.feature7.desc">With out bite-sized lessons and quizzes.</p>
+        <p data-i18n="home.feature7.desc">With our bite-sized lessons and quizzes.</p>
       </article>
     </section>
     </div>
@@ -20291,7 +20285,7 @@
       if(value.lessonChallenges.version!==1)throw new Error("Quiz results use an unsupported format.");
       const challengeCompleted=validateSaveCodeCompletions(value.lessonChallenges.completed,challengeBanks,"Quiz results");
       const challengeRun=validateSaveCodeRun(value.lessonChallenges.run,challengeBanks,challengeCompleted,"Quiz");
-      assertSaveCodeObject(value.displaySettings,"Display settings",["theme","background","textScale","elementScale","modelScale","glass","jiggle","jiggleIntensity","glassTransparency","reduceLag","reduceMotion","interfaceTintColor","interfaceTintStrength"]);
+      assertSaveCodeObject(value.displaySettings,"Display settings",["theme","background","textScale","elementScale","modelScale","glass","jiggle","jiggleIntensity","glassTransparency","reduceLag","reduceMotion","interfaceTintColor","interfaceTintStrength","temperatureUnit","energyUnit","pressureUnit","concentrationUnit","molarMassUnit"]);
       const settings=value.displaySettings;
       if(!Object.hasOwn(displayThemes,settings.theme)||typeof settings.background!=="string"||!/^#[\da-f]{6}$/i.test(settings.background)
         ||!Number.isFinite(settings.textScale)||settings.textScale<.85||settings.textScale>1.25
@@ -20302,7 +20296,12 @@
         ||("interfaceTintColor" in settings&&(typeof settings.interfaceTintColor!=="string"||!/^#[\da-f]{6}$/i.test(settings.interfaceTintColor)))
         ||("interfaceTintStrength" in settings&&(!Number.isFinite(settings.interfaceTintStrength)||settings.interfaceTintStrength<0||settings.interfaceTintStrength>80))
         ||("reduceLag" in settings&&typeof settings.reduceLag!=="boolean")
-        ||("reduceMotion" in settings&&typeof settings.reduceMotion!=="boolean")) {
+        ||("reduceMotion" in settings&&typeof settings.reduceMotion!=="boolean")
+        ||("temperatureUnit" in settings&&!["C","F","K"].includes(settings.temperatureUnit))
+        ||("energyUnit" in settings&&!["kJmol","kcalmol","Jmol"].includes(settings.energyUnit))
+        ||("pressureUnit" in settings&&!["atm","kPa","mmHg"].includes(settings.pressureUnit))
+        ||("concentrationUnit" in settings&&!["molL","mmolL"].includes(settings.concentrationUnit))
+        ||("molarMassUnit" in settings&&!["gmol","kgmol"].includes(settings.molarMassUnit))) {
         throw new Error("Display settings are invalid.");
       }
       if(!supportedLanguages.includes(value.language))throw new Error("The save code language is invalid.");
@@ -20328,7 +20327,12 @@
           reduceLag:settings.reduceLag===true||(settings.reduceLag===undefined&&settings.reduceMotion===true),
           glassTransparency:settings.glassTransparency??defaultDisplaySettings.glassTransparency,
           interfaceTintColor:settings.interfaceTintColor??defaultDisplaySettings.interfaceTintColor,
-          interfaceTintStrength:settings.interfaceTintStrength??defaultDisplaySettings.interfaceTintStrength
+          interfaceTintStrength:settings.interfaceTintStrength??defaultDisplaySettings.interfaceTintStrength,
+          temperatureUnit:settings.temperatureUnit??defaultDisplaySettings.temperatureUnit,
+          energyUnit:settings.energyUnit??defaultDisplaySettings.energyUnit,
+          pressureUnit:settings.pressureUnit??defaultDisplaySettings.pressureUnit,
+          concentrationUnit:settings.concentrationUnit??defaultDisplaySettings.concentrationUnit,
+          molarMassUnit:settings.molarMassUnit??defaultDisplaySettings.molarMassUnit
         },
         language:value.language,
         quizDifficulty:savedQuizDifficulty,
@@ -20401,6 +20405,14 @@
     }
 
     async function restoreSaveCode(payload) {
+      if(payload.language!=="en") {
+        try {
+          await Promise.all([loadTranslationCatalog("en"),loadTranslationCatalog(payload.language)]);
+        } catch(error) {
+          console.error("Could not load the selected language:",error);
+          throw new Error("The selected language could not be loaded.");
+        }
+      }
       const updates=[
         [learningStorageKey,JSON.stringify(payload.learningProgress)],
         [lessonChallengeStorageKey,JSON.stringify(payload.lessonChallenges)],
@@ -20453,7 +20465,7 @@
       document.getElementById("learningQuestionCard").hidden=false;
       document.getElementById("learningComplete").hidden=true;
       applyDisplaySettings();
-      await setLanguage(payload.language,false);
+      await setLanguage(payload.language,true);
       applyNavigationSettings();
       applyStudyContentSelection({persist:false});
       applyHeaderSettings();
@@ -23530,6 +23542,13 @@
       languageSelect.value=activeLanguage;
       document.getElementById("welcomeLanguageSelect").value=activeLanguage;
       document.documentElement.lang=activeLanguage==="zh-CN"?"zh-Hans":activeLanguage==="zh-TW"?"zh-Hant":activeLanguage;
+      if(persist) {
+        try {
+          localStorage.setItem(languageStorageKey,activeLanguage);
+        } catch(error) {
+          console.error("Could not save the selected language:",error);
+        }
+      }
 
       renderBuilder();
       localizeSubtree(document.body);
@@ -23553,13 +23572,6 @@
       renderFlashcardTopics();
       renderFlashcardView();
       if(!document.getElementById("learningQuiz").hidden&&activeLearningLesson)renderLearningQuestion();
-      if(persist) {
-        try {
-          localStorage.setItem(languageStorageKey,activeLanguage);
-        } catch(error) {
-          console.error("Could not save the selected language:",error);
-        }
-      }
     }
 
     function initializeContactNudge() {

@@ -4688,10 +4688,16 @@
     "home.feature1.desc": "探索全部 118 種元素，了解它們的規律。",
     "home.feature2.title": "互動模型",
     "home.feature2.desc": "在 3D 中旋轉原子和分子。",
-    "home.feature3.title": "課程與測驗",
-    "home.feature3.desc": "一步步學習，檢驗你掌握的知識。",
-    "home.feature4.title": "免費",
-    "home.feature4.desc": "無需任何費用，也沒有廣告，即可使用全部功能。"
+    "home.feature3.title": "超過 15 種工具和課程",
+    "home.feature3.desc": "探索豐富的互動工具和課程，提升你的學習體驗。",
+    "home.feature4.title": "考試備戰",
+    "home.feature4.desc": "用符合課程標準的工具，為化學考試做好準備。",
+    "home.feature5.title": "課程與測驗",
+    "home.feature5.desc": "一步步學習，檢驗你掌握的知識。",
+    "home.feature6.title": "免費",
+    "home.feature6.desc": "無需任何費用，也沒有廣告，即可使用全部功能。",
+    "home.feature7.title": "易於記憶",
+    "home.feature7.desc": "透過簡短有趣的課程和測驗輕鬆記憶。"
 },
   "chema": {
     "terms": [

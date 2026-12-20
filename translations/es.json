@@ -4688,10 +4688,16 @@
     "home.feature1.desc": "Explora los 118 elementos y descubre cómo encajan entre sí.",
     "home.feature2.title": "Modelos interactivos",
     "home.feature2.desc": "Gira átomos y moléculas en 3D.",
-    "home.feature3.title": "Lecciones y cuestionarios",
-    "home.feature3.desc": "Aprende paso a paso y pon a prueba lo que sabes.",
-    "home.feature4.title": "Gratis",
-    "home.feature4.desc": "Accede a todas las funciones sin ningún coste ni anuncios."
+    "home.feature3.title": "Más de 15 herramientas y lecciones por explorar",
+    "home.feature3.desc": "Descubre una gran variedad de herramientas interactivas y lecciones diseñadas para mejorar tu experiencia de aprendizaje.",
+    "home.feature4.title": "Prepárate",
+    "home.feature4.desc": "Prepárate para tus exámenes de química con herramientas que se ajustan al plan de estudios.",
+    "home.feature5.title": "Lecciones y cuestionarios",
+    "home.feature5.desc": "Aprende paso a paso y pon a prueba lo que sabes.",
+    "home.feature6.title": "Gratis",
+    "home.feature6.desc": "Accede a todas las funciones sin ningún coste ni anuncios.",
+    "home.feature7.title": "Fácil de memorizar",
+    "home.feature7.desc": "Con nuestras lecciones y cuestionarios breves."
 },
   "chema": {
     "terms": [

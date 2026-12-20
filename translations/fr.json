@@ -4688,10 +4688,16 @@
     "home.feature1.desc": "Explorez les 118 éléments et découvrez comment ils s'organisent.",
     "home.feature2.title": "Modèles interactifs",
     "home.feature2.desc": "Faites pivoter des atomes et des molécules en 3D.",
-    "home.feature3.title": "Leçons et quiz",
-    "home.feature3.desc": "Apprenez pas à pas et testez vos connaissances.",
-    "home.feature4.title": "Gratuit",
-    "home.feature4.desc": "Accédez à toutes les fonctionnalités sans aucun coût ni publicité."
+    "home.feature3.title": "Plus de 15 outils et leçons à explorer",
+    "home.feature3.desc": "Découvrez une multitude d'outils interactifs et de leçons conçus pour enrichir votre apprentissage.",
+    "home.feature4.title": "Préparation",
+    "home.feature4.desc": "Préparez vos examens de chimie avec des outils adaptés au programme.",
+    "home.feature5.title": "Leçons et quiz",
+    "home.feature5.desc": "Apprenez pas à pas et testez vos connaissances.",
+    "home.feature6.title": "Gratuit",
+    "home.feature6.desc": "Accédez à toutes les fonctionnalités sans aucun coût ni publicité.",
+    "home.feature7.title": "Facile à mémoriser",
+    "home.feature7.desc": "Avec nos leçons et quiz courts."
 },
   "chema": {
     "terms": [

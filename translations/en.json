@@ -4688,10 +4688,16 @@
     "home.feature1.desc": "Explore all 118 elements and see how they fit together.",
     "home.feature2.title": "Interactive models",
     "home.feature2.desc": "Rotate atoms and molecules in 3D.",
-    "home.feature3.title": "Lessons and quizzes",
-    "home.feature3.desc": "Learn step by step and test what you know.",
-    "home.feature4.title": "Free",
-    "home.feature4.desc": "Access all features without any cost or ads."
+    "home.feature3.title": "More than 15 Tools and Lessons to explore",
+    "home.feature3.desc": "Discover a wealth of interactive tools and lessons designed to enhance your learning experience.",
+    "home.feature4.title": "Prep",
+    "home.feature4.desc": "Get ready for your chemistry exams with tools that fit the curriculum.",
+    "home.feature5.title": "Lessons and quizzes",
+    "home.feature5.desc": "Learn step by step and test what you know.",
+    "home.feature6.title": "Free",
+    "home.feature6.desc": "Access all features without any cost or ads.",
+    "home.feature7.title": "Easy to memorize",
+    "home.feature7.desc": "With our bite-sized lessons and quizzes."
 },
   "chema": {
     "terms": [

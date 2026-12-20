@@ -4688,10 +4688,16 @@
     "home.feature1.desc": "118 種類の元素を調べて、そのつながりを見てみましょう。",
     "home.feature2.title": "インタラクティブモデル",
     "home.feature2.desc": "原子や分子を 3D で回転できます。",
-    "home.feature3.title": "レッスンとクイズ",
-    "home.feature3.desc": "ステップごとに学んで、理解度を確認できます。",
-    "home.feature4.title": "無料",
-    "home.feature4.desc": "すべての機能を無料で、広告なしで利用できます。"
+    "home.feature3.title": "15 以上のツールとレッスン",
+    "home.feature3.desc": "学びを深めるためのインタラクティブなツールとレッスンを豊富に用意しています。",
+    "home.feature4.title": "試験対策",
+    "home.feature4.desc": "カリキュラムに合ったツールで、化学の試験に備えましょう。",
+    "home.feature5.title": "レッスンとクイズ",
+    "home.feature5.desc": "ステップごとに学んで、理解度を確認できます。",
+    "home.feature6.title": "無料",
+    "home.feature6.desc": "すべての機能を無料で、広告なしで利用できます。",
+    "home.feature7.title": "覚えやすい",
+    "home.feature7.desc": "短いレッスンとクイズで学べます。"
 },
   "chema": {
     "terms": [
