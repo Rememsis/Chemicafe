@@ -3,19 +3,25 @@
    SAFE TO EDIT: PRECACHE_NAME (increase the version number after you
    change cached files), and PRECACHE_URLS (add a new file here if the
    site needs it offline).
+   The install and fetch logic always asks for a fresh copy when online,
+   so users get new files after an update.
    DO NOT EDIT: the install, activate, and fetch logic below unless you
    are fixing an offline caching bug.
    ============================================================ */
 const CACHE_PREFIX = "chemicafe-";
 // Bump this version (v30 -> v31) after you change cached files.
-const PRECACHE_NAME = `${CACHE_PREFIX}precache-v31`;
+const PRECACHE_NAME = `${CACHE_PREFIX}precache-v43`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
 // Files saved for offline use. Add new static files here.
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./chemicafe.css",
+  "./chemicafe-app.js",
+  "./chemicafe-3d.js",
   "./learning-mini-lessons.js",
   "./logo.png",
+  "./IMG_5863-home.jpg",
   "./manifest.webmanifest",
   "./vendor/three.module.js",
   "./vendor/three.core.js",
@@ -32,7 +38,11 @@ const PRECACHE_URLS = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(PRECACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(cache => Promise.all(PRECACHE_URLS.map(url =>
+        fetch(new Request(url, { cache: "reload" })).then(response => {
+          if (!response.ok) throw new Error(`Could not cache ${url}: HTTP ${response.status}`);
+          return cache.put(url, response);
+        }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -60,7 +70,7 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     const indexURL = new URL("./index.html", self.registration.scope).href;
     event.respondWith(
-      fetch(request).then(response => {
+      fetch(requestURL.href, { cache: "no-cache", credentials: "same-origin" }).then(response => {
         if (!response.ok) {
           return caches.open(PRECACHE_NAME).then(cache => cache.match(indexURL)).then(cached => cached || response);
         }
@@ -78,7 +88,7 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    fetch(request).then(response => {
+    fetch(new Request(request, { cache: "no-cache" })).then(response => {
       if (response.ok &&
           (!response.url || new URL(response.url).origin === scopeURL.origin) &&
           !/\bno-store\b/i.test(response.headers.get("Cache-Control") || "")) {
