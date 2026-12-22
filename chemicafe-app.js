@@ -6509,6 +6509,63 @@
       thermochemistry:"Use q = mcΔT with ΔT = final temperature − initial temperature; rate is a separate idea."
     };
 
+    /* READ-ALOUD LESSONS: safe to change the voice language map. Do not edit the
+       start/stop logic unless a browser reads the wrong text or does not stop. */
+    const speechLanguageBySiteLanguage={en:"en-US",es:"es-ES",fr:"fr-FR",ja:"ja-JP",ko:"ko-KR","zh-CN":"zh-CN","zh-TW":"zh-TW"};
+    let activeSpeechButton=null;
+    let pendingSpeechTimer=null;
+
+    function stopLessonSpeech() {
+      if(pendingSpeechTimer!==null) {
+        window.clearTimeout(pendingSpeechTimer);
+        pendingSpeechTimer=null;
+      }
+      if("speechSynthesis" in window)window.speechSynthesis.cancel();
+      if(activeSpeechButton) {
+        activeSpeechButton.textContent=translateValue("Listen");
+        activeSpeechButton.setAttribute("aria-pressed","false");
+        activeSpeechButton=null;
+      }
+    }
+
+    function toggleLessonSpeech(button) {
+      const synth=window.speechSynthesis;
+      if(!synth)return;
+      const wasSpeaking=activeSpeechButton===button;
+      stopLessonSpeech();
+      if(wasSpeaking)return;
+      const card=button.closest(".study-lesson-card");
+      if(!card)return;
+      const copy=card.cloneNode(true);
+      copy.querySelectorAll(".lesson-card-actions").forEach(actions=>actions.remove());
+      const text=copy.textContent.replace(/\s+/g," ").trim();
+      if(!text)return;
+      const utterance=new SpeechSynthesisUtterance(text);
+      utterance.lang=speechLanguageBySiteLanguage[activeLanguage]||"en-US";
+      const voices=synth.getVoices?synth.getVoices():[];
+      const exactVoice=voices.find(voice=>voice.lang?.toLowerCase()===utterance.lang.toLowerCase());
+      const baseLanguage=utterance.lang.toLowerCase().split("-")[0];
+      const voice=exactVoice||voices.find(item=>item.lang?.toLowerCase().split("-")[0]===baseLanguage);
+      if(voice)utterance.voice=voice;
+      const finish=()=>{
+        if(activeSpeechButton!==button)return;
+        activeSpeechButton=null;
+        button.textContent=translateValue("Listen");
+        button.setAttribute("aria-pressed","false");
+      };
+      utterance.addEventListener("end",finish);
+      utterance.addEventListener("error",finish);
+      activeSpeechButton=button;
+      button.textContent=translateValue("Stop");
+      button.setAttribute("aria-pressed","true");
+      pendingSpeechTimer=window.setTimeout(()=>{
+        pendingSpeechTimer=null;
+        if(activeSpeechButton===button)synth.speak(utterance);
+      },60);
+    }
+
+    window.addEventListener("pagehide",stopLessonSpeech);
+
     function renderStudyLessonEnrichment() {
       const enrichment=window.chemicafeStudyLessonEnrichment;
       if(!enrichment)return;
@@ -6582,6 +6639,19 @@
         if(studyLessonMinimumLevels[item.id]==="college")appendStudyLevelBadge(card.querySelector("h3"));
         quizButton.textContent=`${translateValue("Quiz")} ${number} · ${translateValue("Practice this topic")}`;
         quizButton.dataset.quizNumber=number;
+        const actions=card.querySelector(".lesson-card-actions");
+        if(actions&&"speechSynthesis" in window) {
+          let listenButton=card.querySelector(".lesson-listen-button");
+          if(!listenButton) {
+            listenButton=document.createElement("button");
+            listenButton.type="button";
+            listenButton.className="lesson-card-link lesson-listen-button";
+            listenButton.dataset.listenLesson=item.id;
+            listenButton.setAttribute("aria-pressed","false");
+            actions.prepend(listenButton);
+          }
+          if(activeSpeechButton!==listenButton)listenButton.textContent=translateValue("Listen");
+        }
         grid.append(card);
       });
     }
@@ -7272,6 +7342,8 @@
     const lessonChallengeStorageKey = "Chemicafe-lesson-challenges-v1";
     const studyStreakStorageKey = "Chemicafe-study-streak-v1";
     const missedQuestionStorageKey = "Chemicafe-missed-questions-v1";
+    const reviewScheduleStorageKey = "Chemicafe-review-schedule-v1";
+    const reviewStepGaps=[1,3,7];
     const dailyPuzzleStorageKey = "Chemicafe-daily-puzzle-v1";
     const quizDifficultyStorageKey = "Chemicafe-quiz-difficulty-v1";
     const lessonChallengeQuestionCount = 10;
@@ -7279,6 +7351,7 @@
     let activeLearningUnitId=null;
     let lessonChallengeState = {completed:{},run:null};
     let missedQuestionRefs=[];
+    let reviewSchedule={};
     let dailyPuzzleState={date:null,clueIndex:0,completed:false,solved:false};
     let studyStreakState = {current:0,longest:0,lastStudyDate:null};
     let activeLearningLesson = null;
@@ -7592,15 +7665,19 @@
       }
     }
 
+    function isCustomQuizMode(mode=activeQuizMode) {
+      return mode==="custom"||mode==="retry"||mode==="review";
+    }
+
     function getActiveQuizRun() {
       if(activeQuizMode==="lesson")return lessonChallengeState.run;
-      if(activeQuizMode==="custom"||activeQuizMode==="retry")return customQuizRun;
+      if(isCustomQuizMode())return customQuizRun;
       return learningState.run;
     }
 
     function getActiveQuestionReference(index=getActiveQuizRun()?.questionIndex) {
       if(!Number.isInteger(index))return null;
-      if(activeQuizMode==="custom"||activeQuizMode==="retry")return activeQuizRefs[index]||null;
+      if(isCustomQuizMode())return activeQuizRefs[index]||null;
       const run=getActiveQuizRun();
       if(!run?.questionIndexes)return null;
       return {
@@ -7729,6 +7806,7 @@
         button.textContent=translateValue(`Retry missed questions (${count})`);
         button.dataset.origin=origin;
       });
+      updateReviewButtons();
     }
 
     function rememberMissedQuestion(reference,missed) {
@@ -7738,6 +7816,108 @@
       if(missed&&!exists)missedQuestionRefs.push(reference);
       if(!missed&&exists)missedQuestionRefs=missedQuestionRefs.filter(item=>`${item.bank}:${item.lessonId}:${item.index}`!==key);
       if(missed!==exists)saveMissedQuestionRefs();
+    }
+
+    function reviewScheduleKey(reference) {
+      return `${reference.bank}:${reference.lessonId}:${reference.index}`;
+    }
+
+    function reviewReferenceFromKey(key) {
+      const match=String(key).match(/^(learning|challenge):([a-z0-9-]+):(0|[1-9]\d*)$/);
+      if(!match)return null;
+      return {bank:match[1],lessonId:match[2],index:Number(match[3])};
+    }
+
+    function addLocalStudyDays(dateKey,days) {
+      const [year,month,day]=dateKey.split("-").map(Number);
+      return getLocalStudyDate(new Date(year,month-1,day+days));
+    }
+
+    function validateReviewSchedule(value) {
+      if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Review schedule is invalid.");
+      const entries=Object.entries(value);
+      if(entries.length>1000)throw new Error("Review schedule contains too many entries.");
+      const clean={};
+      entries.forEach(([key,entry])=>{
+        const reference=reviewReferenceFromKey(key);
+        if(!reference||!questionFromReference(reference))return;
+        if(!entry||typeof entry!=="object"||Array.isArray(entry))return;
+        if(!Number.isInteger(entry.step)||entry.step<0||entry.step>reviewStepGaps.length)return;
+        if(!isValidStudyDate(entry.due))return;
+        clean[key]={step:entry.step,due:entry.due};
+      });
+      return clean;
+    }
+
+    function saveReviewSchedule() {
+      try {
+        localStorage.setItem(reviewScheduleStorageKey,JSON.stringify(reviewSchedule));
+      } catch(error) {
+        console.error("Could not save the review schedule in this browser.",error);
+      }
+      updateReviewButtons();
+    }
+
+    function loadReviewSchedule() {
+      try {
+        const stored=localStorage.getItem(reviewScheduleStorageKey);
+        if(stored)reviewSchedule=validateReviewSchedule(JSON.parse(stored));
+      } catch(error) {
+        console.error("Could not load the saved review schedule; starting a new review list.",error);
+        reviewSchedule={};
+      }
+      updateReviewButtons();
+    }
+
+    function recordReviewAnswer(reference,missed) {
+      if(!reference)return;
+      const key=reviewScheduleKey(reference);
+      const existing=reviewSchedule[key];
+      if(missed) {
+        reviewSchedule[key]={step:0,due:getLocalStudyDate()};
+        saveReviewSchedule();
+        return;
+      }
+      if(!existing)return;
+      if(existing.step>=reviewStepGaps.length) {
+        delete reviewSchedule[key];
+      } else {
+        const nextStep=existing.step+1;
+        reviewSchedule[key]={step:nextStep,due:addLocalStudyDays(getLocalStudyDate(),reviewStepGaps[nextStep-1])};
+      }
+      saveReviewSchedule();
+    }
+
+    function getDueReviewRefs() {
+      const today=getLocalStudyDate();
+      return Object.entries(reviewSchedule)
+        .filter(([,entry])=>entry.due<=today)
+        .map(([key])=>reviewReferenceFromKey(key))
+        .filter(reference=>reference&&isQuizReferenceAllowed(reference));
+    }
+
+    function updateReviewButtons() {
+      const count=getDueReviewRefs().length;
+      const card=document.getElementById("reviewTodayCard");
+      if(card)card.hidden=count===0;
+      const countLabel=document.getElementById("reviewDueCount");
+      if(countLabel)countLabel.textContent=count===0?"":translateMessage("review.dueCount","{count} due today",{count});
+      ["startReviewToday","reviewTodayFromPath"].forEach(id=>{
+        const button=document.getElementById(id);
+        if(!button)return;
+        button.hidden=count===0;
+        button.textContent=translateValue("Start review");
+      });
+    }
+
+    function startReviewToday() {
+      const due=getDueReviewRefs();
+      if(due.length===0) {
+        updateReviewButtons();
+        return;
+      }
+      setPageTab("learning");
+      startCustomQuestionRun(due,"review","lessons");
     }
 
     function saveActiveQuizRun() {
@@ -8075,8 +8255,9 @@
       selectedCustomTopicIds=new Set([...(selectedCustomTopicIds||[]),...selected]);
       const count=Number(document.getElementById("customQuizCount").value);
       const available=currentLevelQuestionRefs(selected).length;
-      document.getElementById("buildCustomQuiz").disabled=selected.length===0
-        ||selected.length<2||selected.length>count||!Number.isInteger(count)||count<15||count>25||available<count;
+      const canBuildQuiz=selected.length>=2&&selected.length<=count&&Number.isInteger(count)&&count>=15&&count<=25&&available>=count;
+      document.getElementById("buildCustomQuiz").disabled=!canBuildQuiz;
+      document.getElementById("printCustomWorksheet").disabled=!canBuildQuiz;
       if(pendingCustomQuizRefs&&pendingCustomQuizRefs.length!==count)pendingCustomQuizRefs=null;
       document.getElementById("startCustomQuiz").disabled=!pendingCustomQuizRefs;
       document.getElementById("copyCustomQuizLink").disabled=!pendingCustomQuizRefs;
@@ -8089,6 +8270,75 @@
         :available<count
           ?translateMessage("learning.customQuiz.tooFew","These topics have {available} questions for your quiz difficulty; choose more topics or a shorter test.",{available})
           :translateMessage("learning.customQuiz.available","{available} questions available at this quiz difficulty across {topics} topics.",{available,topics:selected.length});
+    }
+
+    /* PRINTABLE WORKSHEET: safe to edit the sheet text and layout in the print CSS.
+       Do not edit the question lookup unless worksheet questions print wrong. */
+    function initializeCustomQuizWorksheet() {
+      const sheet=document.createElement("section");
+      sheet.id="worksheetPrintSheet";
+      sheet.setAttribute("aria-hidden","true");
+      document.body.append(sheet);
+      document.getElementById("printCustomWorksheet").addEventListener("click",()=>{
+        const status=document.getElementById("customQuizStatus");
+        const grid=document.getElementById("customQuizTopicGrid");
+        try {
+          const topicIds=[...grid.querySelectorAll("input:checked")].map(input=>input.value);
+          const count=Number(document.getElementById("customQuizCount").value);
+          const references=pendingCustomQuizRefs||selectCustomQuizReferences(topicIds,count);
+          sheet.replaceChildren();
+          const title=document.createElement("h1");
+          title.textContent=translateValue("Chemistry practice worksheet");
+          const meta=document.createElement("p");
+          meta.className="worksheet-meta";
+          meta.textContent=translateMessage("worksheet.meta","{count} questions · {level} quiz difficulty · Chemicafe",{
+            count:references.length,level:translateValue(studyLevelLabels[quizDifficulty])
+          });
+          const fields=document.createElement("p");
+          fields.className="worksheet-fields";
+          ["Name:","Date:"].forEach(label=>{
+            const line=document.createElement("span");
+            line.textContent=translateValue(label);
+            fields.append(line);
+          });
+          const questions=document.createElement("ol");
+          questions.className="worksheet-questions";
+          const answers=document.createElement("ol");
+          answers.className="worksheet-answers";
+          references.forEach(reference=>{
+            const entry=questionFromReference(reference);
+            if(!entry)return;
+            const [prompt,choices,correctIndex]=entry.question;
+            const item=document.createElement("li");
+            const promptText=document.createElement("div");
+            promptText.textContent=translateValue(prompt);
+            const choiceList=document.createElement("ol");
+            choiceList.className="worksheet-choices";
+            choices.forEach(choice=>{
+              const choiceItem=document.createElement("li");
+              choiceItem.textContent=translateValue(choice);
+              choiceList.append(choiceItem);
+            });
+            item.append(promptText,choiceList);
+            questions.append(item);
+            const answer=document.createElement("li");
+            answer.textContent=String.fromCharCode(65+correctIndex);
+            answers.append(answer);
+          });
+          const key=document.createElement("div");
+          key.className="worksheet-answer-key";
+          const keyTitle=document.createElement("h2");
+          keyTitle.textContent=translateValue("Answer key");
+          key.append(keyTitle,answers);
+          sheet.append(title,meta,fields,questions,key);
+          document.body.classList.add("worksheet-print-active");
+          window.addEventListener("afterprint",()=>document.body.classList.remove("worksheet-print-active"),{once:true});
+          window.print();
+        } catch(error) {
+          console.error("Could not build a printable worksheet.",error);
+          if(status)status.textContent=translateValue(error.message);
+        }
+      });
     }
 
     function initializeCustomQuizBuilder() {
@@ -8143,6 +8393,8 @@
       });
       document.getElementById("retryMissedFromPractice").addEventListener("click",()=>startMissedQuestionRetry("lessons"));
       document.getElementById("retryMissedFromPath").addEventListener("click",()=>startMissedQuestionRetry("path"));
+      document.getElementById("startReviewToday").addEventListener("click",startReviewToday);
+      document.getElementById("reviewTodayFromPath").addEventListener("click",startReviewToday);
       const sharedQuiz=new URLSearchParams(location.search).get("quiz");
       if(sharedQuiz) {
         const status=document.getElementById("customQuizStatus");
@@ -8583,7 +8835,7 @@
         setPageTab("lessons");
         return;
       }
-      if(activeQuizMode==="custom"||activeQuizMode==="retry") {
+      if(isCustomQuizMode()) {
         const origin=customQuizOrigin;
         activeQuizMode="path";
         customQuizRun=null;
@@ -8648,12 +8900,12 @@
       const displayCorrectIndex=(correctIndex-choiceOffset+choices.length)%choices.length;
       selectedLearningChoice=run.answered?run.selectedIndex:null;
       document.getElementById("learningBack").textContent=translateValue(
-        activeQuizMode==="lesson"?"← Lessons":activeQuizMode==="custom"||activeQuizMode==="retry"
+        activeQuizMode==="lesson"?"← Lessons":isCustomQuizMode()
           ?customQuizOrigin==="path"?"← Learning Path":"← Practice Quizzes"
           :"← Path"
       );
       document.getElementById("learningCompleteButton").textContent=translateValue(
-        activeQuizMode==="lesson"?"Back to the lessons":activeQuizMode==="custom"||activeQuizMode==="retry"
+        activeQuizMode==="lesson"?"Back to the lessons":isCustomQuizMode()
           ?customQuizOrigin==="path"?"Back to the path":"Back to Practice Quizzes"
           :"Back to the path"
       );
@@ -8678,8 +8930,8 @@
       const hintButton=document.getElementById("learningHintButton");
       hintButton.setAttribute("aria-expanded",String(!hintPanel.hidden));
       hintButton.textContent=translateValue(hintPanel.hidden?"Show hint":"Hide hint");
-      const scoreLabel=activeQuizMode==="custom"?"correct in this test":activeQuizMode==="retry"?"correct in this retry":"points this lesson";
-      document.getElementById("learningQuizScore").textContent=`✦ ${activeQuizMode==="custom"||activeQuizMode==="retry"?run.correct:run.correct*10} ${translateValue(scoreLabel)}`;
+      const scoreLabel=activeQuizMode==="custom"?"correct in this test":activeQuizMode==="retry"?"correct in this retry":activeQuizMode==="review"?"correct in this review":"points this lesson";
+      document.getElementById("learningQuizScore").textContent=`✦ ${isCustomQuizMode()?run.correct:run.correct*10} ${translateValue(scoreLabel)}`;
       const choicesElement=document.getElementById("learningChoices");
       choicesElement.replaceChildren();
       choices.forEach((_,index)=>{
@@ -8730,6 +8982,7 @@
         run.answered=true;
         if(selectedLearningChoice===correctIndex)run.correct++;
         rememberMissedQuestion(questionReference,selectedLearningChoice!==correctIndex);
+        recordReviewAnswer(questionReference,selectedLearningChoice!==correctIndex);
         saveActiveQuizRun();
         renderLearningQuestion();
         return;
@@ -8743,11 +8996,11 @@
         document.getElementById("learningQuestion").focus({preventScroll:true});
         return;
       }
-      if(activeQuizMode==="custom"||activeQuizMode==="retry") {
+      if(isCustomQuizMode()) {
         recordStudyActivity();
         document.getElementById("learningQuestionCard").hidden=true;
         document.getElementById("learningComplete").hidden=false;
-        document.getElementById("learningCompleteTitle").textContent=translateValue(activeQuizMode==="retry"?"Retry complete":"Practice test complete");
+        document.getElementById("learningCompleteTitle").textContent=translateValue(activeQuizMode==="retry"?"Retry complete":activeQuizMode==="review"?"Review complete":"Practice test complete");
         document.getElementById("learningCompleteText").textContent=translateMessage(
           "learning.customQuiz.complete",
           "You got {score} of {total} questions correct.",
@@ -9125,6 +9378,7 @@
       loadLessonChallengeState();
       loadStudyStreakState();
       loadMissedQuestionRefs();
+      loadReviewSchedule();
       renderLearningPath();
       initializeLearningPeriodicReference();
       const backToTop=document.getElementById("learningBackToTop");
@@ -9177,6 +9431,11 @@
         }
       });
       document.getElementById("studyLessonsPage").addEventListener("click",event=>{
+        const listenButton=event.target.closest(".lesson-listen-button");
+        if(listenButton) {
+          toggleLessonSpeech(listenButton);
+          return;
+        }
         const practiceButton=event.target.closest("[data-study-quiz]");
         if(practiceButton) {
           const lesson=learningLessons.find(item=>item.id===practiceButton.dataset.studyQuiz);
@@ -9373,7 +9632,7 @@
           document.getElementById("learningPathView").hidden=false;
         }
       }
-      if(["custom","retry"].includes(activeQuizMode)&&activeQuizRefs.some(reference=>!isQuizReferenceAllowed(reference))) {
+      if(isCustomQuizMode()&&activeQuizRefs.some(reference=>!isQuizReferenceAllowed(reference))) {
         const origin=customQuizOrigin;
         activeQuizMode="path";
         customQuizRun=null;
@@ -9453,7 +9712,7 @@
           document.getElementById("learningPathView").hidden=false;
         }
       }
-      if(["custom","retry"].includes(activeQuizMode)&&activeQuizRefs.some(reference=>{
+      if(isCustomQuizMode()&&activeQuizRefs.some(reference=>{
         return !isQuizReferenceAllowed(reference);
       })) {
         const origin=customQuizOrigin;
@@ -10055,8 +10314,26 @@
       return {version:1,date:value.date,clueIndex:value.clueIndex,completed:value.completed,solved:value.solved};
     }
 
+    function validateSaveCodeReviewSchedule(value) {
+      if(value===undefined)return {};
+      assertSaveCodeObject(value,"Review schedule");
+      const entries=Object.entries(value);
+      if(entries.length>1000)throw new Error("The review schedule contains too many entries.");
+      const clean={};
+      entries.forEach(([key,entry])=>{
+        const reference=reviewReferenceFromKey(key);
+        if(!reference||!questionFromReference(reference))throw new Error("The review schedule refers to an unknown question.");
+        assertSaveCodeObject(entry,"Review schedule entry",["step","due"]);
+        if(!Number.isInteger(entry.step)||entry.step<0||entry.step>reviewStepGaps.length||!isValidStudyDate(entry.due)) {
+          throw new Error("The review schedule contains invalid data.");
+        }
+        clean[key]={step:entry.step,due:entry.due};
+      });
+      return clean;
+    }
+
     function validateSaveCodePayload(value) {
-      assertSaveCodeObject(value,"Save code",["version","learningProgress","lessonChallenges","displaySettings","language","studyStreak","studyLevel","quizDifficulty","headerSettings","navigationSettings","missedQuestions","dailyPuzzle","studyExtraContent","studyContentSelection"]);
+      assertSaveCodeObject(value,"Save code",["version","learningProgress","lessonChallenges","displaySettings","language","studyStreak","studyLevel","quizDifficulty","headerSettings","navigationSettings","missedQuestions","reviewSchedule","dailyPuzzle","studyExtraContent","studyContentSelection"]);
       if(value.version!==1)throw new Error("This save code version is not supported.");
       const savedStudyLevel=value.studyLevel??"hs";
       if("studyLevel" in value&&!isStudyLevel(savedStudyLevel))throw new Error("The legacy save code study level is invalid.");
@@ -10148,6 +10425,7 @@
         studyContentSelection:savedStudyContentSelection,
         studyStreak:{version:1,current:streak.current,longest:streak.longest,lastStudyDate:streak.lastStudyDate},
         missedQuestions:validateMissedQuestionRefs(value.missedQuestions??[]),
+        reviewSchedule:validateSaveCodeReviewSchedule(value.reviewSchedule),
         dailyPuzzle:validateDailyPuzzleData(value.dailyPuzzle)
       };
     }
@@ -10206,6 +10484,7 @@
         studyStreak:{version:1,...studyStreakState},
         quizDifficulty,
         missedQuestions:[...missedQuestionRefs],
+        reviewSchedule:{...reviewSchedule},
         dailyPuzzle:{version:1,...dailyPuzzleState}
       });
       return encodeSaveCode(payload);
@@ -10214,7 +10493,7 @@
     async function restoreSaveCode(payload) {
       if(payload.language!=="en") {
         try {
-          await Promise.all([loadTranslationCatalog("en"),loadTranslationCatalog(payload.language)]);
+          await loadTranslationCatalog(payload.language);
         } catch(error) {
           console.error("Could not load the selected language:",error);
           throw new Error("The selected language could not be loaded.");
@@ -10230,7 +10509,8 @@
         [navigationSettingsKey,JSON.stringify(payload.navigationSettings)],
         [studyContentSelectionStorageKey,JSON.stringify(payload.studyContentSelection)],
         [studyStreakStorageKey,JSON.stringify(payload.studyStreak)],
-        [missedQuestionStorageKey,JSON.stringify(payload.missedQuestions)]
+        [missedQuestionStorageKey,JSON.stringify(payload.missedQuestions)],
+        [reviewScheduleStorageKey,JSON.stringify(payload.reviewSchedule)]
       ];
       if(payload.dailyPuzzle)updates.push([dailyPuzzleStorageKey,JSON.stringify(payload.dailyPuzzle)]);
       const previous=updates.map(([key])=>localStorage.getItem(key));
@@ -10257,6 +10537,7 @@
       };
       lessonChallengeState={completed:payload.lessonChallenges.completed,run:payload.lessonChallenges.run};
       missedQuestionRefs=[...payload.missedQuestions];
+      reviewSchedule={...payload.reviewSchedule};
       if(payload.dailyPuzzle)dailyPuzzleState={...payload.dailyPuzzle};
       studyStreakState={current:payload.studyStreak.current,longest:payload.studyStreak.longest,lastStudyDate:payload.studyStreak.lastStudyDate};
       displaySettings={...payload.displaySettings};
@@ -10278,6 +10559,7 @@
       applyHeaderSettings();
       renderLearningPath();
       updateMissedQuestionButtons();
+      updateReviewButtons();
       renderDailyPuzzle();
     }
 
@@ -11423,6 +11705,9 @@
         status.textContent=`${requestedTab.querySelector(".page-tab-label")?.textContent.trim()||"This topic"} is not selected. Choose it using Settings → Choose topics and sections.`;
         return false;
       }
+      if(tab!=="studyLessons")stopLessonSpeech();
+      // 3D VIEWS: Three.js loads the first time one of these tabs opens.
+      if(["bohr","molecule","builder","ions"].includes(tab))window.loadChemicafe3D?.();
       const currentTab=document.querySelector(".page-tab[aria-selected=\"true\"]");
       const pageChanged=currentTab?.id!==`${tab}Tab`;
       ["periodic","bohr","lewis","molecule","builder","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
@@ -11677,6 +11962,28 @@
           });
         });
       });
+      /* SEARCH CONTENTS: add or remove extra search results for tools without a heading here.
+         Each item needs pageKey (the tab id without "Tab"), titleKey (text from the strings catalog), keywords, and selector.
+         Do not edit the page and heading scan above unless a page is missing from search. */
+      const featureSearchEntries=[
+        {pageKey:"lessons",titleKey:"Print worksheet",keywords:"print worksheet worksheets pdf paper sheet answer key practice test",selector:"#printCustomWorksheet",fallbackSelector:"#customQuizHeading"},
+        {pageKey:"studyLessons",titleKey:"Listen to lessons",keywords:"listen read aloud speech voice audio hear lesson lessons",selector:".lesson-listen-button",fallbackSelector:"#studyLessonsPage h1"}
+      ];
+      featureSearchEntries.forEach(feature=>{
+        const page=document.getElementById(`${feature.pageKey}Page`);
+        const tab=document.getElementById(`${feature.pageKey}Tab`);
+        if(!page||!tab)return;
+        const pageTitle=tab.getAttribute("aria-label")||tab.textContent.trim();
+        const sourcePageTitle=originalAttributes.get(tab)?.get("aria-label")?.original||pageTitle;
+        const title=translateValue(feature.titleKey);
+        globalSearchEntries.push({
+          pageKey:feature.pageKey,pageTitle,title,sourceTitle:feature.titleKey,heading:null,page,
+          resolveFocus:()=>Array.from(page.querySelectorAll(feature.selector)).find(element=>element.getClientRects().length&&!element.matches(":disabled"))||page.querySelector(feature.fallbackSelector||"h1"),
+          searchText:[pageTitle,sourcePageTitle,title,feature.titleKey,feature.keywords].join(" ")
+        });
+      });
+      const reviewSearchEntry=globalSearchEntries.find(entry=>entry.target?.id==="reviewTodayCard");
+      if(reviewSearchEntry)reviewSearchEntry.searchText+=" spaced review schedule due today missed questions retry";
       globalSearchEntries.forEach(entry=>{
         entry.normalizedTitle=normalizeGlobalSearchText(`${entry.title} ${entry.sourceTitle}`);
         entry.normalizedPageTitle=normalizeGlobalSearchText(entry.pageTitle);
@@ -11755,7 +12062,9 @@
         closeResults();
         setMobileSearchOpen(false);
         requestAnimationFrame(()=>{
-          const focusTarget=entry.heading?.isConnected?entry.heading:entry.page.querySelector("h1");
+          const isUsableFocus=element=>Boolean(element?.isConnected&&element.getClientRects().length&&!element.matches(":disabled"));
+          const resolvedFocus=entry.resolveFocus?.();
+          const focusTarget=isUsableFocus(resolvedFocus)?resolvedFocus:isUsableFocus(entry.heading)?entry.heading:entry.page.querySelector("h1");
           if(!focusTarget)return;
           focusTarget.setAttribute("tabindex","-1");
           focusTarget.focus({preventScroll:true});
@@ -13314,6 +13623,7 @@
     }
 
     async function setLanguage(language,persist=true) {
+      stopLessonSpeech();
       const nextLanguage=supportedLanguages.includes(language)?language:"en";
       const changeToken=++languageChangeToken;
       let translations={};
@@ -13322,12 +13632,10 @@
           translations={};
           fallbackTranslations={};
         } else {
-          const [englishCatalog,languageCatalog]=await Promise.all([
-            loadTranslationCatalog("en"),
-            loadTranslationCatalog(nextLanguage)
-          ]);
-          fallbackTranslations=englishCatalog;
-          translations=languageCatalog;
+          // Load only the chosen language. The English text in the page and in
+          // the code is the fallback, so no second catalog is needed.
+          fallbackTranslations={};
+          translations=await loadTranslationCatalog(nextLanguage);
         }
       } catch(error) {
         console.error(`Could not load the ${nextLanguage} translation catalog:`,error);
@@ -13993,6 +14301,8 @@
           note.textContent="A Lewis diagram is not available in the current molecule library for this formula.";
           lewis.append(note);
         }
+        // 3D VIEWS: load Three.js the first time the dialog shows a 3D model.
+        if(molecule)window.loadChemicafe3D?.();
         if(!dialog.open)dialog.showModal();
         updateFormulaMolecule();
       };
@@ -14867,6 +15177,7 @@
     initializePageRouting();
     initializeHomePage();
     initializeCustomQuizBuilder();
+    initializeCustomQuizWorksheet();
     initializeQuizDifficulty();
     initializeDailyPuzzle();
     initializeDomainMigrationBanner();

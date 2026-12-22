@@ -1496,7 +1496,26 @@
     #referencePrintSheet th, #referencePrintSheet td { padding: 4px 6px; border: 1px solid #999; text-align: left; }
     #referencePrintSheet h1 { margin: 0 0 5px; font-size: 20pt; }
     #referencePrintSheet p { margin: 4px 0 12px; }
+    #worksheetPrintSheet { display: none; }
+    /* WORKSHEET PRINT LAYOUT: safe to edit sizes and spacing here.
+       Keep the white page background and the dark text color so the sheet stays readable in every theme. */
     @media print {
+      html:has(body.worksheet-print-active) { background: #fff !important; color-scheme: light; }
+      body.worksheet-print-active { background: #fff !important; color-scheme: light; }
+      body.worksheet-print-active > *:not(#worksheetPrintSheet) { display: none !important; }
+      body.worksheet-print-active #worksheetPrintSheet { display: block !important; padding: 0; color: #111; background: #fff; font: 10.5pt/1.4 Arial,sans-serif; }
+      #worksheetPrintSheet h1 { margin: 0 0 3px; color: #111 !important; font-size: 18pt; line-height: 1.15; letter-spacing: 0; }
+      #worksheetPrintSheet .worksheet-meta { margin: 0 0 10px; color: #333; font-size: 9pt; }
+      #worksheetPrintSheet .worksheet-fields { display: flex; gap: 28px; margin: 0 0 10px; font-size: 10pt; }
+      #worksheetPrintSheet .worksheet-fields span { flex: 1; padding-bottom: 2px; border-bottom: 1px solid #444; }
+      #worksheetPrintSheet ol.worksheet-questions { margin: 0 0 0 22px; padding: 0; }
+      #worksheetPrintSheet ol.worksheet-questions > li { margin: 0 0 8px; break-inside: avoid; page-break-inside: avoid; }
+      #worksheetPrintSheet ol.worksheet-choices { margin: 2px 0 0 22px; padding: 0; list-style-type: upper-alpha; }
+      #worksheetPrintSheet ol.worksheet-choices li { margin: 0; }
+      #worksheetPrintSheet .worksheet-answer-key { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; }
+      #worksheetPrintSheet .worksheet-answer-key h2 { margin: 0 0 10px; color: #111; font-size: 16pt; }
+      #worksheetPrintSheet ol.worksheet-answers { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px 18px; margin: 0 0 0 22px; padding: 0; }
+      #worksheetPrintSheet ol.worksheet-answers li { list-style-position: inside; }
       body.reference-print-active > *:not(#referencePrintSheet) { display: none !important; }
       body.reference-print-active #referencePrintSheet { display: block !important; position: static; padding: 0; color: #111; background: #fff; font: 10pt/1.4 Arial,sans-serif; }
     }
@@ -1533,6 +1552,13 @@
     .practice-tool-card { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
     .practice-tool-card h2 { margin: 0; font-size: 16px; }
     .practice-help { margin: 7px 0 12px; color: #9da69c; font-size: 10px; line-height: 1.55; }
+    .review-today-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-bottom: 13px; border-color: color-mix(in srgb,var(--accent) 28%,transparent); background: color-mix(in srgb,var(--accent) 5%,var(--surface)); }
+    .review-today-card[hidden] { display: none; }
+    .review-today-copy { flex: 1 1 320px; min-width: 0; }
+    .review-today-card .practice-help { margin-bottom: 0; }
+    .review-today-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .review-due-count { color: var(--accent); font-size: 10px; font-weight: 700; }
+    .lesson-listen-button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); }
     .practice-topic-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr)); gap: 7px; max-height: 210px; overflow: auto; margin: 10px 0; }
     .practice-topic-option { display: flex; align-items: flex-start; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; color: #d7ddd4; background: rgba(255,255,255,.025); font-size: 9px; line-height: 1.4; cursor: pointer; }
     .practice-topic-option input { margin: 1px 0 0; accent-color: var(--accent); }

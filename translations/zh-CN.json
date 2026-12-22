@@ -4407,7 +4407,7 @@
     "Choose which topics and social links appear in the strip. These shortcuts only affect navigation; your topic and section choices control what content is available.": "选择导航栏中显示哪些主题和社交链接。这些快捷方式只影响导航；主题和栏目选择决定可用内容。",
     "Choose topics and sections": "选择主题和栏目",
     "Restore default navigation": "恢复默认导航",
-    "Create a portable code with your Learning Path points, quiz results, missed-question retry list, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.": "创建可携带的代码，包含你的学习路径积分、测验结果、错题重做列表、所选主题和栏目、测验难度、每日谜题进度、显示设置、页眉和导航设置、语言以及连续学习记录。",
+    "Create a portable code with your Learning Path points, quiz results, missed-question retry list, review schedule, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.": "创建可携带的代码，包含你的学习路径积分、测验结果、错题重做列表、复习计划、所选主题和栏目、测验难度、每日谜题进度、显示设置、页眉和导航设置、语言以及连续学习记录。",
     "Save locally": "保存到本地",
     "Load local save": "读取本地存档",
     "A + B → C + D": "A + B → C + D",
@@ -4663,7 +4663,24 @@
       "Common mistake:": "常见错误：",
     "Version 3.5": "Version 3.5",
     "A New Home Page, Faster Loads, and Fresh Updates": "全新主页、更快加载、即时更新",
-    "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.": "全新主页：清晰的首屏和关键数据、化学小知识、元素聚焦、行动号召区、带照片的“关于我”和社交链接。主页现在显示页眉，功能卡片和元素卡片可打开对应的工具，主页隐藏仅用于工具的按钮。语言选择器现在在平板上也会显示。每个元素都新增了特点介绍，在其他语言中，纯英文介绍会带一个小标记。网站加载更快：CSS 和 JavaScript 现已拆分为单独缓存的文件，关于页面的照片也小了很多。离线缓存现在在线时总会获取新文件，因此更新会立即生效。"
+    "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.": "全新主页：清晰的首屏和关键数据、化学小知识、元素聚焦、行动号召区、带照片的“关于我”和社交链接。主页现在显示页眉，功能卡片和元素卡片可打开对应的工具，主页隐藏仅用于工具的按钮。语言选择器现在在平板上也会显示。每个元素都新增了特点介绍，在其他语言中，纯英文介绍会带一个小标记。网站加载更快：CSS 和 JavaScript 现已拆分为单独缓存的文件，关于页面的照片也小了很多。离线缓存现在在线时总会获取新文件，因此更新会立即生效。",
+    "Version 3.6": "Version 3.6",
+    "Review Today, Read-Aloud Lessons, and Printable Worksheets": "今日复习、朗读课程和可打印练习纸",
+    "New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.": "新增“今日复习”卡片：答错的题目会在 1 天、3 天和 7 天后再次出现，每次复习答对就前进一步，直到从列表中移除。课程页面新增“朗读”按钮，用你选择的语言朗读每节课。现在可以在混合主题测试创建器中打印带答案的练习纸。",
+    "NEW FEATURES": "新功能",
+    "Listen": "朗读",
+    "Stop": "停止",
+    "Print worksheet": "打印练习纸",
+"Listen to lessons": "朗读课程",        "Chemistry practice worksheet": "化学练习纸",
+    "Answer key": "答案",
+    "Name:": "姓名：",
+    "Date:": "日期：",
+    "correct in this test": "本次测试答对",
+    "correct in this retry": "本次重做答对",
+    "correct in this review": "本次复习答对",
+    "@learning.customQuiz.complete": "你答对了 {total} 题中的 {score} 题。",
+    "@review.dueCount": "今天需复习 {count} 题",
+    "@worksheet.meta": "{count} 题 · {level} 难度 · Chemicafe"
   },
   "ui": {
     "welcome.kicker": "欢迎来到 Chemicafe",
@@ -4744,7 +4761,9 @@
     "home.socials.youtube.label": "YouTube · @Chemicafe",
     "home.socials.youtube.desc": "课程视频和网站更新。订阅即可看到新内容。",
     "home.socials.email.label": "给我发邮件",
-    "home.socials.email.desc": "有问题、想法或发现错误？欢迎给我留言。"
+    "home.socials.email.desc": "有问题、想法或发现错误？欢迎给我留言。",
+    "review.title": "今日复习",
+    "review.description": "答错的问题会在 1 天、3 天和 7 天后再次出现。答对一次就进入下一步，7 天后的复习答对后就会从列表中移除。"
 },
   "chema": {
     "terms": [

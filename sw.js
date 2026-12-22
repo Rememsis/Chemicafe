@@ -10,7 +10,7 @@
    ============================================================ */
 const CACHE_PREFIX = "chemicafe-";
 // Bump this version (v30 -> v31) after you change cached files.
-const PRECACHE_NAME = `${CACHE_PREFIX}precache-v43`;
+const PRECACHE_NAME = `${CACHE_PREFIX}precache-v47`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
 // Files saved for offline use. Add new static files here.
 const PRECACHE_URLS = [
@@ -21,6 +21,9 @@ const PRECACHE_URLS = [
   "./chemicafe-3d.js",
   "./learning-mini-lessons.js",
   "./logo.png",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
   "./IMG_5863-home.jpg",
   "./manifest.webmanifest",
   "./vendor/three.module.js",
@@ -98,8 +101,10 @@ self.addEventListener("fetch", event => {
           .then(() => response);
       }
       return response;
-    }).catch(() => caches.open(RUNTIME_NAME)
+    }).catch(() => caches.open(PRECACHE_NAME)
       .then(cache => cache.match(request))
+      .then(response => response || caches.open(RUNTIME_NAME)
+        .then(cache => cache.match(request)))
       .then(response => response || Response.error()))
   );
 });

@@ -4330,7 +4330,7 @@
     "Choose which topics and social links appear in the strip. These shortcuts only affect navigation; your topic and section choices control what content is available.": "Elige qué temas y enlaces sociales aparecen en la barra. Estos accesos solo afectan a la navegación; tus elecciones de temas y secciones controlan qué contenido está disponible.",
     "Choose topics and sections": "Elegir temas y secciones",
     "Restore default navigation": "Restaurar navegación predeterminada",
-    "Create a portable code with your Learning Path points, quiz results, missed-question retry list, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.": "Crea un código portátil con tus puntos de la ruta de aprendizaje, resultados de cuestionarios, lista de reintento de preguntas falladas, temas y secciones seleccionados, dificultad del cuestionario, progreso del acertijo diario, ajustes de visualización, encabezado y navegación, idioma y racha de estudio.",
+    "Create a portable code with your Learning Path points, quiz results, missed-question retry list, review schedule, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.": "Crea un código portátil con tus puntos de la ruta de aprendizaje, resultados de cuestionarios, lista de reintento de preguntas falladas, programa de repaso, temas y secciones seleccionados, dificultad del cuestionario, progreso del acertijo diario, ajustes de visualización, encabezado y navegación, idioma y racha de estudio.",
     "Save locally": "Guardar localmente",
     "Load local save": "Cargar guardado local",
     "Track the electron balance": "Sigue el balance de electrones",
@@ -4663,7 +4663,25 @@
       "Common mistake:": "Error común:",
     "Version 3.5": "Version 3.5",
     "A New Home Page, Faster Loads, and Fresh Updates": "Una nueva página de inicio, carga más rápida y actualizaciones al día",
-    "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.": "Una página de inicio totalmente nueva: una portada clara con cifras clave, datos rápidos de química, un elemento destacado, una franja de llamada a la acción, una sección Sobre mí con foto y enlaces a redes sociales. La cabecera ahora se muestra en la página de inicio, las tarjetas de funciones y de elementos abren las herramientas que describen, y los botones que solo sirven en las herramientas quedan ocultos allí. El selector de idioma ahora se muestra en tabletas. Todos los elementos tienen ahora un dato notable, y una pequeña nota marca los datos que solo están en inglés en otros idiomas. La web carga más rápido: el CSS y el JavaScript ahora están en archivos separados en caché, y la foto de Sobre mí es mucho más pequeña. La caché sin conexión ahora siempre busca archivos nuevos cuando hay conexión, así las actualizaciones aparecen de inmediato."
+    "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.": "Una página de inicio totalmente nueva: una portada clara con cifras clave, datos rápidos de química, un elemento destacado, una franja de llamada a la acción, una sección Sobre mí con foto y enlaces a redes sociales. La cabecera ahora se muestra en la página de inicio, las tarjetas de funciones y de elementos abren las herramientas que describen, y los botones que solo sirven en las herramientas quedan ocultos allí. El selector de idioma ahora se muestra en tabletas. Todos los elementos tienen ahora un dato notable, y una pequeña nota marca los datos que solo están en inglés en otros idiomas. La web carga más rápido: el CSS y el JavaScript ahora están en archivos separados en caché, y la foto de Sobre mí es mucho más pequeña. La caché sin conexión ahora siempre busca archivos nuevos cuando hay conexión, así las actualizaciones aparecen de inmediato.",
+    "Version 3.6": "Version 3.6",
+    "Review Today, Read-Aloud Lessons, and Printable Worksheets": "Repaso de hoy, lecciones en voz alta y hojas de trabajo imprimibles",
+    "New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.": "Nueva tarjeta Repaso de hoy: las preguntas que fallas vuelven después de 1, 3 y 7 días, y cada repaso correcto las hace avanzar hasta que salen de la lista. La página de Lecciones ahora tiene un botón Escuchar que lee cada lección en voz alta en el idioma que elegiste. Ahora puedes imprimir una hoja de trabajo de práctica con su clave de respuestas desde el creador de exámenes de temas mixtos.",
+    "NEW FEATURES": "NUEVAS FUNCIONES",
+    "Listen": "Escuchar",
+    "Stop": "Detener",
+    "Print worksheet": "Imprimir hoja de trabajo",
+    "Listen to lessons": "Escuchar las lecciones",
+    "Chemistry practice worksheet": "Hoja de trabajo de práctica de química",
+    "Answer key": "Clave de respuestas",
+    "Name:": "Nombre:",
+    "Date:": "Fecha:",
+    "correct in this test": "correctas en esta prueba",
+    "correct in this retry": "correctas en este reintento",
+    "correct in this review": "correctas en este repaso",
+    "@learning.customQuiz.complete": "Acertaste {score} de {total} preguntas.",
+    "@review.dueCount": "{count} para hoy",
+    "@worksheet.meta": "{count} preguntas · dificultad {level} · Chemicafe"
   },
   "ui": {
     "welcome.kicker": "Te damos la bienvenida a Chemicafe",
@@ -4744,7 +4762,9 @@
     "home.socials.youtube.label": "YouTube · @Chemicafe",
     "home.socials.youtube.desc": "Vídeos de clases y novedades del sitio. Suscríbete para ver lo nuevo.",
     "home.socials.email.label": "Escríbeme",
-    "home.socials.email.desc": "¿Preguntas, ideas o un error que reportar? Envíame un mensaje."
+    "home.socials.email.desc": "¿Preguntas, ideas o un error que reportar? Envíame un mensaje.",
+    "review.title": "Repaso de hoy",
+    "review.description": "Las preguntas que fallas vuelven a aparecer después de 1, 3 y 7 días. Una respuesta correcta hace avanzar cada pregunta, y un repaso correcto después de 7 días la quita de la lista."
 },
   "chema": {
     "terms": [

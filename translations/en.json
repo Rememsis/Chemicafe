@@ -4406,7 +4406,7 @@
     "Choose which topics and social links appear in the strip. These shortcuts only affect navigation; your topic and section choices control what content is available.": "Choose which topics and social links appear in the strip. These shortcuts only affect navigation; your topic and section choices control what content is available.",
     "Choose topics and sections": "Choose topics and sections",
     "Restore default navigation": "Restore default navigation",
-    "Create a portable code with your Learning Path points, quiz results, missed-question retry list, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.": "Create a portable code with your Learning Path points, quiz results, missed-question retry list, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.",
+    "Create a portable code with your Learning Path points, quiz results, missed-question retry list, review schedule, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.": "Create a portable code with your Learning Path points, quiz results, missed-question retry list, review schedule, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.",
     "Save locally": "Save locally",
     "Load local save": "Load local save",
     "5": "5",
@@ -4663,7 +4663,24 @@
       "Common mistake:": "Common mistake:",
     "Version 3.5": "Version 3.5",
     "A New Home Page, Faster Loads, and Fresh Updates": "A New Home Page, Faster Loads, and Fresh Updates",
-    "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.": "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away."
+    "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.": "New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.",
+    "Version 3.6": "Version 3.6",
+    "Review Today, Read-Aloud Lessons, and Printable Worksheets": "Review Today, Read-Aloud Lessons, and Printable Worksheets",
+    "New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.": "New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.",
+    "NEW FEATURES": "NEW FEATURES",
+    "Listen": "Listen",
+    "Stop": "Stop",
+    "Print worksheet": "Print worksheet",
+"Listen to lessons": "Listen to lessons",        "Chemistry practice worksheet": "Chemistry practice worksheet",
+    "Answer key": "Answer key",
+    "Name:": "Name:",
+    "Date:": "Date:",
+    "correct in this test": "correct in this test",
+    "correct in this retry": "correct in this retry",
+    "correct in this review": "correct in this review",
+    "@learning.customQuiz.complete": "@learning.customQuiz.complete",
+    "@review.dueCount": "@review.dueCount",
+    "@worksheet.meta": "@worksheet.meta"
   },
   "ui": {
     "welcome.kicker": "Welcome to Chemicafe",
@@ -4744,7 +4761,9 @@
     "home.socials.youtube.label": "YouTube · @Chemicafe",
     "home.socials.youtube.desc": "Video lessons and site updates. Subscribe for new releases.",
     "home.socials.email.label": "Email me",
-    "home.socials.email.desc": "Questions, ideas, or a bug to report? Send me a message."
+    "home.socials.email.desc": "Questions, ideas, or a bug to report? Send me a message.",
+    "review.title": "Review today",
+    "review.description": "Questions you miss come back after 1, 3, and 7 days. A correct answer moves each one forward, and a correct review after 7 days removes it from the list."
 },
   "chema": {
     "terms": [

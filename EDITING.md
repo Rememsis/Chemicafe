@@ -31,8 +31,13 @@ This file explains where to edit and what to leave alone. JSON files cannot hold
 
 1. If you change `index.html`, `chemicafe.css`, `chemicafe-app.js`, `chemicafe-3d.js`, a translation file, `learning-mini-lessons.js`, or an image, increase the version in `PRECACHE_NAME` in `sw.js` (for example, `precache-v30` to `precache-v31`).
 2. Keep every JSON file valid. A missing comma or an extra comma breaks the language file.
-3. Run `node scripts/check-site.mjs` to check text keys, JSON files, file names, CSS braces, and JavaScript syntax.
+3. Run `node scripts/check-site.mjs` to check text keys, JSON files, file names, icon files, CSS braces, and JavaScript syntax. It also lists how many `ui` values still match English for each language. That list is a warning only.
 4. Test the home page button after you change home screen HTML or JavaScript.
+
+## App icons
+
+- `icon-192.png` and `icon-512.png` are the home-screen icons. `icon-maskable-512.png` has the logo at 80% on a `#101311` background so Android can crop it safely.
+- All icons come from `logo.png`. If you change the logo, make the icon files again and keep the same names. Then add the `apple-touch-icon` link in `index.html` if the file name changes.
 
 ## Quick key map
 

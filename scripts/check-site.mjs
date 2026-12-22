@@ -7,7 +7,11 @@
    - every data-i18n key in index.html exists in all 7 files
    - English fallback text in index.html matches translations/en.json
    - local files used by index.html and sw.js exist
+   - each language has the same ui keys, with no empty values
+   - manifest icons exist and are in the sw.js precache list
    - CSS braces match and all JavaScript files parse
+   The last line also shows how many ui values still match English
+   for each language. That is a warning only and does not fail the check.
    SAFE TO EDIT: add new checks at the bottom if you need them.
    DO NOT EDIT: the checks below unless a check gives a wrong result.
    ============================================================ */
@@ -123,11 +127,13 @@ fs.rmSync(tempDir, { recursive: true, force: true });
 
 // 9. sw.js precache list: files exist and key files are included.
 const sw = read('sw.js');
+let precacheUrls = [];
 const precacheBlock = sw.match(/const PRECACHE_URLS = \[([\s\S]*?)\];/);
 if (!precacheBlock) {
   fail('sw.js: PRECACHE_URLS is missing');
 } else {
   const urls = [...precacheBlock[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  precacheUrls = urls;
   for (const url of urls) {
     if (url !== './' && !fs.existsSync(url.slice(2))) fail(`sw.js: precache file is missing: ${url}`);
   }
@@ -136,9 +142,49 @@ if (!precacheBlock) {
   }
 }
 
+// 10. ui keys: every language has the same keys as English and no empty values.
+// Text that still matches English is counted for the final note, not treated as an error.
+const sameAsEnglish = [];
+if (Object.keys(cats).length === langs.length) {
+  const enKeys = Object.keys(cats.en.ui);
+  for (const lang of langs) {
+    for (const key of enKeys) {
+      if (!(key in cats[lang].ui)) {
+        if (lang !== 'en') fail(`${lang}: missing ui key ${key}`);
+      } else if (String(cats[lang].ui[key]).trim() === '') {
+        fail(`${lang}: empty ui value for ${key}`);
+      }
+    }
+    if (lang === 'en') continue;
+    for (const key of Object.keys(cats[lang].ui)) {
+      if (!(key in cats.en.ui)) fail(`${lang}: extra ui key ${key}`);
+    }
+    const same = enKeys.filter(key => key in cats[lang].ui && cats[lang].ui[key] === cats.en.ui[key]).length;
+    sameAsEnglish.push(`${lang} ${same}`);
+  }
+}
+
+// 11. Manifest icons exist and are saved for offline use.
+try {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+  if (icons.length === 0) fail('manifest.webmanifest: no icons are listed');
+  for (const icon of icons) {
+    const src = String(icon.src || '');
+    const rel = src.replace(/^\.\//, '');
+    if (!src || !fs.existsSync(rel)) fail(`manifest.webmanifest: icon is missing: ${src || '(empty src)'}`);
+    if (src && !precacheUrls.includes(src.startsWith('./') ? src : `./${rel}`)) {
+      fail(`sw.js: add ${src} to PRECACHE_URLS`);
+    }
+  }
+} catch (error) {
+  fail(`manifest.webmanifest: invalid JSON (${error.message})`);
+}
+
 if (problems.length) {
   console.error(`Found ${problems.length} problem(s):`);
   for (const problem of problems) console.error(`- ${problem}`);
   process.exit(1);
 }
-console.log(`OK: ${langs.length} language files, ${keyCount} text keys, ${scriptCount} inline scripts, CSS braces ${cssOpen}/${cssClose}.`);
+const sameNote = sameAsEnglish.length ? ` UI text same as English (warning only): ${sameAsEnglish.join(', ')}.` : '';
+console.log(`OK: ${langs.length} language files, ${keyCount} text keys, ${scriptCount} inline scripts, CSS braces ${cssOpen}/${cssClose}.${sameNote}`);

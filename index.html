@@ -38,6 +38,7 @@
   <meta name="twitter:image:alt" content="Chemicafe chemistry guide logo">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link id="siteStyles" rel="stylesheet" href="./chemicafe.css">
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W24Z5TSD"></script>
   <script>
@@ -1363,6 +1364,16 @@
         <div class="stat"><strong>10</strong><span>questions per lesson</span></div>
       </div>
     </section>
+    <article class="practice-tool-card review-today-card" id="reviewTodayCard" hidden>
+      <div class="review-today-copy">
+        <h2 data-i18n="review.title">Review today</h2>
+        <p class="practice-help" data-i18n="review.description">Questions you miss come back after 1, 3, and 7 days. A correct answer moves each one forward, and a correct review after 7 days removes it from the list.</p>
+      </div>
+      <div class="review-today-actions">
+        <span class="review-due-count" id="reviewDueCount" aria-live="polite"></span>
+        <button class="practice-action primary" id="startReviewToday" type="button">Start review</button>
+      </div>
+    </article>
     <section class="practice-tools-grid" aria-label="Practice test tools">
       <article class="practice-tool-card" aria-labelledby="customQuizHeading">
         <h2 id="customQuizHeading">Build a mixed-topic test</h2>
@@ -1385,6 +1396,7 @@
           <button class="practice-action" id="startCustomQuiz" type="button" disabled>Start test</button>
           <button class="practice-action" id="copyCustomQuizLink" type="button" disabled>Copy link</button>
           <button class="practice-action" id="retryMissedFromPractice" type="button" hidden>Retry missed questions</button>
+          <button class="practice-action" id="printCustomWorksheet" type="button" disabled>Print worksheet</button>
         </div>
         <input class="share-quiz-link" id="customQuizShareLink" type="url" readonly aria-label="Shareable custom quiz link" hidden>
       </article>
@@ -1520,6 +1532,7 @@
         <p class="practice-help">Questions tagged at this level are prioritized; easier questions fill remaining slots when needed.</p>
         <p class="practice-status" id="learningQuizDifficultyStatus" role="status" aria-live="polite"></p>
         <button class="practice-action" id="retryMissedFromPath" type="button" hidden>Retry missed questions</button>
+        <button class="practice-action" id="reviewTodayFromPath" type="button" hidden>Start review</button>
       </div>
     </section>
 
@@ -2004,7 +2017,8 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.5</p><h2>A New Home Page, Faster Loads, and Fresh Updates<span class="update-badge">LATEST</span><span class="update-badge">MAJOR UPDATE</span></h2><p>New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.6</p><h2>Review Today, Read-Aloud Lessons, and Printable Worksheets<span class="update-badge">LATEST</span><span class="update-badge">NEW FEATURES</span></h2><p>New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.5</p><h2>A New Home Page, Faster Loads, and Fresh Updates<span class="update-badge">MAJOR UPDATE</span></h2><p>New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.4</p><h2>A Home Page<span class="update-badge">MINOR UPDATE</span></h2><p>A official home page that explains the website. Still in the works!</p></article>
       <article class="molecule-card update-entry"><p>Version 3.3</p><h2>AXE Builder, Spectra Zoom, More Lessons, and Percent Yield<span class="update-badge">MAJOR UPDATE</span></h2><p>The Build an AXE molecule page has been rebuilt to match the site's themes, with preset shape diagrams, real molecule examples, a larger live 3D model, and a Surprise me button that picks a random arrangement. Fixed the full spectrum not loading on the deployed site. You can now zoom the spectrum view with the mouse wheel, trackpad, or the zoom buttons, and pan across the zoomed range to inspect dense groups of lines more easily. Added a Percent yield calculator to the stoichiometry tools. Every Study Lesson now has more key terms and a guided lesson with steps, an example, and a common mistake. The Learning Path has 16 new mini-lessons, one for each topic, with 160 new questions and key terms. Chema is now in Beta 7. Fixed bugs in the nomenclature trainer, precipitate checker, molarity calculator, gas law simulator, calorimetry output, and thermochemistry unit switching.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.2.1</p><h2>A Improved Periodic Table experience along with bohr model and ions improvements<span class="update-badge">MAJOR UPDATE</span></h2><p>Improved the electron spectra by adding more waves (infared, UV, etc) and improved the Electron Orbitals. Switched to three.js for Ions and Bohr Models to make it interactive.</p></article>
@@ -2276,7 +2290,7 @@
     <section class="settings-layout save-code-layout" aria-label="Save and restore progress">
       <article class="molecule-card settings-card">
         <h2>Export Save Code</h2>
-          <p class="settings-description">Create a portable code with your Learning Path points, quiz results, missed-question retry list, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.</p>
+          <p class="settings-description">Create a portable code with your Learning Path points, quiz results, missed-question retry list, review schedule, selected topics and sections, quiz difficulty, daily puzzle progress, display, header and navigation settings, language, and study streak.</p>
         <div class="save-code-field">
           <label for="exportSaveCode">Your save code</label>
           <textarea id="exportSaveCode" rows="3" readonly spellcheck="false" aria-describedby="exportSaveCodeStatus"></textarea>
@@ -3443,10 +3457,27 @@
        id lists, route maps, storage keys, and service worker logic.
        Home button logic is in initializeHomePage.
        ============================================================ -->
-  <script src="./learning-mini-lessons.js"></script>
-  <script src="./chemicafe-app.js"></script>
-  <!-- 3D VIEWS: Three.js models. Edit colors and sizes only. Keep the module
-       import and error handling unless you are fixing a 3D bug. -->
-  <script type="module" src="./chemicafe-3d.js"></script>
+  <!-- SCRIPTS run in order: mini-lessons first, then the app. Both wait for the
+       page text, so the first screen shows sooner. -->
+  <script defer src="./learning-mini-lessons.js"></script>
+  <script defer src="./chemicafe-app.js"></script>
+  <!-- 3D VIEWS: Three.js (about 2 MB) loads only when a 3D view opens.
+       chemicafe-app.js calls window.loadChemicafe3D() for that.
+       DO NOT EDIT this loader unless you are fixing a 3D loading bug. -->
+  <script>
+    window.loadChemicafe3D=function(){
+      if(window.loadChemicafe3D.started)return;
+      window.loadChemicafe3D.started=true;
+      const script=document.createElement("script");
+      script.type="module";
+      script.src="./chemicafe-3d.js";
+      script.onerror=()=>{
+        document.querySelectorAll(".molecule-model .molecule-model-status").forEach(status=>{
+          status.textContent="The 3D model could not load. Check your connection and reload the page.";
+        });
+      };
+      document.head.appendChild(script);
+    };
+  </script>
 </body>
 </html>
