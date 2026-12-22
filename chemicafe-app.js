@@ -8299,7 +8299,14 @@
       const sheet=document.createElement("section");
       sheet.id="worksheetPrintSheet";
       sheet.setAttribute("aria-hidden","true");
+      sheet.setAttribute("role","region");
       document.body.append(sheet);
+      const closeWorksheet=()=>{
+        document.body.classList.remove("worksheet-print-active");
+        sheet.setAttribute("aria-hidden","true");
+        document.getElementById("printCustomWorksheet").focus({preventScroll:true});
+      };
+      sheet.addEventListener("keydown",event=>{ if(event.key==="Escape")closeWorksheet(); });
       document.getElementById("printCustomWorksheet").addEventListener("click",()=>{
         const status=document.getElementById("customQuizStatus");
         const grid=document.getElementById("customQuizTopicGrid");
@@ -8308,9 +8315,9 @@
           const countValue=Number(document.getElementById("customQuizCount").value);
           const count=Number.isInteger(countValue)&&countValue>=15&&countValue<=25?countValue:15;
           const references=pendingCustomQuizRefs||selectWorksheetReferences(topicIds,count);
-          sheet.replaceChildren();
+          const titleText=translateValue("Chemistry practice worksheet");
           const title=document.createElement("h1");
-          title.textContent=translateValue("Chemistry practice worksheet");
+          title.textContent=titleText;
           const meta=document.createElement("p");
           meta.className="worksheet-meta";
           meta.textContent=translateMessage("worksheet.meta","{count} questions · {level} quiz difficulty · Chemicafe",{
@@ -8352,9 +8359,35 @@
           const keyTitle=document.createElement("h2");
           keyTitle.textContent=translateValue("Answer key");
           key.append(keyTitle,answers);
-          sheet.append(title,meta,fields,questions,key);
+          const toolbar=document.createElement("div");
+          toolbar.className="worksheet-toolbar";
+          const toolbarTitle=document.createElement("span");
+          toolbarTitle.className="worksheet-toolbar-title";
+          toolbarTitle.textContent=titleText;
+          const toolbarActions=document.createElement("div");
+          toolbarActions.className="worksheet-toolbar-actions";
+          const backButton=document.createElement("button");
+          backButton.type="button";
+          backButton.className="worksheet-toolbar-back";
+          backButton.textContent=translateValue("Back");
+          backButton.addEventListener("click",closeWorksheet);
+          const printButton=document.createElement("button");
+          printButton.type="button";
+          printButton.className="worksheet-toolbar-print";
+          printButton.textContent=translateValue("Print");
+          printButton.addEventListener("click",()=>window.print());
+          toolbarActions.append(backButton,printButton);
+          toolbar.append(toolbarTitle,toolbarActions);
+          const paper=document.createElement("div");
+          paper.className="worksheet-paper";
+          paper.append(title,meta,fields,questions,key);
+          sheet.setAttribute("aria-label",titleText);
+          sheet.replaceChildren(toolbar,paper);
+          sheet.setAttribute("aria-hidden","false");
           document.body.classList.add("worksheet-print-active");
-          window.addEventListener("afterprint",()=>document.body.classList.remove("worksheet-print-active"),{once:true});
+          /* WORKSHEET VIEW: the sheet stays open after printing. On iPhone, afterprint fires as soon as the print sheet opens,
+             so closing on afterprint prints the normal page. The Back button closes this view instead. */
+          printButton.focus({preventScroll:true});
           window.print();
         } catch(error) {
           console.error("Could not build a printable worksheet.",error);
