@@ -8295,6 +8295,53 @@
       }
     }
 
+    /* PRINT SUPPORT CHECK: iPhone and iPad browsers other than Safari (Chrome, the Google app, in-app browsers)
+       and Android in-app browsers do not open the print dialog from window.print(). They print from their own Share menu.
+       Do not edit this check unless a browser starts to support window.print(). */
+    function canPrintFromScript() {
+      if(typeof window.print!=="function")return false;
+      const ua=navigator.userAgent;
+      const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+      if(isIOS)return /Version\/[\d.]+/.test(ua)&&/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|FBAN|FBAV|Instagram|Line\//i.test(ua);
+      if(/Android/i.test(ua))return !(/; wv\)/.test(ua)||/\bGSA\//.test(ua)||/FBAN\/|FBAV\/|Instagram|Line\//i.test(ua));
+      return true;
+    }
+
+    /* PRINT SHEET TOOLBAR: shared by the worksheet and the reference sheets. Safe to edit the buttons here. */
+    function createPrintSheetToolbar(titleText,onBack) {
+      const toolbar=document.createElement("div");
+      toolbar.className="worksheet-toolbar";
+      const toolbarTitle=document.createElement("span");
+      toolbarTitle.className="worksheet-toolbar-title";
+      toolbarTitle.textContent=titleText;
+      const toolbarActions=document.createElement("div");
+      toolbarActions.className="worksheet-toolbar-actions";
+      const backButton=document.createElement("button");
+      backButton.type="button";
+      backButton.className="worksheet-toolbar-back";
+      backButton.textContent=translateValue("Back");
+      backButton.addEventListener("click",onBack);
+      toolbarActions.append(backButton);
+      let printButton=null;
+      let hint=null;
+      if(canPrintFromScript()) {
+        printButton=document.createElement("button");
+        printButton.type="button";
+        printButton.className="worksheet-toolbar-print";
+        printButton.textContent=translateValue("Print");
+        printButton.addEventListener("click",()=>window.print());
+        toolbarActions.append(printButton);
+      } else {
+        hint=document.createElement("p");
+        hint.className="worksheet-toolbar-hint";
+        hint.setAttribute("role","note");
+        hint.textContent=translateValue("This browser cannot print from a button. Tap Share, then Print.");
+      }
+      toolbar.append(toolbarTitle,toolbarActions);
+      if(hint)toolbar.append(hint);
+      return {toolbar,printButton};
+    }
+
     function initializeCustomQuizWorksheet() {
       const sheet=document.createElement("section");
       sheet.id="worksheetPrintSheet";
@@ -8359,25 +8406,7 @@
           const keyTitle=document.createElement("h2");
           keyTitle.textContent=translateValue("Answer key");
           key.append(keyTitle,answers);
-          const toolbar=document.createElement("div");
-          toolbar.className="worksheet-toolbar";
-          const toolbarTitle=document.createElement("span");
-          toolbarTitle.className="worksheet-toolbar-title";
-          toolbarTitle.textContent=titleText;
-          const toolbarActions=document.createElement("div");
-          toolbarActions.className="worksheet-toolbar-actions";
-          const backButton=document.createElement("button");
-          backButton.type="button";
-          backButton.className="worksheet-toolbar-back";
-          backButton.textContent=translateValue("Back");
-          backButton.addEventListener("click",closeWorksheet);
-          const printButton=document.createElement("button");
-          printButton.type="button";
-          printButton.className="worksheet-toolbar-print";
-          printButton.textContent=translateValue("Print");
-          printButton.addEventListener("click",()=>window.print());
-          toolbarActions.append(backButton,printButton);
-          toolbar.append(toolbarTitle,toolbarActions);
+          const {toolbar,printButton}=createPrintSheetToolbar(titleText,closeWorksheet);
           const paper=document.createElement("div");
           paper.className="worksheet-paper";
           paper.append(title,meta,fields,questions,key);
@@ -8387,8 +8416,8 @@
           document.body.classList.add("worksheet-print-active");
           /* WORKSHEET VIEW: the sheet stays open after printing. On iPhone, afterprint fires as soon as the print sheet opens,
              so closing on afterprint prints the normal page. The Back button closes this view instead. */
-          printButton.focus({preventScroll:true});
-          window.print();
+          (printButton||sheet.querySelector(".worksheet-toolbar-back")).focus({preventScroll:true});
+          if(printButton)window.print();
         } catch(error) {
           console.error("Could not build a printable worksheet.",error);
           if(status)status.textContent=translateValue(error.message);
@@ -14608,25 +14637,7 @@
             throw new Error(`Unknown print reference: ${kind}`);
           }
           if(kind!=="lab")paper.prepend(title,note);
-          const toolbar=document.createElement("div");
-          toolbar.className="worksheet-toolbar";
-          const toolbarTitle=document.createElement("span");
-          toolbarTitle.className="worksheet-toolbar-title";
-          toolbarTitle.textContent=title.textContent;
-          const toolbarActions=document.createElement("div");
-          toolbarActions.className="worksheet-toolbar-actions";
-          const backButton=document.createElement("button");
-          backButton.type="button";
-          backButton.className="worksheet-toolbar-back";
-          backButton.textContent=translateValue("Back");
-          backButton.addEventListener("click",closeReferenceSheet);
-          const printButton=document.createElement("button");
-          printButton.type="button";
-          printButton.className="worksheet-toolbar-print";
-          printButton.textContent=translateValue("Print");
-          printButton.addEventListener("click",()=>window.print());
-          toolbarActions.append(backButton,printButton);
-          toolbar.append(toolbarTitle,toolbarActions);
+          const {toolbar,printButton}=createPrintSheetToolbar(title.textContent,closeReferenceSheet);
           sheet.setAttribute("aria-label",title.textContent);
           sheet.replaceChildren(toolbar,paper);
           sheet.setAttribute("aria-hidden","false");
@@ -14634,8 +14645,8 @@
           /* REFERENCE SHEET VIEW: the sheet stays open after printing. On iPhone, afterprint fires as soon as the print sheet opens,
              so closing on afterprint prints the normal page. The Back button closes this view instead. */
           activePrintButton=button;
-          printButton.focus({preventScroll:true});
-          window.print();
+          (printButton||sheet.querySelector(".worksheet-toolbar-back")).focus({preventScroll:true});
+          if(printButton)window.print();
         });
       });
     }
