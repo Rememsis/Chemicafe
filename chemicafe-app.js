@@ -14533,9 +14533,17 @@
     function initializePrintableReferences() {
       const sheet=document.createElement("section");
       sheet.id="referencePrintSheet";
-      sheet.setAttribute("aria-live","polite");
+      sheet.setAttribute("aria-hidden","true");
+      sheet.setAttribute("role","region");
       document.body.append(sheet);
-      const addTable=(headers,rows)=>{
+      let activePrintButton=null;
+      const closeReferenceSheet=()=>{
+        document.body.classList.remove("reference-print-active");
+        sheet.setAttribute("aria-hidden","true");
+        if(activePrintButton)activePrintButton.focus({preventScroll:true});
+      };
+      sheet.addEventListener("keydown",event=>{ if(event.key==="Escape")closeReferenceSheet(); });
+      const addTable=(paper,headers,rows)=>{
         const table=document.createElement("table");
         const head=document.createElement("thead");
         const headRow=document.createElement("tr");
@@ -14556,23 +14564,24 @@
           body.append(row);
         });
         table.append(head,body);
-        sheet.append(table);
+        paper.append(table);
       };
       document.querySelectorAll("[data-print-reference]").forEach(button=>{
         button.addEventListener("click",()=>{
           const kind=button.dataset.printReference;
-          sheet.replaceChildren();
+          const paper=document.createElement("div");
+          paper.className="worksheet-paper";
           const title=document.createElement("h1");
           const note=document.createElement("p");
           if(kind==="periodic") {
             title.textContent="Periodic Table of the Elements";
             note.textContent="Chemicafe · Reference sheet";
-            addTable(["Atomic no.","Symbol","Element","Category","Atomic mass (u)","Group","Period"],
+            addTable(paper,["Atomic no.","Symbol","Element","Category","Atomic mass (u)","Group","Period"],
               elements.map(element=>[element.number,element.symbol,element.name,element.category,element.mass,element.group,element.period]));
           } else if(kind==="ions") {
             title.textContent="Common Polyatomic Ions";
             note.textContent="Chemicafe · Charges shown are net ionic charges.";
-            addTable(["Ion","Formula","Charge","Atoms"],
+            addTable(paper,["Ion","Formula","Charge","Atoms"],
               ionCatalog.filter(ion=>ion.kind.startsWith("poly-")).map(ion=>[
                 ion.name,ion.formula,`${Math.abs(ion.charge)}${ion.charge>0?"+":"−"}`,
                 Object.entries(ion.atoms).map(([symbol,count])=>`${symbol} × ${count}`).join(", ")
@@ -14582,25 +14591,50 @@
             note.textContent=`Chemicafe · ${new Date().toLocaleString()}`;
             const reactants=document.createElement("p");
             reactants.textContent=`Reactants in vessel: ${document.getElementById("virtualBenchContents").innerText.trim()||"None selected"}`;
-            sheet.append(title,note,reactants);
+            paper.append(title,note,reactants);
             const result=document.getElementById("virtualLabResult");
             if(result.hidden) {
               const empty=document.createElement("p");
               empty.textContent="No reaction prediction has been recorded yet.";
-              sheet.append(empty);
+              paper.append(empty);
             } else {
               [["Observation","virtualLabObservation"],["Explanation","virtualLabExplanation"],["Reaction equation","virtualLabEquation"],["Net ionic equation","virtualLabNetEquation"]].forEach(([label,id])=>{
                 const line=document.createElement("p");
                 line.textContent=`${label}: ${document.getElementById(id).textContent.trim()||"Not available"}`;
-                sheet.append(line);
+                paper.append(line);
               });
             }
           } else {
             throw new Error(`Unknown print reference: ${kind}`);
           }
-          if(kind!=="lab")sheet.prepend(title,note);
+          if(kind!=="lab")paper.prepend(title,note);
+          const toolbar=document.createElement("div");
+          toolbar.className="worksheet-toolbar";
+          const toolbarTitle=document.createElement("span");
+          toolbarTitle.className="worksheet-toolbar-title";
+          toolbarTitle.textContent=title.textContent;
+          const toolbarActions=document.createElement("div");
+          toolbarActions.className="worksheet-toolbar-actions";
+          const backButton=document.createElement("button");
+          backButton.type="button";
+          backButton.className="worksheet-toolbar-back";
+          backButton.textContent=translateValue("Back");
+          backButton.addEventListener("click",closeReferenceSheet);
+          const printButton=document.createElement("button");
+          printButton.type="button";
+          printButton.className="worksheet-toolbar-print";
+          printButton.textContent=translateValue("Print");
+          printButton.addEventListener("click",()=>window.print());
+          toolbarActions.append(backButton,printButton);
+          toolbar.append(toolbarTitle,toolbarActions);
+          sheet.setAttribute("aria-label",title.textContent);
+          sheet.replaceChildren(toolbar,paper);
+          sheet.setAttribute("aria-hidden","false");
           document.body.classList.add("reference-print-active");
-          window.addEventListener("afterprint",()=>document.body.classList.remove("reference-print-active"),{once:true});
+          /* REFERENCE SHEET VIEW: the sheet stays open after printing. On iPhone, afterprint fires as soon as the print sheet opens,
+             so closing on afterprint prints the normal page. The Back button closes this view instead. */
+          activePrintButton=button;
+          printButton.focus({preventScroll:true});
           window.print();
         });
       });
