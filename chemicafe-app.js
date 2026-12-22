@@ -8178,7 +8178,7 @@
         return [...shuffleQuestionReferences(exact),...shuffleQuestionReferences(simpler)];
       });
       if(byTopic.reduce((total,refs)=>total+refs.length,0)<count) {
-        throw new Error(`Choose topics with at least ${count} questions tagged for ${studyLevelLabels[quizDifficulty]}.`);
+        throw new Error(translateMessage("worksheet.tooFew","Choose topics with at least {count} questions tagged for {level}.",{count,level:translateValue(studyLevelLabels[quizDifficulty])}));
       }
       const selected=[];
       let topicIndex=0;
@@ -8307,6 +8307,11 @@
       return true;
     }
 
+    /* PRINT SHEET STATE: true while the worksheet or a reference sheet view is open. */
+    function isPrintSheetOpen() {
+      return document.body.classList.contains("worksheet-print-active")||document.body.classList.contains("reference-print-active");
+    }
+
     /* PRINT SHEET TOOLBAR: shared by the worksheet and the reference sheets. Safe to edit the buttons here. */
     function createPrintSheetToolbar(titleText,onBack) {
       const toolbar=document.createElement("div");
@@ -8353,7 +8358,12 @@
         sheet.setAttribute("aria-hidden","true");
         document.getElementById("printCustomWorksheet").focus({preventScroll:true});
       };
-      sheet.addEventListener("keydown",event=>{ if(event.key==="Escape")closeWorksheet(); });
+      /* ESCAPE closes the worksheet view from anywhere, even when focus is not on a button inside the sheet. */
+      document.addEventListener("keydown",event=>{
+        if(event.key!=="Escape"||!document.body.classList.contains("worksheet-print-active"))return;
+        event.preventDefault();
+        closeWorksheet();
+      });
       document.getElementById("printCustomWorksheet").addEventListener("click",()=>{
         const status=document.getElementById("customQuizStatus");
         const grid=document.getElementById("customQuizTopicGrid");
@@ -10970,7 +10980,7 @@
     });
     document.getElementById("menuScrim").addEventListener("click",()=>closeMobileNavigation(true));
     document.addEventListener("keydown",event=>{
-      if (event.key==="Escape") closeMobileNavigation(true);
+      if (event.key==="Escape"&&!isPrintSheetOpen()) closeMobileNavigation(true);
     });
     window.addEventListener("resize",()=>{
       if (!isMobileNavigation()) closeMobileNavigation();
@@ -13271,6 +13281,7 @@
       if (event.target === event.currentTarget) event.currentTarget.close();
     });
     document.addEventListener("keydown", event => {
+      if (isPrintSheetOpen()) return;
       if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
         event.preventDefault();
         document.getElementById("search").focus();
@@ -14571,14 +14582,19 @@
         sheet.setAttribute("aria-hidden","true");
         if(activePrintButton)activePrintButton.focus({preventScroll:true});
       };
-      sheet.addEventListener("keydown",event=>{ if(event.key==="Escape")closeReferenceSheet(); });
+      /* ESCAPE closes the reference view from anywhere, even when focus is not on a button inside the sheet. */
+      document.addEventListener("keydown",event=>{
+        if(event.key!=="Escape"||!document.body.classList.contains("reference-print-active"))return;
+        event.preventDefault();
+        closeReferenceSheet();
+      });
       const addTable=(paper,headers,rows)=>{
         const table=document.createElement("table");
         const head=document.createElement("thead");
         const headRow=document.createElement("tr");
         headers.forEach(value=>{
           const cell=document.createElement("th");
-          cell.textContent=value;
+          cell.textContent=translateValue(value);
           headRow.append(cell);
         });
         head.append(headRow);
@@ -14602,34 +14618,35 @@
           paper.className="worksheet-paper";
           const title=document.createElement("h1");
           const note=document.createElement("p");
+          /* REFERENCE SHEET TEXT: all visible words go through translateValue so the sheet follows the site language. */
           if(kind==="periodic") {
-            title.textContent="Periodic Table of the Elements";
-            note.textContent="Chemicafe · Reference sheet";
+            title.textContent=translateValue("Periodic Table of the Elements");
+            note.textContent=translateValue("Chemicafe · Reference sheet");
             addTable(paper,["Atomic no.","Symbol","Element","Category","Atomic mass (u)","Group","Period"],
-              elements.map(element=>[element.number,element.symbol,element.name,element.category,element.mass,element.group,element.period]));
+              elements.map(element=>[element.number,element.symbol,translateValue(element.name),translateValue(element.category),element.mass,element.group,element.period]));
           } else if(kind==="ions") {
-            title.textContent="Common Polyatomic Ions";
-            note.textContent="Chemicafe · Charges shown are net ionic charges.";
+            title.textContent=translateValue("Common Polyatomic Ions");
+            note.textContent=translateValue("Chemicafe · Charges shown are net ionic charges.");
             addTable(paper,["Ion","Formula","Charge","Atoms"],
               ionCatalog.filter(ion=>ion.kind.startsWith("poly-")).map(ion=>[
-                ion.name,ion.formula,`${Math.abs(ion.charge)}${ion.charge>0?"+":"−"}`,
+                translateValue(ion.name),ion.formula,`${Math.abs(ion.charge)}${ion.charge>0?"+":"−"}`,
                 Object.entries(ion.atoms).map(([symbol,count])=>`${symbol} × ${count}`).join(", ")
               ]));
           } else if(kind==="lab") {
-            title.textContent="Virtual Lab Log";
-            note.textContent=`Chemicafe · ${new Date().toLocaleString()}`;
+            title.textContent=translateValue("Virtual Lab Log");
+            note.textContent=`Chemicafe · ${new Date().toLocaleString(activeLanguage)}`;
             const reactants=document.createElement("p");
-            reactants.textContent=`Reactants in vessel: ${document.getElementById("virtualBenchContents").innerText.trim()||"None selected"}`;
+            reactants.textContent=`${translateValue("Reactants in vessel:")} ${document.getElementById("virtualBenchContents").innerText.trim()||translateValue("None selected")}`;
             paper.append(title,note,reactants);
             const result=document.getElementById("virtualLabResult");
             if(result.hidden) {
               const empty=document.createElement("p");
-              empty.textContent="No reaction prediction has been recorded yet.";
+              empty.textContent=translateValue("No reaction prediction has been recorded yet.");
               paper.append(empty);
             } else {
               [["Observation","virtualLabObservation"],["Explanation","virtualLabExplanation"],["Reaction equation","virtualLabEquation"],["Net ionic equation","virtualLabNetEquation"]].forEach(([label,id])=>{
                 const line=document.createElement("p");
-                line.textContent=`${label}: ${document.getElementById(id).textContent.trim()||"Not available"}`;
+                line.textContent=`${translateValue(label)}: ${document.getElementById(id).textContent.trim()||translateValue("Not available")}`;
                 paper.append(line);
               });
             }
