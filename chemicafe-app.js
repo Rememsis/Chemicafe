@@ -8165,9 +8165,9 @@
       });
     }
 
-    function selectCustomQuizReferences(topicIds,count) {
-      if(topicIds.length<2)throw new Error("Choose at least two topics for a mixed practice test.");
-      if(topicIds.length>count)throw new Error("Choose no more topics than questions so each topic can appear.");
+    /* MIXED-TEST RULES: selectCustomQuizReferences applies the mixed-test rules (2 or more topics, no more topics than questions).
+       pickCustomQuizReferences only picks the questions. The worksheet calls it directly. */
+    function pickCustomQuizReferences(topicIds,count) {
       const byTopic=topicIds.map(lessonId=>{
         const refs=currentLevelQuestionRefs([lessonId]);
         const exact=refs.filter(reference=>{
@@ -8188,6 +8188,12 @@
         topicIndex++;
       }
       return selected;
+    }
+
+    function selectCustomQuizReferences(topicIds,count) {
+      if(topicIds.length<2)throw new Error("Choose at least two topics for a mixed practice test.");
+      if(topicIds.length>count)throw new Error("Choose no more topics than questions so each topic can appear.");
+      return pickCustomQuizReferences(topicIds,count);
     }
 
     function encodeShareableQuiz(references) {
@@ -8257,7 +8263,8 @@
       const available=currentLevelQuestionRefs(selected).length;
       const canBuildQuiz=selected.length>=2&&selected.length<=count&&Number.isInteger(count)&&count>=15&&count<=25&&available>=count;
       document.getElementById("buildCustomQuiz").disabled=!canBuildQuiz;
-      document.getElementById("printCustomWorksheet").disabled=!canBuildQuiz;
+      /* The worksheet does not need a valid mixed-test setup. Keep its button enabled; click uses checked topics, or all topics if none are checked. */
+      document.getElementById("printCustomWorksheet").disabled=false;
       if(pendingCustomQuizRefs&&pendingCustomQuizRefs.length!==count)pendingCustomQuizRefs=null;
       document.getElementById("startCustomQuiz").disabled=!pendingCustomQuizRefs;
       document.getElementById("copyCustomQuizLink").disabled=!pendingCustomQuizRefs;
@@ -8274,6 +8281,20 @@
 
     /* PRINTABLE WORKSHEET: safe to edit the sheet text and layout in the print CSS.
        Do not edit the question lookup unless worksheet questions print wrong. */
+    /* WORKSHEET TOPICS: safe to edit this helper if worksheets should use different topic or length rules.
+       A worksheet can use one topic, more topics than questions, or fall back to all topics when the checked topics have too few questions. */
+    function selectWorksheetReferences(topicIds,count) {
+      const allTopics=learningLessons.filter(lesson=>isStudyLessonAvailable(lesson.id)).map(lesson=>lesson.id);
+      const topics=topicIds.length?topicIds:allTopics;
+      if(!topics.length)throw new Error("Choose at least two topics.");
+      try {
+        return pickCustomQuizReferences(topics,count);
+      } catch(error) {
+        if(topics.length===allTopics.length)throw error;
+        return pickCustomQuizReferences(allTopics,count);
+      }
+    }
+
     function initializeCustomQuizWorksheet() {
       const sheet=document.createElement("section");
       sheet.id="worksheetPrintSheet";
@@ -8284,8 +8305,9 @@
         const grid=document.getElementById("customQuizTopicGrid");
         try {
           const topicIds=[...grid.querySelectorAll("input:checked")].map(input=>input.value);
-          const count=Number(document.getElementById("customQuizCount").value);
-          const references=pendingCustomQuizRefs||selectCustomQuizReferences(topicIds,count);
+          const countValue=Number(document.getElementById("customQuizCount").value);
+          const count=Number.isInteger(countValue)&&countValue>=15&&countValue<=25?countValue:15;
+          const references=pendingCustomQuizRefs||selectWorksheetReferences(topicIds,count);
           sheet.replaceChildren();
           const title=document.createElement("h1");
           title.textContent=translateValue("Chemistry practice worksheet");
