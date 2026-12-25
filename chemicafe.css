@@ -7826,6 +7826,27 @@
     :root[data-reduce-lag="on"] .seasonal-easter-confetti,
     :root[data-reduce-lag="on"] .seasonal-april-chip { display: none !important; }
 
+    /* Custom page background for each seasonal theme. The scene art is inline SVG in chemicafe-seasonal.js. */
+    :root[data-seasonal-theme="snow"] { --seasonal-base: #07121f; }
+    :root[data-seasonal-theme="fireworks"] { --seasonal-base: #05071a; }
+    :root[data-seasonal-theme="easter"] { --seasonal-base: #161122; }
+    :root[data-seasonal-theme="aprilfools"] { --seasonal-base: #130c22; }
+    :root[data-seasonal-theme="summer"] { --seasonal-base: #08202f; }
+    :root[data-seasonal-theme="halloween"] { --seasonal-base: #090515; }
+    :root[data-seasonal-theme="thanksgiving"] { --seasonal-base: #170e09; }
+    :root[data-seasonal-theme] { background-color: var(--seasonal-base, var(--page)) !important; }
+    :root[data-seasonal-theme] body {
+      background-color: var(--seasonal-base, var(--page)) !important;
+      background-image:
+        var(--interface-background-overlay),
+        var(--interface-background-image),
+        var(--seasonal-scene, none) !important;
+      background-size: cover, cover, cover !important;
+      background-repeat: no-repeat !important;
+      background-position: center !important;
+      background-attachment: fixed !important;
+    }
+
     /* Shared falling motion (snow and leaves) */
     @keyframes seasonal-fall {
       0% { transform: translate3d(0, -120vh, 0) rotate(0deg); }
@@ -7983,6 +8004,30 @@
     .seasonal-turkey-left { left: clamp(8px, 2.4vw, 34px); }
     .seasonal-turkey-right { right: clamp(64px, 8vw, 110px); width: clamp(72px, 8.4vw, 112px); animation-delay: -1.4s; }
     .seasonal-turkey-right svg { transform: scaleX(-1); }
+
+    /* Ground piles: snow bank for winter, leaf heaps for fall and Halloween */
+    .seasonal-pile { position: absolute; bottom: -14px; line-height: 0; pointer-events: none; }
+    .seasonal-pile svg { width: 100%; height: auto; }
+    .seasonal-pile-left { left: -10px; width: clamp(178px, 25vw, 340px); }
+    .seasonal-pile-right { right: -12px; width: clamp(152px, 22vw, 300px); }
+    .seasonal-pile-right svg { transform: scaleX(-1); }
+    .seasonal-pile-snow { filter: drop-shadow(0 -6px 16px rgba(160, 215, 255, .2)); }
+    .seasonal-pile-leaves { filter: drop-shadow(0 -8px 16px rgba(0, 0, 0, .32)); bottom: -18px; }
+
+    /* Let the seasonal scene show through the home page (its usual blue covers hide it). */
+    :root[data-seasonal-theme] body.home-mode .home-screen {
+      background:
+        radial-gradient(900px 520px at 12% -6%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+        radial-gradient(760px 500px at 90% 6%, rgba(139, 124, 255, .08), transparent 60%) !important;
+    }
+    :root[data-seasonal-theme] body.home-mode .home-hero {
+      background:
+        radial-gradient(680px 380px at 86% 12%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 68%),
+        radial-gradient(520px 320px at 6% 100%, rgba(139, 124, 255, .1), transparent 70%),
+        linear-gradient(150deg, rgba(7, 17, 32, .14), rgba(4, 10, 20, .38)) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
 
     /* Easter egg hunt (2 days before to 2 days after Easter) */
     .seasonal-layer-easter::before {
@@ -8150,6 +8195,8 @@
       .seasonal-easter-panel { width: min(320px, calc(100vw - 20px)); }
       .seasonal-april-chip { left: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 7px 11px; font-size: 10px; }
       .seasonal-egg-footer { width: 26px; margin-left: 6px; }
+      .seasonal-pile-left { left: -8px; width: clamp(150px, 30vw, 230px); }
+      .seasonal-pile-right { right: -8px; width: clamp(130px, 26vw, 200px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -8161,6 +8208,8 @@
     }
 
     @media print {
+      :root[data-seasonal-theme],
+      :root[data-seasonal-theme] body { background: #fff !important; }
       .seasonal-layer, .seasonal-easter-widget, .seasonal-easter-confetti, .seasonal-april-chip, .seasonal-april-dialog { display: none !important; }
       .seasonal-april-dialog::backdrop { display: none !important; }
     }
