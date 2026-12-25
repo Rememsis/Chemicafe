@@ -499,12 +499,22 @@
       leaves + '</svg>';
   }
 
+  function ensureGround() {
+    if (!ground) {
+      ground = document.createElement("div");
+      ground.className = "seasonal-ground";
+      ground.setAttribute("aria-hidden", "true");
+      document.body.appendChild(ground);
+    }
+    return ground;
+  }
+
   function appendPiles(className, leftMarkup, rightMarkup) {
     const left = make("span", "seasonal-pile seasonal-pile-left " + className);
     left.innerHTML = leftMarkup;
     const right = make("span", "seasonal-pile seasonal-pile-right " + className);
     right.innerHTML = rightMarkup;
-    layer.append(left, right);
+    ensureGround().append(left, right);
   }
 
   // ---------- Egg art ----------
@@ -534,6 +544,7 @@
   let appliedTheme = null;
   let appliedReduceMotion = null;
   let layer = null;
+  let ground = null;
   let cleanups = [];
 
   function addCleanup(fn) {
@@ -547,6 +558,8 @@
     cleanups = [];
     if (layer && layer.parentNode) layer.remove();
     layer = null;
+    if (ground && ground.parentNode) ground.remove();
+    ground = null;
     document.querySelectorAll(".seasonal-easter-widget, .seasonal-easter-confetti, .seasonal-april-chip, .seasonal-april-dialog")
       .forEach(node => {
         if (node.tagName === "DIALOG" && node.open) node.close();
@@ -856,7 +869,7 @@
     pumpkinLeft.innerHTML = PUMPKIN_SVG;
     const pumpkinRight = make("span", "seasonal-pumpkin seasonal-pumpkin-right");
     pumpkinRight.innerHTML = PUMPKIN_SVG;
-    layer.append(pumpkinLeft, pumpkinRight);
+    ensureGround().append(pumpkinLeft, pumpkinRight);
   }
 
   // ---------- Thanksgiving / fall ----------
@@ -886,7 +899,7 @@
     turkeyLeft.innerHTML = TURKEY_SVG;
     const turkeyRight = make("span", "seasonal-turkey seasonal-turkey-right");
     turkeyRight.innerHTML = TURKEY_SVG;
-    layer.append(turkeyLeft, turkeyRight);
+    ensureGround().append(turkeyLeft, turkeyRight);
   }
 
   // ---------- Easter egg hunt ----------

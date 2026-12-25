@@ -7816,12 +7816,17 @@
     .seasonal-layer { position: fixed; inset: 0; z-index: 32; overflow: hidden; pointer-events: none; }
     .seasonal-layer[hidden], .seasonal-layer[aria-hidden="true"][hidden] { display: none; }
     .seasonal-layer svg { display: block; }
+    /* Ground piles sit behind the page content, so they never cover text or controls. */
+    .seasonal-ground { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .seasonal-ground svg { display: block; }
     .seasonal-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
     :root[data-seasonal="off"] .seasonal-layer,
+    :root[data-seasonal="off"] .seasonal-ground,
     :root[data-seasonal="off"] .seasonal-easter-widget,
     :root[data-seasonal="off"] .seasonal-easter-confetti,
     :root[data-seasonal="off"] .seasonal-april-chip,
     :root[data-reduce-lag="on"] .seasonal-layer,
+    :root[data-reduce-lag="on"] .seasonal-ground,
     :root[data-reduce-lag="on"] .seasonal-easter-widget,
     :root[data-reduce-lag="on"] .seasonal-easter-confetti,
     :root[data-reduce-lag="on"] .seasonal-april-chip { display: none !important; }
@@ -7834,8 +7839,8 @@
     :root[data-seasonal-theme="summer"] { --seasonal-base: #08202f; }
     :root[data-seasonal-theme="halloween"] { --seasonal-base: #090515; }
     :root[data-seasonal-theme="thanksgiving"] { --seasonal-base: #170e09; }
-    :root[data-seasonal-theme] { background-color: var(--seasonal-base, var(--page)) !important; }
-    :root[data-seasonal-theme] body {
+    /* Keep the scene on the root element so the ground layer (z-index: -1) sits above it and below the page. */
+    :root[data-seasonal-theme] {
       background-color: var(--seasonal-base, var(--page)) !important;
       background-image:
         var(--interface-background-overlay),
@@ -7846,6 +7851,7 @@
       background-position: center !important;
       background-attachment: fixed !important;
     }
+    :root[data-seasonal-theme] body { background: transparent !important; }
 
     /* Shared falling motion (snow and leaves) */
     @keyframes seasonal-fall {
@@ -8013,6 +8019,17 @@
     .seasonal-pile-right svg { transform: scaleX(-1); }
     .seasonal-pile-snow { filter: drop-shadow(0 -6px 16px rgba(160, 215, 255, .2)); }
     .seasonal-pile-leaves { filter: drop-shadow(0 -8px 16px rgba(0, 0, 0, .32)); bottom: -18px; }
+
+    /* Footer text sits over the ground piles, so give it a soft dark fade for contrast. */
+    :root[data-seasonal-theme] footer {
+      padding-top: 12px;
+      padding-bottom: 30px;
+      border-radius: 16px 16px 0 0;
+      background: linear-gradient(180deg, rgba(5, 9, 16, 0), rgba(5, 9, 16, .66) 58%, rgba(5, 9, 16, .84));
+      color: #dbe2d8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .65);
+    }
+    :root[data-seasonal-theme] footer a { color: #f1f5ef; }
 
     /* Let the seasonal scene show through the home page (its usual blue covers hide it). */
     :root[data-seasonal-theme] body.home-mode .home-screen {
@@ -8210,12 +8227,12 @@
     @media print {
       :root[data-seasonal-theme],
       :root[data-seasonal-theme] body { background: #fff !important; }
-      .seasonal-layer, .seasonal-easter-widget, .seasonal-easter-confetti, .seasonal-april-chip, .seasonal-april-dialog { display: none !important; }
+      .seasonal-layer, .seasonal-ground, .seasonal-easter-widget, .seasonal-easter-confetti, .seasonal-april-chip, .seasonal-april-dialog { display: none !important; }
       .seasonal-april-dialog::backdrop { display: none !important; }
     }
-    body.worksheet-print-active .seasonal-layer, body.worksheet-print-active .seasonal-easter-widget,
+    body.worksheet-print-active .seasonal-layer, body.worksheet-print-active .seasonal-ground, body.worksheet-print-active .seasonal-easter-widget,
     body.worksheet-print-active .seasonal-easter-confetti, body.worksheet-print-active .seasonal-april-chip,
     body.worksheet-print-active .seasonal-april-dialog,
-    body.reference-print-active .seasonal-layer, body.reference-print-active .seasonal-easter-widget,
+    body.reference-print-active .seasonal-layer, body.reference-print-active .seasonal-ground, body.reference-print-active .seasonal-easter-widget,
     body.reference-print-active .seasonal-easter-confetti, body.reference-print-active .seasonal-april-chip,
     body.reference-print-active .seasonal-april-dialog { display: none !important; }
