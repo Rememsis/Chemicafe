@@ -9,6 +9,7 @@ This file explains where to edit and what to leave alone. JSON files cannot hold
 | `index.html` — home screen | Text and feature cards in the block marked `HOME SCREEN — EDIT HERE` | Keep `id="startLearningButton"`, `home-feature-grid`, `home-feature`, and `data-home-tab` / `data-home-element` names. |
 | `chemicafe.css` — home styles | The CSS block marked `HOME LANDING PAGE — EDIT STYLES HERE` | It applies only when `body` has class `home-mode`. |
 | `chemicafe-app.js` | Home button logic in `initializeHomePage`, plus other tool logic | Same rules as the app script notes at the top of the file. |
+| `chemicafe-seasonal.js` | Seasonal effects, their dates, and seasonal messages | Text uses `ui` keys starting with `seasonal.` in `translations/*.json`. Add new files here to `PRECACHE_URLS` in `sw.js`. |
 | `index.html` — tool pages | Headings, paragraphs, labels, and help text inside each `<main id="...Page">` | Keep ids, names, `data-*` attributes, buttons, inputs, and output elements. |
 | `index.html` — update log | Add new release cards at the top of `.update-list` in `#updatesPage` | Keep the newest entry first and copy the same `<article>` structure. |
 | `translations/*.json` | Add or change text values | Add the same key to all 7 files. Keep valid JSON: no comments, double quotes, and correct commas. |

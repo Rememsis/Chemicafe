@@ -7244,7 +7244,7 @@
       periodicTab:"ms",bohrTab:"ms",lewisTab:"ms",labTab:"ms",propertiesTab:"ms",
       reactionsTab:"ms",statesMatterTab:"ms",ionsTab:"hs",bondsTab:"hs",moleculeTab:"hs",
       thermoTab:"hs",stoichiometryTab:"hs",solutionsTab:"hs",acidsBasesTab:"hs",
-      builderTab:"college",virtualLabTab:"college"
+      virtualLabTab:"college"
     };
     const studyLessonTopicTabs={
       "lab-safety":"labTab",atoms:"periodicTab",ions:"ionsTab","periodic-table":"periodicTab",
@@ -9592,7 +9592,7 @@
     };
     const defaultDisplaySettings = {
       theme:"classic",background:"#101311",textScale:1,elementScale:1,modelScale:1,glass:true,
-      reduceLag:false,glassTransparency:0,interfaceTintColor:"#000000",interfaceTintStrength:50,
+      reduceLag:false,seasonalEffects:true,glassTransparency:0,interfaceTintColor:"#000000",interfaceTintStrength:50,
       temperatureUnit:"C",energyUnit:"kJmol",pressureUnit:"atm",concentrationUnit:"molL",molarMassUnit:"gmol"
     };
     function formatConvertedTemperature(celsius,precision=1) {
@@ -9639,7 +9639,6 @@
         {key:"bohrTab",elementId:"bohrTab",label:"Bohr Model"},
         {key:"lewisTab",elementId:"lewisTab",label:"Lewis Diagrams"},
         {key:"moleculeTab",elementId:"moleculeTab",label:"Molecular Shapes"},
-        {key:"builderTab",elementId:"builderTab",label:"AXE Builder"},
         {key:"thermoTab",elementId:"thermoTab",label:"Thermochemistry"},
         {key:"labTab",elementId:"labTab",label:"Science Lab"},
         {key:"bondsTab",elementId:"bondsTab",label:"Types of Bonds"},
@@ -10014,6 +10013,7 @@
           modelScale: isInRange(parsed.modelScale,.75,1.25) ? parsed.modelScale : 1,
           glass: typeof parsed.glass === "boolean" ? parsed.glass : true,
           reduceLag: typeof parsed.reduceLag === "boolean" ? parsed.reduceLag : (typeof parsed.reduceMotion === "boolean" ? parsed.reduceMotion : false),
+          seasonalEffects: typeof parsed.seasonalEffects === "boolean" ? parsed.seasonalEffects : true,
           glassTransparency: isInRange(parsed.glassTransparency,0,45) ? parsed.glassTransparency : 0,
           interfaceTintColor: typeof parsed.interfaceTintColor==="string"&&/^#[\da-f]{6}$/i.test(parsed.interfaceTintColor)?parsed.interfaceTintColor:"#000000",
           interfaceTintStrength: isInRange(parsed.interfaceTintStrength,0,80)?parsed.interfaceTintStrength:50,
@@ -10111,8 +10111,11 @@
 
     function normalizeNavigationSettings(value) {
       if(value===undefined)return {...defaultNavigationSettings};
-      assertSaveCodeObject(value,"Navigation settings",Object.keys(defaultNavigationSettings));
-      const settings={...defaultNavigationSettings,...value};
+      /* LEGACY: old saves can have builderTab; the AXE builder now lives inside Molecular shapes. */
+      const source=value&&typeof value==="object"&&!Array.isArray(value)?{...value}:value;
+      if(source&&typeof source==="object")delete source.builderTab;
+      assertSaveCodeObject(source,"Navigation settings",Object.keys(defaultNavigationSettings));
+      const settings={...defaultNavigationSettings,...source};
       if(Object.values(settings).some(setting=>typeof setting!=="boolean")) {
         throw new Error("Navigation settings must be boolean values.");
       }
@@ -10219,6 +10222,11 @@
       });
     }
 
+    /* LEGACY: old saves can pick the removed AXE builder topic; point it to Molecular shapes. */
+    const legacyStudyContentAliases={"topic:builderTab":"topic:moleculeTab"};
+    function upgradeLegacyStudyContentIds(value) {
+      return Array.isArray(value)?value.map(id=>legacyStudyContentAliases[id]||id):value;
+    }
     function normalizeStudyExtraContent(value) {
       if(value===undefined)return [];
       if(!Array.isArray(value)||value.some(id=>typeof id!=="string")) {
@@ -10226,7 +10234,7 @@
       }
       const definitions=getStudyExtraContentDefinitions();
       const byId=new Map(definitions.map(item=>[item.id,item]));
-      const selected=new Set(value);
+      const selected=new Set(upgradeLegacyStudyContentIds(value));
       selected.forEach(id=>{
         const definition=byId.get(id);
         if(!definition)throw new Error("Extra study-level content contains an unknown topic or section.");
@@ -10243,7 +10251,7 @@
       }
       const definitions=getStudyExtraContentDefinitions();
       const byId=new Map(definitions.map(item=>[item.id,item]));
-      const selected=new Set(value);
+      const selected=new Set(upgradeLegacyStudyContentIds(value));
       selected.forEach(id=>{
         const definition=byId.get(id);
         if(!definition)throw new Error("Topic and section choices contain an unknown ID.");
@@ -10463,7 +10471,7 @@
       if(value.lessonChallenges.version!==1)throw new Error("Quiz results use an unsupported format.");
       const challengeCompleted=validateSaveCodeCompletions(value.lessonChallenges.completed,challengeBanks,"Quiz results");
       const challengeRun=validateSaveCodeRun(value.lessonChallenges.run,challengeBanks,challengeCompleted,"Quiz");
-      assertSaveCodeObject(value.displaySettings,"Display settings",["theme","background","textScale","elementScale","modelScale","glass","jiggle","jiggleIntensity","glassTransparency","reduceLag","reduceMotion","interfaceTintColor","interfaceTintStrength","temperatureUnit","energyUnit","pressureUnit","concentrationUnit","molarMassUnit"]);
+      assertSaveCodeObject(value.displaySettings,"Display settings",["theme","background","textScale","elementScale","modelScale","glass","jiggle","jiggleIntensity","glassTransparency","reduceLag","reduceMotion","seasonalEffects","interfaceTintColor","interfaceTintStrength","temperatureUnit","energyUnit","pressureUnit","concentrationUnit","molarMassUnit"]);
       const settings=value.displaySettings;
       if(!Object.hasOwn(displayThemes,settings.theme)||typeof settings.background!=="string"||!/^#[\da-f]{6}$/i.test(settings.background)
         ||!Number.isFinite(settings.textScale)||settings.textScale<.85||settings.textScale>1.25
@@ -10475,6 +10483,7 @@
         ||("interfaceTintStrength" in settings&&(!Number.isFinite(settings.interfaceTintStrength)||settings.interfaceTintStrength<0||settings.interfaceTintStrength>80))
         ||("reduceLag" in settings&&typeof settings.reduceLag!=="boolean")
         ||("reduceMotion" in settings&&typeof settings.reduceMotion!=="boolean")
+        ||("seasonalEffects" in settings&&typeof settings.seasonalEffects!=="boolean")
         ||("temperatureUnit" in settings&&!["C","F","K"].includes(settings.temperatureUnit))
         ||("energyUnit" in settings&&!["kJmol","kcalmol","Jmol"].includes(settings.energyUnit))
         ||("pressureUnit" in settings&&!["atm","kPa","mmHg"].includes(settings.pressureUnit))
@@ -10503,6 +10512,7 @@
           ...settings,
           glass:settings.glass!==false,
           reduceLag:settings.reduceLag===true||(settings.reduceLag===undefined&&settings.reduceMotion===true),
+          seasonalEffects:settings.seasonalEffects!==false,
           glassTransparency:settings.glassTransparency??defaultDisplaySettings.glassTransparency,
           interfaceTintColor:settings.interfaceTintColor??defaultDisplaySettings.interfaceTintColor,
           interfaceTintStrength:settings.interfaceTintStrength??defaultDisplaySettings.interfaceTintStrength,
@@ -10794,6 +10804,7 @@
       root.dataset.theme = displaySettings.theme;
       root.dataset.glass = displaySettings.glass ? "on" : "off";
       root.dataset.reduceLag = displaySettings.reduceLag ? "on" : "off";
+      root.dataset.seasonal = displaySettings.seasonalEffects ? "on" : "off";
       root.style.setProperty("--interface-background-image",interfaceBackgroundImage?`url("${interfaceBackgroundImage}")`:"none");
       const tintColor=displaySettings.interfaceTintColor;
       const tintRgb=[0,2,4].map(index=>parseInt(tintColor.slice(index+1,index+3),16));
@@ -10809,6 +10820,7 @@
       document.getElementById("backgroundColor").value = displaySettings.background;
       document.getElementById("glassEffectsToggle").checked = displaySettings.glass;
       document.getElementById("reduceLagToggle").checked = displaySettings.reduceLag;
+      document.getElementById("seasonalEffectsToggle").checked = displaySettings.seasonalEffects;
       for (const [key,label] of [["textScale","textScaleValue"],["elementScale","elementScaleValue"],["modelScale","modelScaleValue"]]) {
         document.getElementById(key).value = String(displaySettings[key]);
         document.getElementById(label).textContent = `${Math.round(displaySettings[key]*100)}%`;
@@ -10884,6 +10896,11 @@
       });
       document.getElementById("reduceLagToggle").addEventListener("change",event=>{
         displaySettings.reduceLag = event.currentTarget.checked;
+        applyDisplaySettings();
+        saveDisplaySettings();
+      });
+      document.getElementById("seasonalEffectsToggle").addEventListener("change",event=>{
+        displaySettings.seasonalEffects = event.currentTarget.checked;
         applyDisplaySettings();
         saveDisplaySettings();
       });
@@ -11767,7 +11784,7 @@
 
     const pageRouteByTab={
       periodic:"periodic-table",bohr:"bohr-model",lewis:"lewis-diagrams",molecule:"molecular-shapes",
-      builder:"axe-builder",thermo:"thermochemistry",lab:"science-lab",bonds:"bond-types",
+      thermo:"thermochemistry",lab:"science-lab",bonds:"bond-types",
       properties:"properties",reactions:"chemical-reactions",stoichiometry:"stoichiometry",
       statesMatter:"states-of-matter",ions:"ions",acidsBases:"acids-bases",solutions:"solutions",
       virtualLab:"virtual-lab",studyLessons:"topic-lessons",flashcards:"flashcards",learning:"learning-path",
@@ -11801,10 +11818,10 @@
       }
       if(tab!=="studyLessons")stopLessonSpeech();
       // 3D VIEWS: Three.js loads the first time one of these tabs opens.
-      if(["bohr","molecule","builder","ions"].includes(tab))window.loadChemicafe3D?.();
+      if(["bohr","molecule","ions"].includes(tab))window.loadChemicafe3D?.();
       const currentTab=document.querySelector(".page-tab[aria-selected=\"true\"]");
       const pageChanged=currentTab?.id!==`${tab}Tab`;
-      ["periodic","bohr","lewis","molecule","builder","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
+      ["periodic","bohr","lewis","molecule","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
         const selected = name===tab;
         document.getElementById(`${name}Tab`).setAttribute("aria-selected",String(selected));
         document.getElementById(`${name}Tab`).tabIndex = selected ? 0 : -1;
@@ -11871,6 +11888,12 @@
           return;
         }
         if(document.body.classList.contains("home-mode"))setHomeMode(false,{updateRoute:false});
+        /* LEGACY ROUTE: old #axe-builder links open the combined Molecular shapes page. */
+        if(route==="axe-builder") {
+          setPageTab("molecule",{updateRoute:false});
+          requestAnimationFrame(()=>document.getElementById("axeBuilder")?.scrollIntoView({block:"start",behavior:isReduceLagEnabled()?"auto":"smooth"}));
+          return;
+        }
         const tab=tabByPageRoute.get(route);
         if(tab) {
           setPageTab(tab,{updateRoute:false});
@@ -11999,7 +12022,8 @@
     });
     function initializePopoutMode() {
       if(!requestedPopoutTool)return;
-      const requestedTool=requestedPopoutTool;
+      /* LEGACY: ?popout=builder opens the combined Molecular shapes page. */
+      const requestedTool=requestedPopoutTool==="builder"?"molecule":requestedPopoutTool;
       const tab=document.getElementById(`${requestedTool}Tab`);
       const page=tab&&document.getElementById(tab.getAttribute("aria-controls"));
       if(!tab||!page) {
@@ -12230,7 +12254,6 @@
     document.getElementById("bohrTab").addEventListener("click",()=>setPageTab("bohr"));
     document.getElementById("lewisTab").addEventListener("click",()=>setPageTab("lewis"));
     document.getElementById("moleculeTab").addEventListener("click",()=>setPageTab("molecule"));
-    document.getElementById("builderTab").addEventListener("click",()=>setPageTab("builder"));
     document.getElementById("thermoTab").addEventListener("click",()=>setPageTab("thermo"));
     document.getElementById("labTab").addEventListener("click",()=>setPageTab("lab"));
     document.getElementById("virtualLabTab").addEventListener("click",()=>setPageTab("virtualLab"));
@@ -12364,7 +12387,7 @@
     }
 
     function chemaJumpLabel(tab) {
-      const pageName=({periodic:"Periodic table",bohr:"Bohr model",lewis:"Lewis diagrams",molecule:"Molecular shapes",builder:"AXE builder",thermo:"Thermochemistry",lab:"Science lab",bonds:"Types of bonds",reactions:"Chemical reactions",stoichiometry:"Stoichiometry",statesMatter:"States of Matter",ions:"Ions",acidsBases:"Acids, bases & pH",learning:"Learning path"})[tab]||"guide";
+      const pageName=({periodic:"Periodic table",bohr:"Bohr model",lewis:"Lewis diagrams",molecule:"Molecular shapes",thermo:"Thermochemistry",lab:"Science lab",bonds:"Types of bonds",properties:"Properties",reactions:"Chemical reactions",stoichiometry:"Stoichiometry",statesMatter:"States of Matter",ions:"Ions",acidsBases:"Acids, bases & pH",solutions:"Solutions & solubility",learning:"Learning path"})[tab]||"guide";
       return translateMessage("chema.openPage","Open {pageName}",{pageName:translateValue(pageName)});
     }
 
@@ -12385,21 +12408,27 @@
     function chemaSuggestedPage(question) {
       const text=normalizeChemaQuestion(question).toLowerCase();
       if(/lab|safety|spill|splash|equipment|eyewash|goggles/.test(text))return "lab";
-      if(/\bph\b|\bpoh\b|acid-base|titration|equivalence point|hydrogen ion concentration|hydroxide concentration/.test(text))return "acidsBases";
-      if(isChemaMolarityQuestion(question)||/dilution|\bsolute\b|\bsolvent\b|\bsolution\b/.test(text))return "solutions";
+      if(/significant figures?|sig figs?|scientific notation|empirical formula|molecular formula|percent yield|theoretical yield|actual yield|stoichiometry|mole ratio|limiting/.test(text))return "stoichiometry";
+      if(/oxidation(?: number| state)?|redox|oxidized|reduced|oxidizing agent|reducing agent|equilibrium|catalyst|reaction rate|kinetics|activation energy|le chatelier|synthesis|decomposition|single replacement|double replacement|combustion|precipitation/.test(text))return "reactions";
+      if(/nomenclature|naming|name (?:an? |the |this )?(?:ionic|covalent|compound)|name (?:of|for)|formula (?:of|for)|polyatomic/.test(text))return "ions";
+      if(/\b(?:alkali|alkaline earth|halogen|noble gas|metalloid|transition metal|periodic trend|groups? and periods?|half-life|radioactive)\b|\b(?:period|group)\s+\d\b/.test(text))return "periodic";
+      if(/\bph\b|\bpoh\b|acid-base|acid base|titration|equivalence point|hydrogen ion concentration|hydroxide concentration|strong acid|weak acid|strong base|weak base|neutralization|conjugate/.test(text))return "acidsBases";
+      if(isChemaMolarityQuestion(question)||/dilution|dilute|\bsolute\b|\bsolvent\b|\bsolution\b|\bsolubility\b|saturated|unsaturated|supersaturated|precipitate|tyndall|colloid|stock solution/.test(text))return "solutions";
+      if(/physical change|chemical change|physical property|chemical property|density|intensive|extensive|conservation of mass|\bmixture\b/.test(text))return "properties";
+      if(/ideal gas|gas law|boyle|charles|combined gas law|pv\s*=\s*nrt|\bnrt\b|\bstp\b|standard temperature and pressure|molar volume/.test(text))return "statesMatter";
       if(/percent composition|mass percent|limiting(?:.{0,30})reactant|reactant(?:.{0,30})limiting|theoretical yield|stoichiometry|mole ratio/.test(text))return "stoichiometry";
       if(/\bion(?:s|es)?\b|\bcation(?:s|es)?\b|\banion(?:s|es)?\b|polyatomic|poliat[oó]mic[oa]s?|离子|阳离子|阴离子/.test(text))return "ions";
       if(/states? of matter|phase change|solid|liquid|gas|plasma|melting|freezing|boiling|evaporation|condensation|sublimation|deposition|estado[s]? de la materia|estado[s]? de agregaci[oó]n|sólido|líquido|gaseoso|cambio de fase|fusión|congelación|ebullición|evaporación|condensación|sublimación|物质状态|物质的状态|固态|液态|气态|等离子体/.test(text))return "statesMatter";
-      if(/bohr|shell model|electron shell/.test(text))return "bohr";
+      if(/bohr|shell model|electron shell|orbital|electron configuration|aufbau|pauli|hund/.test(text))return "bohr";
       if(/lewis|dot structure|valence electron/.test(text))return "lewis";
       if(/vsepr|molecular shape|molecule|axe|lone pair|dipole|polarity|polar/.test(text))return "molecule";
       if(/intermolecular|hydrogen bond|dispersion|imf/.test(text))return "molecule";
       if(/stoich|mole|mol\b|avogadro|limiting reactant|mole ratio|percent composition|theoretical yield/.test(text))return "stoichiometry";
-      if(/calorimetry|thermochem|enthalpy|entropy|gibbs|heat|energy/.test(text))return "thermo";
+      if(/calorimetry|thermochem|enthalpy|entropy|gibbs|heat|energy|exothermic|endothermic|hess|bond energy/.test(text))return "thermo";
       if(/ionic|covalent|metallic|bond/.test(text))return "bonds";
       if(/equation|reaction|reacts? with|reacting with|decompos|combust|burns?/.test(text))return "reactions";
       if(/lesson|quiz|learn|practice/.test(text))return "learning";
-      if(/element|periodic table|atomic number|proton|neutron|electron|isotope|ion/.test(text))return "periodic";
+      if(/element|periodic table|atomic number|proton|neutron|electron|isotope|ion|atom|compound|mixture/.test(text))return "periodic";
       return null;
     }
 
@@ -12757,6 +12786,1016 @@
       }
     }
 
+    const chemaExtraNamedCompounds=[
+      {formula:"KOH",name:"Potassium hydroxide",aliases:["potassium hydroxide","caustic potash"]},
+      {formula:"LiOH",name:"Lithium hydroxide",aliases:["lithium hydroxide"]},
+      {formula:"HBr",name:"Hydrobromic acid",aliases:["hydrobromic acid"]},
+      {formula:"HI",name:"Hydroiodic acid",aliases:["hydroiodic acid"]},
+      {formula:"HClO4",name:"Perchloric acid",aliases:["perchloric acid"]},
+      {formula:"HClO3",name:"Chloric acid",aliases:["chloric acid"]},
+      {formula:"H3PO4",name:"Phosphoric acid",aliases:["phosphoric acid"]},
+      {formula:"MgSO4",name:"Magnesium sulfate",aliases:["magnesium sulfate","epsom salt"]},
+      {formula:"CaSO4",name:"Calcium sulfate",aliases:["calcium sulfate"]},
+      {formula:"CuSO4",name:"Copper(II) sulfate",aliases:["copper(ii) sulfate","copper sulfate"]},
+      {formula:"NH4NO3",name:"Ammonium nitrate",aliases:["ammonium nitrate"]},
+      {formula:"FeCl3",name:"Iron(III) chloride",aliases:["iron(iii) chloride","ferric chloride"]},
+      {formula:"FeCl2",name:"Iron(II) chloride",aliases:["iron(ii) chloride","ferrous chloride"]},
+      {formula:"CuCl2",name:"Copper(II) chloride",aliases:["copper(ii) chloride"]},
+      {formula:"NO2",name:"Nitrogen dioxide",aliases:["nitrogen dioxide"]},
+      {formula:"N2O",name:"Dinitrogen monoxide",aliases:["dinitrogen monoxide","nitrous oxide","laughing gas"]},
+      {formula:"O3",name:"Ozone",aliases:["ozone"]},
+      {formula:"HCN",name:"Hydrogen cyanide",aliases:["hydrogen cyanide"]},
+      {formula:"HF",name:"Hydrofluoric acid",aliases:["hydrofluoric acid","hydrogen fluoride"]},
+      {formula:"H2CO3",name:"Carbonic acid",aliases:["carbonic acid"]},
+      {formula:"NH4OH",name:"Ammonium hydroxide",aliases:["ammonium hydroxide"]},
+      {formula:"Na2O2",name:"Sodium peroxide",aliases:["sodium peroxide"]},
+      {formula:"CH3OH",name:"Methanol",aliases:["methanol","methyl alcohol"]},
+      {formula:"C4H10",name:"Butane",aliases:["butane"]},
+      {formula:"C8H18",name:"Octane",aliases:["octane"]},
+      {formula:"KNO3",name:"Potassium nitrate",aliases:["potassium nitrate","saltpeter"]},
+      {formula:"NaClO",name:"Sodium hypochlorite",aliases:["sodium hypochlorite","bleach"]},
+      {formula:"Mg(OH)2",name:"Magnesium hydroxide",aliases:["magnesium hydroxide","milk of magnesia"]},
+      {formula:"Al(OH)3",name:"Aluminum hydroxide",aliases:["aluminum hydroxide"]},
+      {formula:"ZnO",name:"Zinc oxide",aliases:["zinc oxide"]},
+      {formula:"SiO2",name:"Silicon dioxide",aliases:["silicon dioxide","silica","quartz","sand"]},
+      {formula:"P4O10",name:"Tetraphosphorus decoxide",aliases:["tetraphosphorus decoxide"]}
+    ];
+    const chemaCompoundAliases=(()=>{
+      const aliasMap=new Map();
+      const formulaNames=new Map();
+      const add=(formula,name,aliases=[])=>{
+        let ascii;
+        let counts;
+        try {
+          ascii=normalizeChemaFormula(formula);
+          counts=parseChemicalFormula(ascii);
+        } catch(error) {
+          if(!(error instanceof Error))throw error;
+          return;
+        }
+        const info={formula:ascii,name};
+        [...new Set([name,...aliases].map(alias=>String(alias).toLowerCase().trim()).filter(Boolean))].forEach(alias=>{
+          if(!aliasMap.has(alias))aliasMap.set(alias,info);
+        });
+        if(!formulaNames.has(ascii))formulaNames.set(ascii,{...info,counts});
+      };
+      chemaCommonReactionCompounds.forEach(compound=>add(compound.formula,compound.name,compound.aliases));
+      molecules.forEach(molecule=>add(molecule.formula,molecule.name,molecule.aliases||[]));
+      solutionSolutes.forEach(solute=>add(solute.formula,solute.name,[]));
+      chemaExtraNamedCompounds.forEach(compound=>add(compound.formula,compound.name,compound.aliases));
+      return {formulaNames,aliases:[...aliasMap.entries()].sort((first,second)=>second[0].length-first[0].length)};
+    })();
+
+    function findChemaNamedCompound(text) {
+      for(const [alias,info] of chemaCompoundAliases.aliases) {
+        const pattern=new RegExp(`(^|[^a-z0-9])${alias.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?=$|[^a-z0-9])`);
+        if(pattern.test(text))return {...info,alias};
+      }
+      return null;
+    }
+
+    function findChemaNameByFormula(formula) {
+      try {
+        const entry=chemaCompoundAliases.formulaNames.get(normalizeChemaFormula(formula));
+        return entry?entry.name:null;
+      } catch(error) {
+        if(!(error instanceof Error))throw error;
+        return null;
+      }
+    }
+
+    function chemaGcd(first,second) {
+      let a=Math.abs(Math.round(first));
+      let b=Math.abs(Math.round(second));
+      while(b){[a,b]=[b,a%b];}
+      return a||1;
+    }
+
+    function chemaSuperscriptText(value) {
+      const marks={"-":"⁻","+":"⁺","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+      return String(value).split("").map(character=>marks[character]??character).join("");
+    }
+
+    function chemaExpandScientific(mantissaText,exponent) {
+      const negative=/^-/.test(mantissaText);
+      const digits=mantissaText.replace(/^[+-]/,"").replace(".","");
+      const fractionLength=(mantissaText.split(".")[1]||"").length;
+      const shift=exponent-fractionLength;
+      let expanded;
+      if(shift>=0) {
+        expanded=digits+"0".repeat(shift);
+      } else {
+        const point=digits.length+shift;
+        expanded=point>0?`${digits.slice(0,point)}.${digits.slice(point)}`:`0.${"0".repeat(-point)}${digits}`;
+      }
+      expanded=expanded.replace(/^0+(?=\d)/,"");
+      return `${negative?"-":""}${expanded}`;
+    }
+
+    function chemaSigFigCount(rawNumber) {
+      const cleaned=String(rawNumber).replace(/,/g,"").trim().replace(/[−–]/g,"-");
+      const scientific=cleaned.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:[×x*]\s*10\s*\^?\s*([+-]?\d+)|[eE]\s*([+-]?\d+))$/);
+      const mantissa=scientific?scientific[1]:cleaned;
+      const digits=mantissa.replace(/^[+-]/,"");
+      if(!/^\d+(?:\.\d+)?$/.test(digits))return null;
+      const [whole,fraction=""]=digits.split(".");
+      const hasDecimal=digits.includes(".");
+      const allDigits=whole+fraction;
+      const firstNonZero=allDigits.search(/[1-9]/);
+      if(firstNonZero<0)return {count:hasDecimal?fraction.length:1,ambiguous:!hasDecimal,whole,fraction,hasDecimal,firstNonZero:-1,isZero:true};
+      if(hasDecimal)return {count:allDigits.length-firstNonZero,ambiguous:false,whole,fraction,hasDecimal,firstNonZero};
+      const trimmed=whole.replace(/0+$/,"");
+      const start=trimmed.search(/[1-9]/);
+      return {count:trimmed.length-start,ambiguous:trimmed.length<whole.length,whole,fraction,hasDecimal,firstNonZero:start};
+    }
+
+    function chemaSolveSigFigs(question,text) {
+      const mentionsSigFigs=/sig(?:nificant)?\.?\s*fig(?:ures?|s)?|significant\s+figures?/i.test(question);
+      const mentionsScientific=/scientific notation|standard (?:decimal )?notation|decimal notation/i.test(text);
+      if(!mentionsSigFigs&&!mentionsScientific)return null;
+      const raw=question.replace(/[−–]/g,"-").trim();
+      const rulesText="Rules for significant figures:\n• Every nonzero digit counts.\n• Zeros between nonzero digits count (as in 205).\n• Leading zeros do not count; they only mark the decimal place (0.0045 has two).\n• Trailing zeros after a decimal point count (2.50 has three).\n• Trailing zeros in a whole number with no decimal point are ambiguous: write the number in scientific notation or add a decimal point to show them.";
+      if(mentionsScientific) {
+        const sciMatch=raw.match(/([+-]?\d+(?:\.\d+)?)\s*(?:[×x*]\s*10\s*\^?\s*([+-]?\d+)|[eE]\s*([+-]?\d+))/);
+        const wantsStandard=/standard|decimal notation|ordinary number|regular number/i.test(text);
+        if(sciMatch) {
+          const mantissaText=sciMatch[1];
+          const exponent=Number(sciMatch[2]??sciMatch[3]);
+          const digits=mantissaText.replace(/^[+-]/,"").replace(".","");
+          const fractionLength=(mantissaText.split(".")[1]||"").length;
+          const firstNonZero=digits.search(/[1-9]/);
+          if(firstNonZero<0)return "0 is written as 0; scientific notation needs a nonzero coefficient.";
+          const normalizedDigits=digits.slice(firstNonZero);
+          const newExponent=normalizedDigits.length-1+exponent-fractionLength;
+          const normalizedMantissa=normalizedDigits[0]+(normalizedDigits.length>1?`.${normalizedDigits.slice(1)}`:"");
+          if(wantsStandard) {
+            const expanded=chemaExpandScientific(mantissaText,exponent);
+            return `Scientific notation → standard form\n${mantissaText} × 10${chemaSuperscriptText(exponent)} = ${expanded}\nMove the decimal point ${Math.abs(exponent)} place${Math.abs(exponent)===1?"":"s"} ${exponent>0?"to the right":"to the left"}. A positive exponent gives a large number; a negative exponent gives a small number.`;
+          }
+          return `Scientific notation\n${mantissaText} × 10${chemaSuperscriptText(exponent)} = ${normalizedMantissa} × 10${chemaSuperscriptText(newExponent)}\nScientific notation writes a number as a coefficient from 1 up to (but not including) 10 multiplied by a power of 10. The coefficient keeps the significant digits, and the exponent shows how many places the decimal point moves.`;
+        }
+        const plainMatch=wantsStandard?null:raw.match(/([+-]?\d[\d,]*(?:\.\d+)?)/);
+        if(plainMatch) {
+          const numberText=plainMatch[1].replace(/,/g,"");
+          const negative=/^-/.test(numberText);
+          const digits=numberText.replace(/^[+-]/,"").replace(".","");
+          const hasDecimal=numberText.includes(".");
+          const fractionLength=(numberText.split(".")[1]||"").length;
+          const firstNonZero=digits.search(/[1-9]/);
+          if(firstNonZero<0)return "Zero is written as 0; scientific notation needs a nonzero coefficient.";
+          const normalizedDigits=digits.slice(firstNonZero);
+          const exponent=normalizedDigits.length-1-fractionLength;
+          const mantissaDigits=hasDecimal?normalizedDigits:normalizedDigits.replace(/0+$/,"");
+          const mantissa=mantissaDigits[0]+(mantissaDigits.length>1?`.${mantissaDigits.slice(1)}`:"");
+          return `Scientific notation\n${plainMatch[1]} = ${negative?"-":""}${mantissa} × 10${chemaSuperscriptText(exponent)}\nMove the decimal point until exactly one nonzero digit is to its left. Each place moved left adds 1 to the exponent; each place moved right subtracts 1.${hasDecimal?" All digits written in the original decimal are kept in the coefficient.":""}\n${rulesText.split("\n")[0]} A positive exponent means a large number; a negative exponent means a small number.`;
+        }
+        return `Scientific notation writes a number as a coefficient from 1 up to (but not including) 10 multiplied by a power of 10.\nExample: 0.00045 = 4.5 × 10⁻⁴ and 3.2 × 10⁴ = 32,000.\nA positive exponent means a large number; a negative exponent means a small number. Give me a number and I can convert it.`;
+      }
+      const roundMatch=raw.match(/([+-]?\d[\d,]*(?:\.\d+)?)\s+to\s+(\d+)\s*(?:sig(?:nificant)?\.?\s*fig(?:ures?|s)?)/i);
+      if(roundMatch) {
+        const value=Number(roundMatch[1].replace(/,/g,""));
+        const digits=Number(roundMatch[2]);
+        if(!Number.isFinite(value)||!(digits>0)||digits>15)return "Give a finite number and a whole number of significant figures from 1 to 15.";
+        const rounded=Number(value.toPrecision(digits));
+        return `Rounding to significant figures\n${roundMatch[1]} rounded to ${digits} significant figure${digits===1?"":"s"} = ${rounded.toString()}.\nKeep ${digits} significant digit${digits===1?"":"s"} starting from the first nonzero digit, then round the last kept digit by looking at the next digit. Use scientific notation when the rounded zeros would be ambiguous.`;
+      }
+      const numberMatch=raw.match(/(?:in|of|does|has|have|for)\s+(?:the\s+)?(?:number\s+|value\s+)?([+-]?\d[\d,]*(?:\.\d+)?(?:[×x*]\s*10\s*\^?\s*[+-]?\d+|[eE][+-]?\d+)?)/i)||raw.match(/([+-]?\d[\d,]*(?:\.\d+)?(?:[×x*]\s*10\s*\^?\s*[+-]?\d+|[eE][+-]?\d+)?)/);
+      if(!numberMatch)return `Significant figures\n${rulesText}`;
+      const numberText=numberMatch[1];
+      const counted=chemaSigFigCount(numberText);
+      if(!counted)return `Significant figures\n${rulesText}`;
+      const notes=[];
+      if(counted.isZero) {
+        notes.push(counted.hasDecimal?"For zero, the zeros written after the decimal point count as significant.":"A plain 0 has no nonzero digits; its significant figures depend on how it is written.");
+      } else if(counted.hasDecimal) {
+        if(counted.firstNonZero>0)notes.push(`In ${numberText}, the leading zeros only mark the decimal place, so they do not count.`);
+        if(/0$/.test(counted.fraction))notes.push("The trailing zero after the decimal point does count.");
+      } else if(counted.ambiguous) {
+        notes.push(`In ${numberText}, the trailing zeros with no decimal point are ambiguous. This count treats them as placeholders; write ${numberText.replace(/0+$/,"")}${counted.count>0?"":""} with a decimal point or in scientific notation to make the count clear.`);
+      }
+      return `Number of significant figures in ${numberText}: ${counted.count}${counted.ambiguous?" (ambiguous trailing zeros counted as not significant)":""}.\n${notes.length?`${notes.join(" ")}\n`:""}${rulesText}`;
+    }
+
+    function chemaTimeUnitSeconds(unit) {
+      const normalized=String(unit).toLowerCase().replace(/\.$/,"");
+      if(/^(?:s|sec|secs|second|seconds)$/.test(normalized))return 1;
+      if(/^(?:min|mins|minute|minutes)$/.test(normalized))return 60;
+      if(/^(?:h|hr|hrs|hour|hours)$/.test(normalized))return 3600;
+      if(/^(?:d|day|days)$/.test(normalized))return 86400;
+      if(/^(?:y|yr|yrs|year|years)$/.test(normalized))return 31557600;
+      return null;
+    }
+
+    function chemaSolveHalfLife(question,text) {
+      if(!/half[-\s]?life|radioactive|radioactivity|\bdecay(?:s|ed|ing)?\b/.test(text))return null;
+      const concept="A half-life is the time needed for half of the radioactive nuclei in a sample to decay. Each isotope has its own constant half-life (for example, carbon-14 is about 5,730 years).\nAfter n half-lives, the fraction remaining is (1/2)ⁿ: 1 half-life leaves 50%, 2 leave 25%, 3 leave 12.5%.\nRemaining amount = initial amount × (1/2)^(elapsed time ÷ half-life). Half-life does not change with temperature, pressure, or sample size.";
+      if(!/half[-\s]?life/i.test(text))return null;
+      const timeUnit=String.raw`(seconds?|secs?|s|minutes?|mins?|hours?|hrs?|h|days?|d|years?|yrs?|y)`;
+      const halfMatch=question.match(new RegExp(String.raw`half[-\s]?life(?:\s*(?:is|of|=|:))?\s*(\d+(?:\.\d+)?)\s*${timeUnit}\b`,"i"));
+      const elapsedMatch=question.match(new RegExp(String.raw`(?:after|in|at|for|following|over)\s*(\d+(?:\.\d+)?)\s*${timeUnit}\b`,"i"))||question.match(new RegExp(String.raw`(\d+(?:\.\d+)?)\s*${timeUnit}\b\s*(?:have\s+)?(?:passed|elapsed|later)`,"i"));
+      const massMatch=question.match(/(\d+(?:\.\d+)?)\s*(kg|mg|g|grams?)\b/i);
+      if(!halfMatch) {
+        if(elapsedMatch||massMatch)return null;
+        return concept;
+      }
+      const halfValue=Number(halfMatch[1]);
+      const halfUnit=halfMatch[2];
+      if(!(halfValue>0))return "The half-life must be a positive time value.";
+      if(!elapsedMatch) {
+        return `${concept}\n\nFor a half-life of ${halfMatch[1]} ${halfUnit}: remaining = initial amount × (1/2)^(elapsed time ÷ ${halfMatch[1]} ${halfUnit}). Tell me the starting amount and the elapsed time, and I can calculate what remains.`;
+      }
+      const elapsedValue=Number(elapsedMatch[1]);
+      const elapsedUnit=elapsedMatch[2];
+      const halfSeconds=chemaTimeUnitSeconds(halfUnit);
+      const elapsedSeconds=chemaTimeUnitSeconds(elapsedUnit);
+      if(!halfSeconds||!elapsedSeconds)return concept;
+      const halfLives=(elapsedValue*elapsedSeconds)/(halfValue*halfSeconds);
+      const fraction=Math.pow(0.5,halfLives);
+      const lines=[
+        "Half-life calculation",
+        `Number of half-lives: n = elapsed time ÷ half-life = ${elapsedMatch[1]} ${elapsedUnit} ÷ ${halfMatch[1]} ${halfUnit} = ${formatTutorNumber(halfLives)}`,
+        `Fraction remaining = (1/2)^${formatTutorNumber(halfLives)} = ${formatTutorNumber(fraction)} (${formatTutorNumber(fraction*100)}%)`
+      ];
+      if(massMatch) {
+        const initial=Number(massMatch[1]);
+        const massUnit=/^gram/i.test(massMatch[2])?"g":massMatch[2];
+        lines.push(`Remaining mass = ${massMatch[1]} ${massUnit} × ${formatTutorNumber(fraction)} = ${formatTutorNumber(initial*fraction)} ${massUnit}`);
+      }
+      lines.push("Each half-life leaves half of the remaining radioactive sample. Radioactive decay is a random process at the level of individual nuclei, but the fraction remaining follows this pattern for large samples.");
+      return lines.join("\n");
+    }
+
+    function chemaSolveEmpiricalFormula(question,text,formulaCandidates) {
+      const mentionsEmpirical=/empirical formula/i.test(text);
+      const mentionsMolecular=/molecular formula/i.test(text);
+      if(!mentionsEmpirical&&!mentionsMolecular)return null;
+      const concept="Empirical formula vs molecular formula\nThe empirical formula gives the simplest whole-number ratio of atoms in a compound. The molecular formula gives the actual number of atoms in one molecule and is a whole-number multiple of the empirical formula.\nExample: the empirical formula CH2O has molar mass about 30.03 g/mol. If the compound’s molar mass is about 180.2 g/mol, then n = 180.2 ÷ 30.03 = 6, so the molecular formula is C6H12O6.\nTo find an empirical formula from percent composition: assume 100 g, convert each mass to moles, divide by the smallest mole amount, and round to the nearest whole-number ratio.";
+      const pairs=[];
+      const seen=new Set();
+      const addPair=(symbol,value,kind)=>{
+        if(!elementBySymbol.has(symbol)||seen.has(symbol)||!Number.isFinite(value)||value<=0)return;
+        seen.add(symbol);
+        pairs.push({symbol,value,kind});
+      };
+      for(const match of question.matchAll(/\b([A-Z][a-z]?)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*%/g))addPair(match[1],Number(match[2]),"percent");
+      for(const match of question.matchAll(/(\d+(?:\.\d+)?)\s*%\s*([A-Z][a-z]?)\b/g))addPair(match[2],Number(match[1]),"percent");
+      if(!pairs.length) {
+        for(const match of question.matchAll(/(\d+(?:\.\d+)?)\s*g\s*(?:of\s+)?([A-Z][a-z]?)\b/g))addPair(match[2],Number(match[1]),"mass");
+      }
+      if(pairs.length>=2) {
+        const totalPercent=pairs.reduce((sum,pair)=>sum+(pair.kind==="percent"?pair.value:0),0);
+        const moles=pairs.map(pair=>({symbol:pair.symbol,mass:pair.value,moles:pair.value/elementBySymbol.get(pair.symbol).mass}));
+        const smallest=Math.min(...moles.map(item=>item.moles));
+        const ratios=moles.map(item=>({...item,ratio:item.moles/smallest}));
+        let multiplier=1;
+        let clean=false;
+        for(let candidate=1;candidate<=8;candidate++) {
+          if(ratios.every(item=>Math.abs(item.ratio*candidate-Math.round(item.ratio*candidate))<=0.15)) {
+            multiplier=candidate;
+            clean=true;
+            break;
+          }
+        }
+        const counts=ratios.map(item=>({symbol:item.symbol,count:Math.round(item.ratio*multiplier)}));
+        const empirical=counts.map(item=>item.symbol+(item.count>1?item.count:"")).join("");
+        const empiricalMass=counts.reduce((sum,item)=>sum+elementBySymbol.get(item.symbol).mass*item.count,0);
+        const lines=[],line2=[];
+        lines.push(mentionsMolecular&&/molecular formula/i.test(text)&&/empirical/i.test(text)?"Empirical and molecular formula":"Empirical formula from composition");
+        lines.push(pairs[0].kind==="percent"?"Assume a 100 g sample, so each percentage is a mass in grams.":"Use each given mass in grams.");
+        lines.push("Convert mass to moles (moles = mass ÷ atomic mass):");
+        moles.forEach(item=>lines.push(`${item.symbol}: ${formatTutorNumber(item.mass)} ÷ ${elementBySymbol.get(item.symbol).mass} = ${formatTutorNumber(item.moles)} mol`));
+        lines.push(`Divide every mole amount by the smallest (${formatTutorNumber(smallest)}):`);
+        ratios.forEach(item=>line2.push(`${item.symbol} ${formatTutorNumber(item.ratio)}`));
+        lines.push(`${line2.join(" · ")}${multiplier>1?` → multiply by ${multiplier}`:""}`);
+        if(clean)lines.push(`The simplest whole-number ratio is ${empirical}.`);
+        else lines.push(`The ratios are not close to small whole numbers; check the data. Using the rounded values gives ${empirical}.`);
+        if(pairs[0].kind==="percent"&&Math.abs(totalPercent-100)>1)lines.push(`Note: the percentages add to ${formatTutorNumber(totalPercent)}%, not 100%. Check whether the remaining mass belongs to another element or to rounding.`);
+        lines.push(`Empirical formula mass of ${empirical}: ${formatTutorNumber(empiricalMass)} g/mol.`);
+        const molarMassMatch=question.match(/molar mass(?:\s*(?:is|of|=|:))?\s*(?:of\s+)?(\d+(?:\.\d+)?)\s*g\s*\/\s*mol/i)||question.match(/molar mass\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)/i);
+        if(molarMassMatch) {
+          const molarMass=Number(molarMassMatch[1]);
+          const factor=Math.max(1,Math.round(molarMass/empiricalMass));
+          const molecular=counts.map(item=>{const total=item.count*factor;return item.symbol+(total>1?total:"");}).join("");
+          lines.push(`n = compound molar mass ÷ empirical formula mass = ${formatNumberOrText(molarMass)} ÷ ${formatTutorNumber(empiricalMass)} = ${formatTutorNumber(molarMass/empiricalMass)} → whole-number factor ${factor}.`);
+          lines.push(`Molecular formula = (${empirical}) × ${factor} = ${molecular}.`);
+        } else if(mentionsMolecular) {
+          lines.push("To find the molecular formula, divide the compound’s molar mass by this empirical formula mass. The result is the whole-number multiplier n in (empirical formula)ₙ.");
+        }
+        return lines.join("\n");
+      }
+      let source=null;
+      const explicit=formulaCandidates?.find(match=>/[0-9()[\]·.]/.test(match.formula))||formulaCandidates?.[0];
+      if(explicit)source={formula:explicit.formula,counts:explicit.counts};
+      if(!source) {
+        const named=findChemaNamedCompound(text);
+        if(named) {
+          try { source={formula:named.formula,counts:parseChemicalFormula(named.formula)}; } catch(error) { if(!(error instanceof Error))throw error; }
+        }
+      }
+      if(source)source={...source,counts:chemaCountsToObject(source.counts)};
+      if(source&&source.counts&&Object.keys(source.counts).length>1) {
+        const counts=Object.entries(source.counts);
+        const divisor=counts.reduce((current,[,count])=>chemaGcd(current,count),0);
+        const reduced=counts.map(([symbol,count])=>[symbol,count/divisor]);
+        const empirical=reduced.map(([symbol,count])=>symbol+(count>1?count:"")).join("");
+        const empiricalMass=reduced.reduce((sum,[symbol,count])=>sum+elementBySymbol.get(symbol).mass*count,0);
+        const lines=[
+          mentionsMolecular?"Empirical and molecular formula":"Empirical formula",
+          `${source.formula} has ${counts.map(([symbol,count])=>`${count} ${symbol}`).join(", ")}. Divide all subscripts by their greatest common factor (${divisor}): ${empirical}.`,
+          `Molar mass of the empirical formula ${empirical}: ${formatTutorNumber(empiricalMass)} g/mol.`
+        ];
+        const molarMassMatch=question.match(/molar mass(?:\s*(?:is|of|=|:))?\s*(?:of\s+)?(\d+(?:\.\d+)?)\s*g\s*\/\s*mol/i)||question.match(/molar mass\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)/i);
+        if(mentionsMolecular&&molarMassMatch) {
+          const molarMass=Number(molarMassMatch[1]);
+          const factor=Math.max(1,Math.round(molarMass/empiricalMass));
+          const molecular=reduced.map(([symbol,count])=>{const total=count*factor;return symbol+(total>1?total:"");}).join("");
+          lines.push(`n = ${formatTutorNumber(molarMass)} ÷ ${formatTutorNumber(empiricalMass)} = ${formatTutorNumber(molarMass/empiricalMass)} → whole-number factor ${factor}.`);
+          lines.push(`Molecular formula = (${empirical}) × ${factor} = ${molecular}.`);
+        } else if(mentionsMolecular) {
+          lines.push("The molecular formula is (empirical formula)ₙ. Divide the compound’s molar mass by the empirical formula mass to find n.");
+        }
+        return lines.join("\n");
+      }
+      return concept;
+    }
+
+    function formatNumberOrText(value) {
+      return Number(value.toPrecision(5)).toString();
+    }
+
+    function chemaCountsToObject(counts) {
+      if(!counts)return {};
+      if(counts instanceof Map)return Object.fromEntries(counts);
+      return {...counts};
+    }
+
+    function chemaOxidationDefault(symbol,counts,target) {
+      const element=elementBySymbol.get(symbol);
+      if(!element)return null;
+      if(symbol==="F")return -1;
+      if(symbol==="O") {
+        const symbols=Object.keys(counts);
+        const isPeroxide=counts.O===2&&!counts.F&&((counts.H===2&&symbols.length===2)||(!counts.H&&symbols.some(other=>{const info=elementBySymbol.get(other);return info&&(info.group===1||["Ba","Sr","Ca"].includes(other));})));
+        if(counts.F)return 2;
+        return isPeroxide?-1:-2;
+      }
+      if(symbol==="H") {
+        const others=Object.keys(counts).filter(other=>other!=="H");
+        const metalOnly=others.length>0&&others.every(other=>{
+          const info=elementBySymbol.get(other);
+          return info&&(info.group===1||info.group===2||(info.group>=3&&info.group<=12)||["Al","Ga","In","Sn","Tl","Pb","Bi","Po"].includes(other));
+        });
+        return metalOnly?-1:1;
+      }
+      if(element.group===1)return 1;
+      if(element.group===2)return 2;
+      if(["Al","Ga","In"].includes(symbol))return 3;
+      if(["Zn"].includes(symbol))return 2;
+      if(symbol==="Ag")return 1;
+      if(element.group===17)return Object.keys(counts).some(other=>other==="O"||other==="F")?null:-1;
+      return null;
+    }
+
+    function chemaSolveOxidation(question,text,formulaText,formulaCandidates) {
+      const asksOxidation=/oxidation (?:number|state)s?|oxid(?:ation)? state|assign oxidation/.test(text);
+      const asksRedox=/redox|oxidation[- ]reduction|\boxidized\b|\breduced\b|oxidizing agent|reducing agent/.test(text);
+      if(!asksOxidation&&!asksRedox)return null;
+      const rules="Rules for oxidation numbers:\n• An uncombined element has oxidation number 0.\n• A monatomic ion has oxidation number equal to its charge.\n• Fluorine is −1 in compounds; oxygen is usually −2 (peroxides like H2O2 are −1; OF2 is +2).\n• Hydrogen is +1 with nonmetals and −1 with metals.\n• Group 1 metals are +1; Group 2 metals are +2; aluminum is +3.\n• The sum of oxidation numbers in a neutral compound is 0; in a polyatomic ion it equals the ion’s charge.";
+      if(asksRedox&&!asksOxidation) {
+        return "A redox (reduction–oxidation) reaction is a reaction in which electrons transfer from one species to another. Oxidation is the loss of electrons (oxidation number increases). Reduction is the gain of electrons (oxidation number decreases).\nRemember OIL RIG: Oxidation Is Loss, Reduction Is Gain.\nExample: Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s). Zinc goes from 0 to +2, so it is oxidized and is the reducing agent. Copper goes from +2 to 0, so it is reduced and Cu²⁺ is the oxidizing agent.\nOxidation and reduction always happen together: electrons lost equal electrons gained. Half-reactions show each part separately.";
+      }
+      let targetSymbol=null;
+      const symbolTarget=question.match(/oxidation (?:number|state)s?\s+(?:of\s+)?(?:the\s+)?(?:element\s+)?([A-Z][a-z]?)\b/);
+      if(symbolTarget&&elementBySymbol.has(symbolTarget[1]))targetSymbol=symbolTarget[1];
+      const formulaCandidatesWithTarget=formulaCandidates.map(candidate=>({...candidate,counts:chemaCountsToObject(candidate.counts)})).filter(candidate=>candidate.counts&&Object.keys(candidate.counts).length>=1);
+      if(!targetSymbol) {
+        const possibleSymbols=new Set(formulaCandidatesWithTarget.flatMap(candidate=>Object.keys(candidate.counts)));
+        const namedElement=elements.filter(element=>possibleSymbols.has(element.symbol)&&new RegExp(`\\b${element.name}\\b`,"i").test(question)).sort((first,second)=>second.name.length-first.name.length)[0];
+        if(namedElement)targetSymbol=namedElement.symbol;
+      }
+      let chosen=null;
+      if(targetSymbol) {
+        const candidates=formulaCandidatesWithTarget.filter(candidate=>Object.prototype.hasOwnProperty.call(candidate.counts,targetSymbol));
+        chosen=candidates.filter(candidate=>Object.keys(candidate.counts).length>1).sort((first,second)=>Object.keys(second.counts).length-Object.keys(first.counts).length)[0]||candidates[0]||null;
+      }
+      if(!chosen) {
+        if(asksOxidation&&!formulaCandidatesWithTarget.length&&!targetSymbol)return `Oxidation numbers\n${rules}\nExample: in H2SO4, H = +1 and O = −2. The sum must be 0, so 2(+1) + S + 4(−2) = 0 → S = +6.`;
+        if(asksOxidation&&targetSymbol&&!formulaCandidatesWithTarget.length)return `Oxidation number of ${targetSymbol}\nGive the full compound or ion that contains ${targetSymbol}, for example “oxidation number of ${targetSymbol} in H2${targetSymbol}O4”.\n${rules}`;
+        return asksRedox?"A redox reaction is an electron-transfer reaction: oxidation is electron loss, reduction is electron gain.":`Oxidation numbers\n${rules}`;
+      }
+      const formula=chosen.formula;
+      const counts=chosen.counts;
+      if(Object.keys(counts).length<2) {
+        return `Oxidation number of ${targetSymbol} in ${formula}: 0.\nAn uncombined element, including a diatomic molecule such as O2, Cl2, or H2, has oxidation number 0 because its atoms share electrons equally.`;
+      }
+      const chargeSuffix=formulaText.slice(chosen.index+formula.length).match(/^\s*(?:\^\s*(\d+)|(\d+))?\s*([+\-−⁺⁻])/);
+      const totalCharge=chargeSuffix?Number(chargeSuffix[1]||chargeSuffix[2]||1)*(/[−⁻-]/.test(chargeSuffix[3])?-1:1):0;
+      const symbolList=Object.keys(counts);
+      if(targetSymbol==="F"||targetSymbol==="O") {
+        const fixed=chemaOxidationDefault(targetSymbol,counts,targetSymbol);
+        if(fixed!==null) {
+          const reason=targetSymbol==="F"?"Fluorine is always −1 in compounds (it is the most electronegative element).":fixed===-1?"This compound is a peroxide, so each oxygen is −1.":fixed===2?"Oxygen is +2 when bonded to fluorine (OF2), because fluorine is more electronegative.":"Oxygen is normally −2 in compounds.";
+          return `Oxidation number of ${targetSymbol} in ${formula}${chargeSuffix?"":""}: ${fixed>0?"+":""}${fixed}.\n${reason}\nCheck: the sum of all oxidation numbers ${totalCharge===0?"in this neutral compound is 0":`equals the ion’s charge (${totalCharge})`}.`;
+        }
+      }
+      const known=[];
+      let unknown=null;
+      for(const symbol of symbolList) {
+        if(symbol===targetSymbol)continue;
+        const value=chemaOxidationDefault(symbol,counts,symbol);
+        if(value===null)unknown=symbol;
+        else known.push({symbol,count:counts[symbol],value});
+      }
+      if(unknown) {
+        return `Oxidation number of ${targetSymbol} in ${formula}\nI can solve this when the other elements have their usual oxidation numbers. Here ${unknown} can have more than one common value, so I can’t assign it from the formula alone.\n${rules}\nExample: in H2SO4, H = +1 and O = −2, so S = +6. In KMnO4, K = +1 and O = −2, so Mn = +7.`;
+      }
+      const knownSum=known.reduce((sum,item)=>sum+item.count*item.value,0);
+      const targetCount=counts[targetSymbol];
+      const rawValue=(totalCharge-knownSum)/targetCount;
+      const isInteger=Math.abs(rawValue-Math.round(rawValue))<1e-6;
+      const value=isInteger?Math.round(rawValue):rawValue;
+      const formatOx=number=>number>0?`+${formatTutorNumber(number)}`:number<0?`−${formatTutorNumber(Math.abs(number))}`:"0";
+      const displayValue=isInteger?formatOx(value):`${formatTutorNumber(rawValue)} (average)`;
+      const knownLines=known.map(item=>`${item.symbol}: ${item.count>1?`${item.count} × `:""}(${formatOx(item.value)}) = ${formatOx(item.count*item.value)}`);
+      const lines=[
+        `Oxidation number of ${targetSymbol} in ${formula}${totalCharge===0?" (neutral compound)":` (ion charge ${totalCharge>0?"+":""}${totalCharge})`}: ${displayValue}`,
+        ...knownLines,
+        `Sum of known contributions = ${formatOx(knownSum)}. Total charge = ${formatOx(totalCharge)}.`
+      ];
+      const targetChain=targetCount>1?`${targetCount} × ${targetSymbol}`:`${targetSymbol}`;
+      if(isInteger) {
+        const numerator=totalCharge-knownSum;
+        lines.push(`${targetChain} + (${formatOx(knownSum)}) = ${formatOx(totalCharge)} → ${targetChain} = ${formatOx(numerator)} → ${targetSymbol} = ${formatOx(value)}.`);
+      } else {
+        lines.push(`${targetChain} = ${formatOx(totalCharge)} − (${formatOx(knownSum)}) = ${formatNumberOrText(totalCharge-knownSum)} → ${targetSymbol} = ${formatNumberOrText(rawValue)} (an average value; some compounds have mixed oxidation states).`);
+      }
+      lines.push(`Check: the oxidation numbers add to ${formatOx(totalCharge)}, which matches the overall charge.`);
+      if(!isInteger)lines.push(rules);
+      return lines.join("\n");
+    }
+    function chemaSolveGasLaw(question,text) {
+      const mentionsBoyle=/\bboyle(?:'s|’s|s)?\s+law\b/.test(text);
+      const mentionsCharles=/\bcharles(?:'s|’s|s)?\s+law\b/.test(text);
+      const mentionsCombined=/\bcombined gas law\b/.test(text);
+      const mentionsStp=/\bstp\b|standard temperature and pressure|\bmolar volume\b/.test(text);
+      const mentionsIdeal=/\bideal gas(?: law)?\b|\bpv\s*=\s*nrt\b|\bp\s*v\s*=\s*n\s*r\s*t\b|\bnrt\b|\bgas law\b|\bpv=nrt\b/.test(text);
+      if(!mentionsBoyle&&!mentionsCharles&&!mentionsCombined&&!mentionsStp&&!mentionsIdeal)return null;
+      if(mentionsBoyle) {
+        return "Boyle’s law\nAt constant temperature and amount of gas, pressure and volume are inversely related: P₁V₁ = P₂V₂.\nIf the volume is halved, the pressure doubles. Example: 3.0 L of gas at 2.0 atm is compressed to 1.0 L at constant temperature → P₂ = (2.0 atm × 3.0 L) ÷ 1.0 L = 6.0 atm.\nThis follows from PV = nRT when n and T stay constant.";
+      }
+      if(mentionsCharles) {
+        return "Charles’s law\nAt constant pressure and amount of gas, volume and absolute temperature are directly related: V₁/T₁ = V₂/T₂.\nTemperature must be in kelvin: K = °C + 273.15. Example: 300 mL of gas at 300 K is warmed to 600 K at constant pressure → V₂ = (300 mL × 600 K) ÷ 300 K = 600 mL.\nIf you double the kelvin temperature, the volume doubles.";
+      }
+      if(mentionsCombined) {
+        return "Combined gas law\nP₁V₁/T₁ = P₂V₂/T₂ combines Boyle’s law, Charles’s law, and Gay-Lussac’s law for a fixed amount of gas.\nTemperatures must be in kelvin. Example: P₁ = 1.0 atm, V₁ = 2.0 L, T₁ = 300 K, and T₂ = 450 K at constant pressure → V₂ = (V₁ × T₂) ÷ T₁ = (2.0 L × 450 K) ÷ 300 K = 3.0 L.\nUse R = 0.08206 L·atm/(mol·K) with PV = nRT when amounts are involved.";
+      }
+      const gasConstantNote="Ideal gas law: PV = nRT, using R = 0.08206 L·atm/(mol·K) when P is in atm, V in liters, n in moles, and T in kelvin. Convert °C to K by adding 273.15, and convert mL to L by dividing by 1000.";
+      let P,V,n,T;
+      let convertedTemperature=false;
+      const pressureUnits={atm:1,kpa:1/101.325,pa:1/101325,mmhg:1/760,torr:1/760,bar:1/1.01325,psi:1/14.6959488};
+      const readPressure=(value,unit)=>value*(pressureUnits[unit.toLowerCase()]??1);
+      for(const match of question.matchAll(/\b([PVnT])\s*(?:=|is|:)\s*(-?\d+(?:\.\d+)?)\s*(atm|kPa|Pa|mmHg|torr|bar|psi|mL|ml|L|mol|moles?|K|°\s*C|℃|C)?/g)) {
+        const letter=match[1];
+        const value=Number(match[2]);
+        const unit=match[3]||"";
+        if(letter==="P")P=unit?readPressure(value,unit):value;
+        else if(letter==="V")V=/ml$/i.test(unit)?value/1000:value;
+        else if(letter==="n")n=value;
+        else if(letter==="T") {
+          const isCelsius=/^(?:°\s*C|℃|C)$/.test(unit);
+          T=isCelsius?value+273.15:value;
+          if(isCelsius)convertedTemperature=true;
+        }
+      }
+      if(P===undefined) {
+        const match=question.match(/(-?\d+(?:\.\d+)?)\s*(atm|kPa|Pa|mmHg|torr|bar|psi)\b/);
+        if(match)P=readPressure(Number(match[1]),match[2]);
+      }
+      if(V===undefined) {
+        const match=question.match(/(-?\d+(?:\.\d+)?)\s*(mL|ml|L)\b/);
+        if(match)V=/ml/i.test(match[2])?Number(match[1])/1000:Number(match[1]);
+      }
+      if(n===undefined) {
+        const match=question.match(/(-?\d+(?:\.\d+)?)\s*(?:mol|moles?)\b/i);
+        if(match)n=Number(match[1]);
+      }
+      if(T===undefined) {
+        const match=question.match(/(-?\d+(?:\.\d+)?)\s*(?:°\s*C\b|℃|(?<=\s)K\b)/);
+        if(match) {
+          if(/°\s*C|℃/.test(match[0])) { T=Number(match[1])+273.15; convertedTemperature=true; }
+          else T=Number(match[1]);
+        }
+      }
+      const molarVolumeRequest=/\bmolar volume\b/.test(text)||(/volume of 1(?:\.0+)?\s*mol\b/.test(text)&&/\b(?:stp|standard temperature and pressure)\b/.test(text));
+      if(molarVolumeRequest&&n===undefined)n=1;
+      if(mentionsStp) {
+        if(P===undefined)P=1;
+        if(T===undefined||molarVolumeRequest)T=273.15;
+      }
+      const known=[P,V,n,T].filter(value=>value!==undefined).length;
+      if(known>=3) {
+        const R=0.082057366;
+        const fmt=value=>formatTutorNumber(value);
+        let lines=[];
+        if(P===undefined) {
+          P=n*R*T/V;
+          lines=[gasConstantNote,"Rearrange PV = nRT for P: P = nRT ÷ V",`P = (${fmt(n)} mol × 0.08206 L·atm/(mol·K) × ${fmt(T)} K) ÷ ${fmt(V)} L = ${fmt(P)} atm`];
+        } else if(V===undefined) {
+          V=n*R*T/P;
+          lines=[gasConstantNote,"Rearrange PV = nRT for V: V = nRT ÷ P",`V = (${fmt(n)} mol × 0.08206 L·atm/(mol·K) × ${fmt(T)} K) ÷ ${fmt(P)} atm = ${fmt(V)} L`];
+        } else if(n===undefined) {
+          n=P*V/(R*T);
+          lines=[gasConstantNote,"Rearrange PV = nRT for n: n = PV ÷ RT",`n = (${fmt(P)} atm × ${fmt(V)} L) ÷ (0.08206 L·atm/(mol·K) × ${fmt(T)} K) = ${fmt(n)} mol`];
+        } else {
+          T=P*V/(n*R);
+          lines=[gasConstantNote,"Rearrange PV = nRT for T: T = PV ÷ nR",`T = (${fmt(P)} atm × ${fmt(V)} L) ÷ (${fmt(n)} mol × 0.08206 L·atm/(mol·K)) = ${fmt(T)} K (${fmt(T-273.15)} °C)`];
+        }
+        if(convertedTemperature)lines.push("The temperature was converted to kelvin before substituting (K = °C + 273.15).");
+        if(molarVolumeRequest&&V!==undefined)lines.push(`At STP (0 °C and 1 atm), 1 mol of an ideal gas occupies about ${fmt(V)} L (the standard molar volume is about 22.4 L/mol).`);
+        return lines.join("\n");
+      }
+      if(mentionsStp) {
+        return "Molar volume at STP\nSTP means 0 °C (273.15 K) and 1 atm. At STP, 1 mol of an ideal gas occupies about 22.4 L.\nFrom PV = nRT: V = nRT ÷ P = (1 mol × 0.08206 L·atm/(mol·K) × 273.15 K) ÷ 1 atm = 22.4 L.\nUse V = n × 22.4 L/mol at STP, and remember that real gases deviate from ideal behavior at high pressure and low temperature.";
+      }
+      return `Ideal gas law\nPV = nRT relates pressure (P), volume (V), amount in moles (n), and absolute temperature (T). R = 0.08206 L·atm/(mol·K) when P is in atm and V is in liters; T must be in kelvin (K = °C + 273.15).\nRearranged forms: P = nRT/V, V = nRT/P, n = PV/(RT), T = PV/(nR).\nIdeal gas model assumptions: particles have negligible volume, attractions between particles are negligible, and collisions are elastic. Real gases behave most ideally at low pressure and high temperature.\nGive any three of P, V, n, and T with units, and I can solve the fourth.`;
+    }
+
+    function chemaConvertVolume(value,unit,toUnit) {
+      const inLiters=/^l$/i.test(unit)?value:value/1000;
+      return /^l$/i.test(toUnit)?inLiters:inLiters*1000;
+    }
+
+    function chemaSolveDilution(question,text) {
+      const asksDilution=/\bdilut(?:e|ed|ing|ion)\b|\bm(?:1|₁)\s*v(?:1|₁)\s*=\s*m(?:2|₂)\s*v(?:2|₂)\b/.test(text);
+      if(!asksDilution)return null;
+      const concept="Dilution: M₁V₁ = M₂V₂\nMoles of solute stay the same when you add solvent: moles = M₁V₁ = M₂V₂, where M is molarity and V is the total solution volume (both volumes in the same unit).\nExample: dilute 50.0 mL of 2.00 M stock to a final volume of 200.0 mL → M₂ = (2.00 M × 50.0 mL) ÷ 200.0 mL = 0.500 M.\nAdd solvent until the total volume reaches the final mark; do not simply add the difference in solvent volumes, because volumes do not always add exactly.";
+      const concentrations=[...question.matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:[mM]\b|mol\s*\/\s*L\b|molar\b)/g)].map(match=>({value:Number(match[1]),index:match.index+match[0].indexOf(match[1]),text:match[0].trim()}));
+      const volumes=[...question.matchAll(/(\d+(?:\.\d+)?)\s*(mL|ml|ML|L)\b/g)].map(match=>({value:Number(match[1]),unit:/^l$/i.test(match[2])?"L":"mL",index:match.index,text:match[0]}));
+      const filterUnique=list=>{
+        const seenIndexes=new Set();
+        return list.filter(item=>{
+          const key=`${item.index}`;
+          if(seenIndexes.has(key))return false;
+          seenIndexes.add(key);
+          return item.value>0&&Number.isFinite(item.value);
+        }).sort((first,second)=>first.index-second.index);
+      };
+      const concs=filterUnique(concentrations);
+      const vols=filterUnique(volumes);
+      if(!concs.length||!vols.length) {
+        if(concs.length===2&&!vols.length) {
+          const factor=concs[0].value/concs[1].value;
+          if(factor>1.0001) {
+            return `${concept}\n\nYour dilution factor: initial concentration ÷ final concentration = ${formatTutorNumber(concs[0].value)} M ÷ ${formatTutorNumber(concs[1].value)} M = ${formatTutorNumber(factor)}. The final volume must be ${formatTutorNumber(factor)} times the starting volume. For example, dilute 25.0 mL of ${formatTutorNumber(concs[0].value)} M stock with solvent to a final total volume of ${formatTutorNumber(25*factor)} mL.`;
+          }
+          if(factor>0&&factor<0.9999) {
+            return `${concept}\n\nThe final stated concentration is higher than the starting concentration, so this would be a concentration step, not a dilution. Dilution always lowers molarity because the volume increases.`;
+          }
+        }
+        return concept;
+      }
+      const describe=item=>`${formatTutorNumber(item.value)} ${item.unit}`;
+      if(concs.length===1&&vols.length>=2) {
+        const m1=concs[0];
+        const v1=vols[0];
+        const v2=vols[vols.length-1];
+        const v1InV2Unit=chemaConvertVolume(v1.value,v1.unit,v2.unit);
+        if(!(v1InV2Unit>0)||!(v2.value>0))return concept;
+        const m2=m1.value*v1InV2Unit/v2.value;
+        const molesBefore=m1.value*chemaConvertVolume(v1.value,v1.unit,"L");
+        return `Dilution: M₁V₁ = M₂V₂\nMoles of solute stay the same; only the total volume changes.\nM₁ = ${formatTutorNumber(m1.value)} M, V₁ = ${describe(v1)}, V₂ = ${describe(v2)}; find M₂.\nM₂ = (M₁ × V₁) ÷ V₂ = (${formatTutorNumber(m1.value)} M × ${formatTutorNumber(v1InV2Unit)} ${v2.unit}) ÷ ${formatTutorNumber(v2.value)} ${v2.unit} = ${formatTutorNumber(m2)} M.\nCheck: moles before = ${formatTutorNumber(m1.value)} M × ${formatTutorNumber(molesBefore/m1.value)} L = ${formatTutorNumber(molesBefore)} mol; after = ${formatTutorNumber(m2)} M × ${formatTutorNumber(chemaConvertVolume(v2.value,v2.unit,"L"))} L = ${formatTutorNumber(m2*chemaConvertVolume(v2.value,v2.unit,"L"))} mol.\nAdd solvent until the total volume reaches ${describe(v2)}. Dilution lowers molarity by the same factor that the volume increases.`;
+      }
+      if(concs.length>=2&&vols.length===1) {
+        const v2=vols[0];
+        const nearest=concs.reduce((best,item)=>Math.abs(item.index-v2.index)<Math.abs(best.index-v2.index)?item:best);
+        const other=concs.find(item=>item!==nearest)||concs[0];
+        if(!(other.value>0))return concept;
+        const v1=nearest.value*v2.value/other.value;
+        return `Dilution: M₁V₁ = M₂V₂\nMoles of solute stay the same; only the total volume changes.\nM₁ = ${formatTutorNumber(other.value)} M, M₂ = ${formatTutorNumber(nearest.value)} M, V₂ = ${formatTutorNumber(v2.value)} ${v2.unit}; find V₁.\nV₁ = (M₂ × V₂) ÷ M₁ = (${formatTutorNumber(nearest.value)} M × ${formatTutorNumber(v2.value)} ${v2.unit}) ÷ ${formatTutorNumber(other.value)} M = ${formatTutorNumber(v1)} ${v2.unit}.\nMeasure ${formatTutorNumber(v1)} ${v2.unit} of the ${formatTutorNumber(other.value)} M stock solution, then add solvent until the total volume reaches ${describe(v2)}.`;
+      }
+      if(concs.length>=2&&vols.length>=2) {
+        const left=concs[0].value*chemaConvertVolume(vols[0].value,vols[0].unit,"L");
+        const right=concs[1].value*chemaConvertVolume(vols[1].value,vols[1].unit,"L");
+        const consistent=Math.abs(left-right)<=Math.max(left,right)*0.02;
+        return `Dilution: M₁V₁ = M₂V₂\nUsing the values in order: M₁ = ${formatTutorNumber(concs[0].value)} M, V₁ = ${describe(vols[0])}, M₂ = ${formatTutorNumber(concs[1].value)} M, V₂ = ${describe(vols[1])}.\nM₁V₁ = ${formatTutorNumber(left)} mol and M₂V₂ = ${formatTutorNumber(right)} mol.\n${consistent?"The two sides match (within rounding), so the dilution values are consistent.":"The two sides do not match. Check which values are initial (1) and which are final (2), and remember to convert volumes to the same unit. The amount of solute must be the same before and after dilution."}\n${concept}`;
+      }
+      return concept;
+    }
+
+    function chemaSolvePercentYield(question,text) {
+      const mentionsPercentYield=/\bpercent(?:age)?\s*yield\b|\byield\s*(?:%|percent)/.test(text);
+      const mentionsTheoretical=/\btheoretical\s+yield\b/.test(text);
+      const mentionsActual=/\b(?:actual|experimental)\s+yield\b/.test(text);
+      if(!mentionsPercentYield&&!mentionsTheoretical&&!mentionsActual)return null;
+      const readYield=(label)=>{
+        const afterLabel=new RegExp(String.raw`${label}(?:\s+yield)?\s*(?:is|was|=|of|:)?\s*(\d+(?:\.\d+)?)\s*(g|grams?|kg|mg)?`,"i").exec(question);
+        if(afterLabel)return {value:Number(afterLabel[1]),unit:(afterLabel[2]||"g").toLowerCase().startsWith("gram")?"g":(afterLabel[2]||"g")};
+        const beforeLabel=new RegExp(String.raw`(\d+(?:\.\d+)?)\s*(g|grams?|kg|mg)?\s*${label}(?:\s+yield)?`,"i").exec(question);
+        if(beforeLabel)return {value:Number(beforeLabel[1]),unit:(beforeLabel[2]||"g").toLowerCase().startsWith("gram")?"g":(beforeLabel[2]||"g")};
+        return null;
+      };
+      const concept="Percent yield measures how much product you actually get compared with the maximum predicted amount:\npercent yield = (actual yield ÷ theoretical yield) × 100%\n• Actual yield is the measured amount of product obtained in the lab.\n• Theoretical yield is the maximum mass predicted from stoichiometry using the limiting reactant and assuming the reaction goes to completion.\nExample: theoretical yield = 10.0 g and actual yield = 8.0 g → (8.0 g ÷ 10.0 g) × 100% = 80%.\nPercent yield is usually below 100% because of side reactions, incomplete reactions, or product lost during transfer and purification. A value above 100% suggests an impure or wet product, or a measurement error.";
+      if(mentionsTheoretical&&!mentionsPercentYield&&!mentionsActual) {
+        return `Theoretical yield\nThe theoretical yield is the maximum amount of product predicted from a balanced equation using the limiting reactant, assuming the reaction goes to completion.\nTo find it: balance the equation, find the limiting reactant, convert its amount to moles, use the mole ratio to find moles of product, then multiply by the product’s molar mass.\nActual yield is the amount measured in the lab. Compare them with percent yield = (actual yield ÷ theoretical yield) × 100%.`;
+      }
+      const actual=mentionsActual||mentionsPercentYield?readYield("(?:actual|experimental)"):null;
+      const theoretical=mentionsTheoretical||mentionsPercentYield?readYield("theoretical"):null;
+      if(actual&&theoretical&&actual.value>0&&theoretical.value>0) {
+        const percent=actual.value/theoretical.value*100;
+        const lines=[
+          "Percent yield",
+          `Given: actual yield = ${formatNumberOrText(actual.value)} ${actual.unit}, theoretical yield = ${formatNumberOrText(theoretical.value)} ${theoretical.unit}.`,
+          "Percent yield = (actual yield ÷ theoretical yield) × 100%",
+          `= (${formatNumberOrText(actual.value)} ÷ ${formatNumberOrText(theoretical.value)}) × 100% = ${formatNumberOrText(percent)}%`
+        ];
+        if(percent>100)lines.push("A yield above 100% usually means the product is wet or impure, or that the theoretical yield was underestimated. Check your measurements.");
+        else lines.push("Less than 100% is normal: side reactions, incomplete reactions, and product lost during transfer or purification all lower the actual yield.");
+        return lines.join("\n");
+      }
+      return concept;
+    }
+
+    function chemaSolveStoichiometry(question,text,equationMatch,formulaCandidates) {
+      if(!equationMatch)return null;
+      if(/limiting|excess reactant|percent(?:age)? yield|theoretical yield|balance|word sentence|into words|translate/i.test(text))return null;
+      const asksAmount=/how many|how much|what mass|mass of|grams of|moles of|calculate the (?:mass|amount)|find the (?:mass|amount)/.test(text);
+      if(!asksAmount)return null;
+      let balancedEquation;
+      let reaction;
+      try {
+        balancedEquation=balanceChemicalEquation(`${equationMatch[1]} → ${equationMatch[2]}`);
+        reaction=parseChemicalEquation(balancedEquation);
+      } catch(error) {
+        if(!(error instanceof Error))throw error;
+        return null;
+      }
+      const normalizedQuestion=question.replace(/[₀-₉]/g,digit=>"₀₁₂₃₄₅₆₇₈₉".indexOf(digit));
+      const terms=[...reaction.reactants.map(term=>({...term,side:"reactant"})),...reaction.products.map(term=>({...term,side:"product"}))];
+      const termInfos=terms.map(term=>{
+        const aliases=new Set();
+        const name=chemaReactionNames.get(term.formula)||findChemaNameByFormula(term.formula)||"";
+        if(name)aliases.add(name.toLowerCase());
+        const compound=chemaCommonReactionCompounds.find(item=>normalizeChemaFormula(item.formula)===normalizeChemaFormula(term.formula));
+        if(compound)compound.aliases.forEach(alias=>aliases.add(alias.toLowerCase()));
+        if(term.formula==="H2O")["water","steam"].forEach(alias=>aliases.add(alias));
+        if(term.formula==="O2")["oxygen gas"].forEach(alias=>aliases.add(alias));
+        if(term.formula==="CO2")["carbon dioxide gas"].forEach(alias=>aliases.add(alias));
+        return {...term,aliases:[...aliases].filter(Boolean)};
+      });
+      const mentions=[];
+      termInfos.forEach((term,index)=>{
+        const escapedFormula=term.formula.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+        const formulaPattern=new RegExp(`(^|[^A-Za-z0-9])${escapedFormula}(?=$|[^a-zA-Z0-9])`,"g");
+        for(const formulaMatch of normalizedQuestion.matchAll(formulaPattern)) {
+          mentions.push({index:formulaMatch.index+formulaMatch[1].length,length:term.formula.length,termIndex:index,label:term.formula});
+        }
+        term.aliases.forEach(alias=>{
+          const aliasPattern=new RegExp(`(^|[^a-z0-9])${alias.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?=$|[^a-z0-9])`,"gi");
+          for(const aliasMatch of normalizedQuestion.matchAll(aliasPattern)) {
+            mentions.push({index:aliasMatch.index+aliasMatch[1].length,length:alias.length,termIndex:index,label:aliasMatch[0].trim()});
+          }
+        });
+      });
+      mentions.sort((first,second)=>first.index-second.index||second.length-first.length);
+      const uniqueMentions=[];
+      mentions.forEach(mention=>{
+        if(!uniqueMentions.some(existing=>mention.index<existing.index+existing.length&&existing.index<mention.index+mention.length))uniqueMentions.push(mention);
+      });
+      const targetCue=/(?:how many|how much|what mass|calculate the|find the)\s+(?:moles?|mol|grams?|g|mass)\s+(?:of\s+)?/i.exec(normalizedQuestion)||/(?:mass|moles?)\s+of\s+/i.exec(normalizedQuestion);
+      let targetIndex=null;
+      let targetUnit=/moles?|\bmol\b/i.test(targetCue?targetCue[0]:"")?"mol":"g";
+      if(targetCue) {
+        const cueEnd=targetCue.index+targetCue[0].length;
+        const targetMention=uniqueMentions.find(mention=>mention.index>=cueEnd-1&&mention.index<=cueEnd+30);
+        if(targetMention)targetIndex=targetMention.termIndex;
+      }
+      const amountPattern=/(\d+(?:\.\d+)?)\s*(g|grams?|mol|moles?)\b/gi;
+      const supplied=[];
+      for(const match of normalizedQuestion.matchAll(amountPattern)) {
+        const amountEnd=match.index+match[0].length;
+        const mention=uniqueMentions.find(candidate=>candidate.index>=amountEnd-1&&candidate.index<=amountEnd+30&&(targetIndex===null||candidate.termIndex!==targetIndex));
+        if(!mention)continue;
+        if(targetIndex===null)targetIndex=mention.termIndex;
+        const sourceMention=uniqueMentions.find(candidate=>candidate.index>=amountEnd-1&&candidate.index<=amountEnd+30&&candidate.termIndex===mention.termIndex);
+        const sourceIndex=sourceMention?sourceMention.termIndex:mention.termIndex;
+        if(sourceIndex===targetIndex)continue;
+        supplied.push({termIndex:sourceIndex,amount:Number(match[1]),unit:/^(?:g|gram)/i.test(match[2])?"g":"mol",position:match.index});
+      }
+      if(targetIndex===null) {
+        const candidate=uniqueMentions.find(mention=>/how many|how much|mass|moles?/.test(text.slice(Math.max(0,mention.index-40),mention.index)));
+        if(candidate)targetIndex=candidate.termIndex;
+      }
+      const source=supplied.filter(item=>item.termIndex!==targetIndex).at(-1);
+      if(targetIndex===null||!source)return null;
+      const target=termInfos[targetIndex];
+      const sourceTerm=termInfos[source.termIndex];
+      let sourceMolarMass;
+      let targetMolarMass;
+      try {
+        sourceMolarMass=calculateFormulaMass(sourceTerm.formula).total;
+        targetMolarMass=calculateFormulaMass(target.formula).total;
+      } catch(error) {
+        if(!(error instanceof Error))throw error;
+        return null;
+      }
+      const sourceMoles=source.unit==="g"?source.amount/sourceMolarMass:source.amount;
+      const ratio=target.coefficient/sourceTerm.coefficient;
+      const targetMoles=sourceMoles*ratio;
+      const targetMass=targetMoles*targetMolarMass;
+      const lines=["Stoichiometry from the balanced equation",`Balanced equation: ${balancedEquation}`];
+      if(source.unit==="g") {
+        lines.push(`Convert the given mass to moles: ${formatNumberOrText(source.amount)} g ${sourceTerm.formula} ÷ ${formatTutorNumber(sourceMolarMass)} g/mol = ${formatTutorNumber(sourceMoles)} mol ${sourceTerm.formula}`);
+      } else {
+        lines.push(`Given amount: ${formatNumberOrText(source.amount)} mol ${sourceTerm.formula}`);
+      }
+      lines.push(`Coefficients give the mole ratio: ${sourceTerm.coefficient} mol ${sourceTerm.formula} → ${target.coefficient} mol ${target.formula}`);
+      lines.push(`Moles of ${target.formula} = ${formatTutorNumber(sourceMoles)} mol × (${target.coefficient} ÷ ${sourceTerm.coefficient}) = ${formatTutorNumber(targetMoles)} mol`);
+      if(targetUnit==="g") {
+        lines.push(`Mass of ${target.formula} = ${formatTutorNumber(targetMoles)} mol × ${formatTutorNumber(targetMolarMass)} g/mol = ${formatTutorNumber(targetMass)} g ${target.formula}`);
+        lines.push(`Answer: about ${formatTutorNumber(targetMass)} g of ${target.formula}.`);
+      } else {
+        lines.push(`Answer: ${formatTutorNumber(targetMoles)} mol of ${target.formula} (that is about ${formatTutorNumber(targetMass)} g).`);
+      }
+      lines.push("Convert to moles first, apply the mole ratio from the balanced equation, then convert to the requested unit. Coefficients are used as ratios; subscripts inside formulas are not.");
+      return lines.join("\n");
+    }
+
+    function chemaSolveStrongAcidBasePh(question,text) {
+      const strongAcids=[
+        {pattern:/hydrochloric acid|\bHCl\b/i,formula:"HCl",name:"hydrochloric acid"},
+        {pattern:/hydrobromic acid|\bHBr\b/i,formula:"HBr",name:"hydrobromic acid"},
+        {pattern:/hydroiodic acid|\bHI\b/i,formula:"HI",name:"hydroiodic acid"},
+        {pattern:/nitric acid|\bHNO3\b|\bHNO₃\b/i,formula:"HNO3",name:"nitric acid"},
+        {pattern:/perchloric acid|\bHClO4\b|\bHClO₄\b/i,formula:"HClO4",name:"perchloric acid"},
+        {pattern:/chloric acid|\bHClO3\b|\bHClO₃\b/i,formula:"HClO3",name:"chloric acid"},
+        {pattern:/sulfuric acid|\bH2SO4\b|\bH₂SO₄\b/i,formula:"H2SO4",name:"sulfuric acid",note:"The first proton of H₂SO₄ is strong; the second ionizes only partly, so treating [H⁺] as equal to the concentration is an approximation."}
+      ];
+      const strongBases=[
+        {pattern:/sodium hydroxide|\bNaOH\b/i,formula:"NaOH",name:"sodium hydroxide",hydroxides:1},
+        {pattern:/potassium hydroxide|\bKOH\b/i,formula:"KOH",name:"potassium hydroxide",hydroxides:1},
+        {pattern:/lithium hydroxide|\bLiOH\b/i,formula:"lithium hydroxide",hydroxides:1},
+        {pattern:/rubidium hydroxide|\bRbOH\b/i,formula:"RbOH",name:"rubidium hydroxide",hydroxides:1},
+        {pattern:/cesium hydroxide|\bCsOH\b/i,formula:"CsOH",name:"cesium hydroxide",hydroxides:1},
+        {pattern:/calcium hydroxide|\bCa\(OH\)2\b|\bCa\(OH\)₂\b/i,formula:"Ca(OH)2",name:"calcium hydroxide",hydroxides:2},
+        {pattern:/barium hydroxide|\bBa\(OH\)2\b|\bBa\(OH\)₂\b/i,formula:"Ba(OH)2",name:"barium hydroxide",hydroxides:2},
+        {pattern:/strontium hydroxide|\bSr\(OH\)2\b|\bSr\(OH\)₂\b/i,formula:"Sr(OH)2",name:"strontium hydroxide",hydroxides:2}
+      ];
+      const weakSpecies=[
+        {pattern:/acetic acid|ethanoic acid|\bCH3COOH\b|\bCH₃COOH\b/i,formula:"CH3COOH",name:"acetic acid",kind:"acid"},
+        {pattern:/carbonic acid|\bH2CO3\b|\bH₂CO₃\b/i,formula:"H2CO3",name:"carbonic acid",kind:"acid"},
+        {pattern:/hydrofluoric acid|hydrogen fluoride|\bHF\b/i,formula:"HF",name:"hydrofluoric acid",kind:"acid"},
+        {pattern:/phosphoric acid|\bH3PO4\b|\bH₃PO₄\b/i,formula:"H3PO4",name:"phosphoric acid",kind:"acid"},
+        {pattern:/hypochlorous acid|\bHClO\b/i,formula:"HClO",name:"hypochlorous acid",kind:"acid"},
+        {pattern:/hydrocyanic acid|\bHCN\b/i,formula:"HCN",name:"hydrocyanic acid",kind:"acid"},
+        {pattern:/ammonia|\bNH3\b|\bNH₃\b/i,formula:"NH3",name:"ammonia",kind:"base"}
+      ];
+      const acid=strongAcids.find(species=>species.pattern.test(question));
+      const base=strongBases.find(species=>species.pattern.test(question));
+      const weak=weakSpecies.find(species=>species.pattern.test(question));
+      if(!acid&&!base&&!weak)return null;
+      const concentrationMatch=question.match(/(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(?:[mM]\b|mol\s*\/\s*L\b|molar\b)/i);
+      const concentration=concentrationMatch?Number(concentrationMatch[1]):null;
+      const formatPh=value=>formatTutorNumber(value);
+      if(weak) {
+        const kind=weak.kind;
+        if(concentration!==null&&!(concentration>0&&Number.isFinite(concentration)))return "Concentration must be a positive number in M (mol/L).";
+        return `${weak.name[0].toUpperCase()+weak.name.slice(1)} (${weak.formula}) is a weak ${kind}${concentration!==null?` at ${concentrationMatch[1]} M`:""}. Weak ${kind}s ionize only partly in water, so ${kind==="acid"?"[H⁺] is not equal to the concentration of the acid; the pH is higher (less acidic) than for the same concentration of a strong acid":"[OH⁻] is not equal to the concentration of the base; the pH is lower (less basic) than for the same concentration of a strong base"}.\nTo calculate the pH you need an equilibrium constant and an ICE table: for a weak acid HA, Ka = [H⁺][A⁻] ÷ [HA] ≈ x² ÷ (C − x), then pH = −log₁₀(x). For a weak base, use Kb to find [OH⁻], then pOH = −log₁₀[OH⁻] and pH = 14 − pOH.\nShare the Ka or Kb value and I can work through the approximation.`;
+      }
+      const species=acid||base;
+      const kind=acid?"acid":"base";
+      if(concentration===null) {
+        return `${species.name[0].toUpperCase()+species.name.slice(1)} (${species.formula}) is a strong ${kind}, so it ionizes completely in water. For a strong ${kind} solution, give the concentration in M (mol/L) and I can calculate pH${kind==="acid"?" and pOH":" and pOH"}. Example: 0.010 M HCl → pH = −log₁₀(0.010) = 2.00 at 25 °C.`;
+      }
+      if(!(concentration>0&&Number.isFinite(concentration)))return "Concentration must be a positive number in M (mol/L).";
+      if(acid) {
+        const hydrogen=concentration;
+        const ph=-Math.log10(hydrogen);
+        const poh=14-ph;
+        const hydroxide=Math.pow(10,-poh);
+        const lines=[
+          `Strong acid solution at 25 °C: ${acid.name} (${acid.formula})`,
+          `${acid.name[0].toUpperCase()+acid.name.slice(1)} is a strong acid; each formula unit gives one H⁺, so [H⁺] = ${concentrationMatch[1]} M.`,
+          `pH = −log₁₀[H⁺] = −log₁₀(${concentrationMatch[1]}) = ${formatPh(ph)}.`,
+          `pOH = 14 − pH = 14 − ${formatPh(ph)} = ${formatPh(poh)}; [OH⁻] = ${hydroxide.toExponential(3)} mol/L.`,
+          `The solution is acidic (pH < 7).`
+        ];
+        if(acid.note)lines.push(acid.note);
+        return lines.join("\n");
+      }
+      const hydroxide=concentration*(base.hydroxides||1);
+      const poh=-Math.log10(hydroxide);
+      const ph=14-poh;
+      const hydrogen=Math.pow(10,-ph);
+      const lines=[
+        `Strong base solution at 25 °C: ${base.name} (${base.formula})`,
+        `${base.name[0].toUpperCase()+base.name.slice(1)} is a strong base; each formula unit gives ${base.hydroxides} OH⁻, so [OH⁻] = ${base.hydroxides>1?`${base.hydroxides} × `:""}${concentrationMatch[1]} M = ${formatNumberOrText(hydroxide)} M.`,
+        `pOH = −log₁₀[OH⁻] = −log₁₀(${formatNumberOrText(hydroxide)}) = ${formatPh(poh)}.`,
+        `pH = 14 − pOH = 14 − ${formatPh(poh)} = ${formatPh(ph)}; [H⁺] = ${hydrogen.toExponential(3)} mol/L.`,
+        `The solution is basic (pH > 7).`
+      ];
+      if(base.hydroxides>1)lines.push("This assumes the base ionizes completely and both hydroxide ions enter solution.");
+      return lines.join("\n");
+    }
+    function chemaConceptAnswer(question,text) {
+      const asksDefinition=/^\s*(?:what(?:'s| is| are| was| does| do)?|define|explain|describe|tell me about|meaning of|difference between|how (?:do|does|is|are|can|would)|why)\b/.test(text)||/\b(?:what(?:'s| is| are)|define|explain|describe|meaning of|difference between)\b/.test(text);
+      const namingFormulaLookup=(()=>{
+        if(!/\b(?:formula|name)\b/.test(text))return null;
+        if(/\bformula\s+(?:of|for)\b/.test(text)) {
+          const named=findChemaNamedCompound(text);
+          if(named)return `${named.name} has the chemical formula ${named.formula}.\nWrite the positive part first (metal or NH₄⁺), then the negative part, and adjust subscripts so the total charge is zero. Use parentheses around a polyatomic ion when you need more than one. Example: aluminum ions (Al³⁺) and sulfate ions (SO₄²⁻) balance as Al2(SO4)3.`;
+        }
+        const nameOf=question.match(/\bname\s+(?:of|for)\s+(?:the\s+)?(?:compound\s+)?([A-Z][A-Za-z0-9()]*)/);
+        if(nameOf) {
+          const knownName=findChemaNameByFormula(nameOf[1]);
+          if(knownName)return `${nameOf[1]} is ${knownName}.\nName the positive ion first, then the negative ion. Simple anions take the -ide ending; oxyanions use -ate or -ite. Transition metals that can form more than one charge get a Roman numeral, as in iron(II) or iron(III).`;
+        }
+        return null;
+      })();
+      if(namingFormulaLookup)return namingFormulaLookup;
+      if(/\d+(?:\.\d+)?\s*(?:M|mM|mol|moles?|g|grams?|kg|mg|mL|ml|L|atm|kPa|mmHg|torr|K|°C|%)\b/.test(question)||/→|->|=>/.test(question))return null;
+      if(/\bnaming\b|\bnomenclature\b|\bname (?:an? |this |the )?(?:ionic|covalent|molecular|chemical)?\s*compounds?\b|\bhow (?:do|to) (?:i |you )?name\b|\bwrite (?:the )?(?:chemical )?name\b|\bchemical names?\b/.test(text)) {
+        return "Naming chemical compounds\nIonic compounds (metal or NH₄⁺ plus nonmetal or polyatomic ion): name the cation, then the anion.\n• A simple anion keeps its element name stem and ends in -ide: NaCl = sodium chloride; MgO = magnesium oxide.\n• A polyatomic ion keeps its name: NaOH = sodium hydroxide; CaCO₃ = calcium carbonate.\n• If a transition metal can form more than one charge, show the charge with a Roman numeral: FeCl₂ = iron(II) chloride; FeCl₃ = iron(III) chloride.\n• Never use prefixes like di- or tri- in ionic names.\nCovalent (molecular) compounds (two nonmetals): name the first element, then the second with -ide, and use prefixes mono-, di-, tri-, tetra-, penta-, hexa- to show atom counts. Drop mono- for the first element: CO = carbon monoxide; CO₂ = carbon dioxide; N₂O₄ = dinitrogen tetroxide.\nAcids: HCl in water is hydrochloric acid; HNO₃ is nitric acid; H₂SO₄ is sulfuric acid. Anions ending in -ate give -ic acids; -ite gives -ous acids.";
+      }
+      if(/\balkali metals?\b|\bgroup 1 (?:metal|element)/.test(text)) {
+        return "Alkali metals are the Group 1 elements (Except hydrogen): lithium, sodium, potassium, rubidium, cesium, and francium. They have one valence electron, are soft and shiny, and are very reactive. They lose one electron to form +1 ions. Reactivity increases going down the group because the valence electron is farther from the nucleus and easier to remove. Many react vigorously with water to form a metal hydroxide and hydrogen gas.";
+      }
+      if(/\balkaline earth metals?\b|\bgroup 2 (?:metal|element)/.test(text)) {
+        return "Alkaline earth metals are the Group 2 elements: beryllium, magnesium, calcium, strontium, barium, and radium. They have two valence electrons, form +2 ions, and are less reactive than alkali metals but still reactive. Reactivity increases going down the group. Magnesium and calcium are common examples (Mg burns in air; Ca reacts with water).";
+      }
+      if(/\bhalogens?\b|\bgroup 17\b/.test(text)) {
+        return "Halogens are the Group 17 elements: fluorine, chlorine, bromine, iodine, and astatine. They have seven valence electrons and gain one electron to form −1 ions, or share electrons in covalent bonds. Fluorine is the most reactive and most electronegative element. Reactivity decreases going down the group (F₂ > Cl₂ > Br₂ > I₂). At room conditions, F₂ and Cl₂ are gases, Br₂ is a liquid, and I₂ is a solid. They often exist as diatomic molecules (F₂, Cl₂, Br₂, I₂).";
+      }
+      if(/\bnoble gas(?:es)?\b|\bgroup 18\b/.test(text)) {
+        return "Noble gases are the Group 18 elements: helium, neon, argon, krypton, xenon, radon, and oganesson. They have full valence shells (2 electrons for helium, 8 for the others), so they are very unreactive and usually form no compounds. They exist as individual atoms (monatomic gases) and are used where a nonreactive atmosphere is needed, such as argon in welding and neon in signs.";
+      }
+      if(/\btransition metals?\b/.test(text)) {
+        return "Transition metals are the d-block elements in Groups 3–12 (for example iron, copper, silver, and gold). They typically form colored compounds, often act as catalysts, and can have more than one common oxidation state (Fe²⁺ and Fe³⁺). Most are hard, shiny, good conductors, and have high melting points. Their ions often form colorful solutions.";
+      }
+      if(/\bmetalloids?\b/.test(text)) {
+        return "Metalloids sit along the staircase border of the periodic table: boron, silicon, germanium, arsenic, antimony, tellurium, and often astatine. They have properties between metals and nonmetals; for example, silicon conducts electricity moderately and is a semiconductor. They are useful in electronics and as semiconductors, and their oxides can be amphoteric.";
+      }
+      if(/\b(?:difference between|compare).*\b(?:group|period)s?\b|\b(?:group|period)s?\b.*\b(?:difference|vs\.?|versus)\b|\bgroups? and periods?\b|\bperiods? and groups?\b/.test(text)) {
+        return "Groups and periods in the periodic table\nA group is a vertical column. Elements in the same main-group column have the same number of valence electrons, so they share chemical properties and often form ions with the same charge.\nA period is a horizontal row. Elements in the same period have the same number of occupied electron shells; moving left to right, nuclear charge increases and atoms get smaller.\nExample: sodium and potassium are both in Group 1 (one valence electron, form +1 ions), but sodium is in Period 3 and potassium is in Period 4, so potassium is larger and more reactive.";
+      }
+      if(/\bwhat is (?:a |the )?group\b|\bdefine (?:a |the )?group\b|\bgroup (?:in|on|of) the periodic\b/.test(text)) {
+        return "A group is a vertical column of the periodic table. Main-group elements in the same group have the same number of valence electrons and similar chemical properties. Group 1 elements have 1 valence electron, Group 2 have 2, Group 17 have 7, and Group 18 have full outer shells. The group number helps predict ion charges and reactivity.";
+      }
+      if(/\bwhat is (?:a |the )?period\b|\bdefine (?:a |the )?period\b|\bperiod (?:in|on|of) the periodic\b/.test(text)) {
+        return "A period is a horizontal row of the periodic table. Elements in the same period have the same number of occupied electron shells. Period 1 has hydrogen and helium (one shell); Period 2 runs from lithium to neon; Period 3 runs from sodium to argon. Moving left to right across a period, protons increase and atomic radius generally decreases.";
+      }
+      if(/\bwhat is (?:a |an )?solution\b|\bdefine (?:a |an )?solution\b|\bdifference between (?:a |an )?(?:solution|solute|solvent)\b|\bwhat (?:is|are) (?:a )?(?:solute|solvent)\b/.test(text)) {
+        return "Solutions: solute, solvent, and solution\nA solution is a homogeneous mixture in which a solute is evenly dissolved in a solvent. The solute is the substance being dissolved; the solvent is the substance that does the dissolving (usually water in an aqueous solution).\nExample: in salt water, NaCl is the solute and water is the solvent. Solutions can be solids (brass), liquids (salt water), or gases (air).\nConcentration describes how much solute is in a given amount of solution; molarity is moles of solute per liter of solution.";
+      }
+      if(/\bsolubility rules?\b|\brules? (?:for|of) solubility\b/.test(text)) {
+        return "Solubility rules help predict precipitates\n• Most Group 1 (alkali metal) salts and ammonium (NH₄⁺) salts are soluble.\n• Most nitrates (NO₃⁻), acetates, and chlorates are soluble.\n• Most chlorides, bromides, and iodides are soluble, except with Ag⁺, Pb²⁺, and Hg₂²⁺.\n• Most sulfates are soluble, except with Ba²⁺, Pb²⁺, Ca²⁺, and Sr²⁺ (Ag⁺ is only slightly soluble).\n• Most hydroxides, carbonates, phosphates, and sulfides are insoluble, except those of the alkali metals and ammonium.\nIf two aqueous solutions combine and one possible product is insoluble, a solid precipitate forms. Example: AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq).";
+      }
+      if(/\bsaturated solution\b|\bunsaturated solution\b|\bsupersaturated\b|\bsolubility\b|\blike dissolves like\b|\bwhat is (?:a )?(?:saturated|unsaturated|stock) solution\b|\bstock solution\b|\btyndall\b|\bcolloid\b|\bprecipitat/.test(text)&&asksDefinition) {
+        if(/\bsaturated\b|\bunsaturated\b|\bsupersaturated\b/.test(text)) {
+          return "Saturated and unsaturated solutions\nA saturated solution holds the maximum amount of solute that can dissolve at a given temperature, with undissolved solute in equilibrium with dissolved solute. An unsaturated solution can still dissolve more solute. A supersaturated solution temporarily holds more solute than the normal maximum; it is unstable and crystallizes easily when disturbed.\nSolubility is the amount of solute that dissolves in a given amount of solvent at a stated temperature, often grams per 100 mL of water. For most solids, solubility increases with temperature; for gases, it decreases as temperature rises.";
+        }
+        if(/\bstock solution\b/.test(text)) {
+          return "A stock solution is a concentrated solution prepared accurately and stored. You use it to make dilute solutions by dilution: take a measured volume of stock and add solvent until the total volume reaches the desired mark. Moles of solute do not change: M₁V₁ = M₂V₂. Example: dilute 2.00 M stock to make a 0.500 M working solution.";
+        }
+        if(/\btyndall\b|\bcolloid\b/.test(text)) {
+          return "A colloid is a mixture with particles larger than molecules but small enough to stay suspended, such as milk or gelatin. Colloid particles scatter light, so a beam of light becomes visible as it passes through; this is the Tyndall effect. True solutions have much smaller particles and do not scatter light this way.";
+        }
+        return "Solubility is the maximum amount of a solute that dissolves in a given amount of solvent at a stated temperature, often given in grams per 100 mL of water. Temperature affects it: most solids dissolve more at higher temperature, while gases dissolve less. Polar solutes tend to dissolve in polar solvents and nonpolar solutes in nonpolar solvents (like dissolves like).\nAn insoluble product from mixing two aqueous solutions forms a precipitate, such as AgCl(s) from AgNO₃ and NaCl.";
+      }
+      if(/\bprecipitate\b|\bprecipitation reaction\b/.test(text)&&asksDefinition) {
+        return "A precipitate is an insoluble solid that forms when two aqueous solutions mix and their ions combine into a product that does not dissolve. For example, silver nitrate and sodium chloride solutions give AgCl(s), a white precipitate: Ag⁺(aq) + Cl⁻(aq) → AgCl(s).\nPrecipitate formation is evidence of a double replacement (precipitation) reaction. Solubility rules predict whether a possible product is soluble or insoluble. The balanced reaction includes state labels, such as (aq) and (s).";
+      }
+      if(/\bexothermic\b/.test(text)) {
+        return "An exothermic process releases heat to its surroundings, so its enthalpy change ΔH is negative (ΔH < 0). The surroundings gain thermal energy, so the temperature of the surroundings rises. Examples: burning methane, neutralization reactions, freezing and condensation.\nEnergy is conserved: the products have less chemical potential energy than the reactants, and the difference is released as heat.";
+      }
+      if(/\bendothermic\b/.test(text)) {
+        return "An endothermic process absorbs heat from its surroundings, so its enthalpy change ΔH is positive (ΔH > 0). The surroundings lose thermal energy, so the temperature of the surroundings drops. Examples: melting ice, evaporating water, photosynthesis, and heating CaCO₃ to decompose it.\nIn an endothermic reaction, the products have more chemical potential energy than the reactants.";
+      }
+      if(/\benthalpy of formation\b|\bstandard enthalpy\b|\bformation reaction\b/.test(text)) {
+        return "The standard enthalpy of formation (ΔH°f) is the enthalpy change when 1 mol of a compound forms from its elements in their standard states at 1 atm and 298 K. Elements in their standard states have ΔH°f = 0.\nExample: C(graphite) + O₂(g) → CO₂(g), ΔH°f = −393.5 kJ/mol.\nUse Hess’s law: ΔH°reaction = Σ ΔH°f(products) − Σ ΔH°f(reactants).";
+      }
+      if(/\bhess(?:'s|’s|s)?\s+law\b/.test(text)) {
+        return "Hess’s law: if a reaction happens in several steps, the total enthalpy change is the sum of the enthalpy changes of the steps, because enthalpy is a state function. The path does not matter; only the initial and final states do.\nUseful rules: reversing a reaction flips the sign of ΔH; multiplying an equation multiplies ΔH by the same factor; adding equations adds their ΔH values.\nExample: ΔH for forming CO₂ directly equals the sum of ΔH for forming CO plus ΔH for burning CO.";
+      }
+      if(/\bentropy\b/.test(text)) {
+        return "Entropy (S) is a measure of how dispersed or spread out energy and matter are in a system. A positive ΔS means disorder or dispersal increases: solid → liquid → gas, dissolving a gas, or making more moles of gas usually increase entropy.\nEntropy is a state function; the change in entropy is ΔS = qrev ÷ T for a reversible process.\nA process becomes more favorable when entropy increases for the system plus surroundings. Total entropy of the universe increases in any spontaneous process.";
+      }
+      if(/\bgibbs\b|\bfree energy\b|\bspontaneous\b/.test(text)) {
+        return "Gibbs free energy (G) predicts whether a process is favorable at constant temperature and pressure: ΔG = ΔH − TΔS.\n• ΔG < 0: the forward process is thermodynamically favorable (spontaneous).\n• ΔG = 0: the system is at equilibrium.\n• ΔG > 0: the forward process is not favorable; the reverse is.\nTemperature must be in kelvin and ΔH and ΔS in matching energy units (often kJ and kJ/K). Example: melting ice has ΔH > 0 and ΔS > 0, so it becomes favorable at temperatures above 0 °C.\nΔG tells favorability, not speed; a catalyst does not change ΔG.";
+      }
+      if(/\benthalpy\b|\bheat content\b/.test(text)) {
+        return "Enthalpy (H) is a state function that tracks heat energy in a system at constant pressure. At constant pressure, the heat absorbed or released equals the enthalpy change: ΔH = qₚ.\nΔH = H(products) − H(reactants). A negative ΔH means the reaction releases heat (exothermic); a positive ΔH means it absorbs heat (endothermic).\nEnthalpy change depends on amounts and states: 2H₂(g) + O₂(g) → 2H₂O(l) has twice the ΔH of forming 1 mol of H₂O. Use q = mcΔT to measure heat in a calorimeter.";
+      }
+      if(/\bbond energy\b|\bbond dissociation\b/.test(text)) {
+        return "Bond energy (bond dissociation energy) is the energy needed to break 1 mol of a particular bond in gas-phase molecules. Breaking bonds absorbs energy; forming bonds releases energy.\nYou can estimate reaction enthalpy with average bond energies: ΔH ≈ (bonds broken) − (bonds formed). Using bond energies in the reactants minus products gives an approximate value because bond energies are averages and differ between molecules.";
+      }
+      if(/\bble chatelier\b|\bchatelier\b/.test(text)) {
+        return "Le Chatelier’s principle: when a system at equilibrium is disturbed, the system shifts in the direction that reduces the disturbance.\n• Adding a reactant or removing a product shifts toward products; opposite changes shift toward reactants.\n• Decreasing the volume (increasing pressure) shifts toward the side with fewer moles of gas.\n• Increasing temperature shifts in the endothermic direction (absorbing heat); decreasing temperature shifts in the exothermic direction.\n• A catalyst speeds up both directions equally and does not shift the equilibrium position.\nIf Q < K the forward reaction is favored; if Q > K the reverse is favored.";
+      }
+      if(/\bdynamic equilibrium\b|\bchemical equilibrium\b|\bequilibrium constant\b|\bwhat is equilibrium\b|\bequilibrium\b.*\b(?:mean|definition|simple)\b/.test(text)&&!/le chatelier/.test(text)) {
+        return "Chemical equilibrium is the state of a reversible reaction in which the forward and reverse reaction rates are equal, so the concentrations of reactants and products stay constant. The concentrations are not necessarily equal.\nFor aA + bB ⇌ cC + dD, the equilibrium constant is K = [C]ᶜ[D]ᵈ ÷ ([A]ᵃ[B]ᵇ) at a given temperature. Pure solids and liquids are left out of K because their concentrations are constant.\nThe reaction quotient Q uses the same expression with current concentrations: if Q < K the reaction goes forward; if Q > K it goes in reverse; if Q = K the system is at equilibrium. A catalyst does not change K or the equilibrium position.";
+      }
+      if(/\bactivation energy\b|\bea\b/.test(text)) {
+        return "Activation energy (Ea) is the minimum energy that colliding particles must have for a reaction to happen. It is the height of the energy barrier between reactants and products on a reaction progress diagram.\nA higher Ea means fewer collisions have enough energy, so the reaction is slower. Raising temperature increases the fraction of particles with energy at or above Ea. A catalyst provides an alternate pathway with lower Ea.\nEa affects rate, not the enthalpy change ΔH: the energy difference between reactants and products stays the same with or without a catalyst.";
+      }
+      if(/\bcatalyst\b/.test(text)) {
+        return "A catalyst is a substance that increases the rate of a reaction by providing a lower-activation-energy pathway. It is not consumed overall; it is regenerated at the end.\nA catalyst speeds up both the forward and reverse reactions equally, so it lowers the time to reach equilibrium but does not change the equilibrium position, the equilibrium constant K, or the enthalpy change ΔH.\nExamples: platinum in catalytic converters, enzymes in living cells, and MnO₂ decomposing H₂O₂.";
+      }
+      if(/\bcollision theory\b|\breaction rate\b|\bhow (?:can|do|to) (?:i |you )?(?:speed up|increase) (?:a )?reaction\b/.test(text)) {
+        return "Reaction rate is how quickly reactants are used up or products form, often measured as a change in concentration per unit time (mol/(L·s)).\nCollision theory: a reaction happens when particles collide with enough energy (at least the activation energy) and the right orientation.\nRates increase with higher concentration (more collisions), higher temperature (more collisions plus more particles with enough energy), larger solid surface area (more exposed particles), and a catalyst (lower activation energy).\nGases react faster at higher pressure because particles collide more often.";
+      }
+      if(/\bstrong (?:acid|base)s?\b.*\b(?:weak|differ|difference|vs|versus)\b|\bweak (?:acid|base)s?\b.*\b(?:strong|differ|difference|vs|versus)\b|\bdifference between strong and weak\b|\bstrong versus weak\b|\bconcentrated.*\bstrong\b|\bstrong\b.*\bconcentrated\b/.test(text)) {
+        return "Strong vs weak, and concentrated vs dilute\n• A strong acid or base ionizes completely in water. HCl, HNO₃, H₂SO₄ (first proton), NaOH, and KOH are strong. Their ions are essentially fully separated.\n• A weak acid or base ionizes only partly and reaches equilibrium. Acetic acid (CH₃COOH), carbonic acid, HF, and ammonia (NH₃) are weak; they have Ka or Kb values much less than 1.\n• Strong/weak describes how much the substance ionizes. Concentrated/dilute describes how much solute is in a given volume of solution.\nA concentrated weak acid still has mostly undissociated molecules and a relatively low [H⁺]; a dilute strong acid is fully ionized but can have a moderate pH.";
+      }
+      if(/\bwhat is (?:an? )?(?:acid|base)\b|\bdefine (?:an? )?(?:acid|base)\b|\bbr(?:ø|o|ö)nsted\b|\barrhenius\b|\bconjugate acid\b|\bconjugate base\b|\bamphoteric\b|\bneutralization\b|\bwhat is a salt\b/.test(text)) {
+        if(/\bconjugate\b/.test(text)) {
+          return "A conjugate acid–base pair is two species that differ by exactly one proton (H⁺). A Brønsted–Lowry acid donates H⁺ and its conjugate base is what remains after the proton leaves; a base accepts H⁺ and becomes its conjugate acid.\nExample: HCl + H₂O → H₃O⁺ + Cl⁻. HCl is the acid, Cl⁻ is its conjugate base; H₂O is the base, and H₃O⁺ is its conjugate acid. In NH₃ + H₂O ⇌ NH₄⁺ + OH⁻, NH₄⁺/NH₃ is one conjugate pair and H₂O/OH⁻ is the other.";
+        }
+        if(/\bneutralization\b|\bsalt\b/.test(text)) {
+          return "Neutralization is the reaction of an acid and a base to form water and a salt. Example: HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l). The H⁺ from the acid and OH⁻ from the base combine to form water; the remaining ions form the salt.\nIn the net ionic equation for a strong acid and strong base, H⁺(aq) + OH⁻(aq) → H₂O(l). Neutralization is generally exothermic. In a titration, the equivalence point occurs when the amounts of acid and base match the stoichiometric ratio.";
+        }
+        if(/\bamphoteric\b/.test(text)) {
+          return "An amphoteric substance can act as either an acid or a base depending on what it reacts with. Water is amphoteric: it donates H⁺ to a base like NH₃ and accepts H⁺ from an acid like HCl. Aluminum hydroxide, Al(OH)₃, is also amphoteric: it neutralizes acids and dissolves in strong base. Amphiprotic substances can both donate and accept a proton, with water and HCO₃⁻ as examples.";
+        }
+        if(/\bwhat is (?:an )?acid\b|\bdefine (?:an )?acid\b|\barrhenius\b|\bbr(?:ø|o|ö)nsted\b/.test(text)) {
+          return "An acid is a substance that donates a proton (H⁺) in the Brønsted–Lowry model. In the Arrhenius model, an acid produces H⁺ (or H₃O⁺) in water. Acid solutions taste sour, turn blue litmus red, and have pH below 7.\nCommon acids: HCl (hydrochloric), HNO₃ (nitric), H₂SO₄ (sulfuric), and CH₃COOH (acetic, weak). Monoprotic acids like HCl donate one proton; diprotic acids like H₂SO₄ can donate two.";
+        }
+        return "A base is a substance that accepts a proton (H⁺) in the Brønsted–Lowry model. In the Arrhenius model, a base produces OH⁻ in water. Base solutions feel slippery, turn red litmus blue, and have pH above 7.\nCommon bases: NaOH and KOH (strong bases), and NH₃ (a weak base). Metal hydroxides are bases; ammonia accepts H⁺ to form NH₄⁺. Acids and bases neutralize each other to form water and a salt.";
+      }
+      if(/\bsynthesis reaction\b|\bcombination reaction\b|\bwhat is (?:a )?synthesis\b/.test(text)) {
+        return "A synthesis (combination) reaction joins two or more reactants into one product: A + B → AB.\nExamples: 2Na + Cl₂ → 2NaCl; H₂ + O₂ → H₂O (balanced: 2H₂ + O₂ → 2H₂O); CaO + H₂O → Ca(OH)₂.\nMany synthesis reactions release energy. To balance one, count each element on both sides and adjust coefficients in front of the formulas.";
+      }
+      if(/\bdecomposition reaction\b|\bwhat is (?:a )?decomposition\b/.test(text)) {
+        return "A decomposition reaction breaks one compound into two or more simpler substances: AB → A + B.\nExamples: 2H₂O → 2H₂ + O₂ (electrolysis); CaCO₃ → CaO + CO₂ when heated; 2KClO₃ → 2KCl + 3O₂ with MnO₂ catalyst; H₂O₂ → H₂O + O₂.\nDecomposition is often the reverse of synthesis. Many decompositions need added heat or electricity.";
+      }
+      if(/\bsingle (?:replacement|displacement)\b/.test(text)) {
+        return "A single replacement (single displacement) reaction has an element replace another element in a compound: A + BC → AC + B.\nExample: Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s); zinc is more reactive than copper, so it takes copper’s place. A more reactive metal displaces a less reactive metal or hydrogen from an acid: Zn + 2HCl → ZnCl₂ + H₂.\nThe activity series helps predict whether a single replacement will happen: a less reactive metal cannot displace a more reactive one.";
+      }
+      if(/\bdouble (?:replacement|displacement)\b|\bwhat is (?:a )?precipitation reaction\b/.test(text)) {
+        return "A double replacement (double displacement) reaction swaps ions between two compounds: AB + CD → AD + CB. When an insoluble product forms, the reaction is also called a precipitation reaction.\nExample: AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq), where AgCl is the white precipitate. Another example: HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l) (neutralization).\nUse solubility rules to predict the precipitate; ions that stay dissolved are spectator ions and are left out of the net ionic equation.";
+      }
+      if(/\bcombustion reaction\b|\bwhat is (?:a )?(?:complete |incomplete )?combustion\b|\bcomplete combustion\b/.test(text)&&!/\bbalance\b|\bwrite\b|\bequation\b/.test(text)) {
+        return "A combustion reaction burns a fuel in oxygen and releases energy. Complete combustion of a hydrocarbon (containing only C and H) gives CO₂ and H₂O:\nCH₄ + 2O₂ → CO₂ + 2H₂O; C₃H₈ + 5O₂ → 3CO₂ + 4H₂O.\nAlways balance O₂ last: balance C with CO₂, H with H₂O, then adjust O₂. If a compound also contains oxygen, use it when counting oxygen atoms.\nIncomplete combustion with limited oxygen can produce CO (carbon monoxide) and soot (carbon). Combustion is exothermic.";
+      }
+      if(/\bchemical reaction\b|\bwhat is (?:a )?reaction\b/.test(text)&&!/\b(?:redox|combustion|synthesis|decomposition|replacement|neutralization|precipitation|nuclear)\b/.test(text)) {
+        return "A chemical reaction is a process that rearranges atoms by breaking and forming chemical bonds, turning reactants into products with new chemical identities. Evidence can include a color change, gas bubbles, a precipitate, or an energy (temperature) change.\nAtoms are conserved: the number of each kind of atom is the same before and after, which is why chemical equations are balanced. The law of conservation of mass says total mass does not change in a closed system.\nReactants are on the left of the arrow; products are on the right. Coefficients show relative amounts in moles.";
+      }
+      if(/\bchemical equation\b|\bwhat is (?:a )?coefficient\b|\bwhat is (?:a )?subscript\b/.test(text)) {
+        return "A chemical equation uses formulas to show reactants (left) and products (right), separated by an arrow. Example: 2H₂ + O₂ → 2H₂O.\nA coefficient is a number in front of a formula that tells how many moles or formula units take part (the 2 in 2H₂O). You change coefficients to balance an equation.\nA subscript is a small number inside a formula that tells how many atoms of an element are in one unit (the 2 in H₂O). Never change subscripts to balance; changing H₂O to H₂O₂ makes a different substance.\nBalanced equations have the same number of atoms of each element on both sides.";
+      }
+      if(/\bisotop(?:e|es)\b/.test(text)&&asksDefinition) {
+        return "Isotopes are atoms of the same element that have the same number of protons (same atomic number) but different numbers of neutrons (different mass numbers). They have the same chemical behavior but slightly different masses.\nExample: carbon-12 (6 protons, 6 neutrons) and carbon-14 (6 protons, 8 neutrons). Isotope notation shows the mass number after the name: carbon-14, or ¹⁴C.\nThe atomic mass listed on the periodic table is the weighted average of the isotope masses using natural abundances. Radioactive isotopes decay at a fixed rate measured by half-life.";
+      }
+      if(/\batomic number\b|\bmass number\b/.test(text)&&asksDefinition&&!/\b(?:of|in|for)\s+[A-Z][a-z]?\b/.test(question)) {
+        return "Atomic number (Z) is the number of protons in an atom’s nucleus. It identifies the element: every carbon atom has Z = 6. In a neutral atom, electrons equal protons.\nMass number (A) is the total number of protons plus neutrons in one atom: A = protons + neutrons. Isotopes differ in mass number.\nExample: carbon-14 has Z = 6 (6 protons) and A = 14, so neutrons = 14 − 6 = 8. Ions gain or lose electrons, so their electron count changes, not their atomic or mass number.";
+      }
+      if(/\bwhat is an? (?:ion|cation|anion)\b|\bdefine (?:an? )?(?:ion|cation|anion)\b|\bdifference between (?:an? )?(?:ion|cation|anion)\b/.test(text)) {
+        if(/\bcation\b/.test(text)&&/\banion\b|ion/.test(text)&&/\b(?:difference|vs|versus)\b/.test(text)) {
+          return "Ions, cations, and anions\nAn ion is an atom or bonded group of atoms with a net electric charge because it gained or lost electrons.\nA cation is a positively charged ion formed when an atom loses electrons: Na → Na⁺ + e⁻; Mg → Mg²⁺ + 2e⁻. Metals usually form cations.\nAn anion is a negatively charged ion formed when an atom gains electrons: Cl + e⁻ → Cl⁻; O + 2e⁻ → O²⁻. Nonmetals usually form anions.\nOppositely charged ions attract strongly, forming ionic compounds with zero total charge, such as NaCl.";
+        }
+        if(/\bcation\b/.test(text))return "A cation is a positively charged ion formed when an atom loses one or more electrons. Metals usually form cations: sodium loses 1 electron to become Na⁺, magnesium loses 2 to become Mg²⁺, and aluminum loses 3 to become Al³⁺. The number of protons stays the same, so a cation has fewer electrons than the neutral atom. Cations are attracted to anions (negative ions) and to the negative ends of polar water molecules.";
+        if(/\banion\b/.test(text))return "An anion is a negatively charged ion formed when an atom gains one or more electrons. Nonmetals usually form anions: chlorine gains 1 electron to become Cl⁻, oxygen gains 2 to become O²⁻, and nitrogen gains 3 to become N³⁻. The name of a simple anion changes its ending to -ide (chlorine → chloride). Polyatomic ions can also be anions, such as OH⁻, NO₃⁻, and SO₄²⁻.";
+        return "An ion is an atom or a bonded group of atoms with a net positive or negative charge because the number of electrons differs from the number of protons. Atoms form ions to reach a stable outer electron arrangement.\n• Positive ions (cations) form when atoms lose electrons; metals usually form cations.\n• Negative ions (anions) form when atoms gain electrons; nonmetals usually form anions.\nExamples: Na⁺ (10 electrons, 11 protons), Cl⁻ (18 electrons, 17 protons), and the polyatomic ion SO₄²⁻.";
+      }
+      if(/\bvalence electrons?\b/.test(text)&&asksDefinition) {
+        return "Valence electrons are the electrons in the outermost occupied energy level of an atom. They are the electrons involved in bonding and determine an element’s chemical properties.\nFor main-group elements, the group number gives the count: Group 1 has 1, Group 2 has 2, Group 13 has 3, and so on to Group 17 with 7 and Group 18 with 8 (helium has 2).\nAtoms gain, lose, or share valence electrons to reach a stable outer octet. For example, sodium has 1 valence electron and forms Na⁺; chlorine has 7 and forms Cl⁻.";
+      }
+      if(/\baufbau\b|\bpauli\b|\bhund(?:'s|’s|s)? rule\b|\belectron configuration\b|\bwhat (?:is|are) orbitals?\b|\bdifference between (?:a )?shell and (?:an? )?orbital\b/.test(text)&&!/\b(?:of|for|in)\s+[A-Z][a-z]?\b.*\b(?:element|atom)\b/.test(text)) {
+        if(/\b(?:what is|what are|define|explain)\s+(?:an?\s+)?shell\b|\bshells? and orbitals?\b/.test(text)) {
+          return "Electron shells and orbitals\nA shell (energy level, n = 1, 2, 3, …) is a main energy level around the nucleus. Shell 1 holds up to 2 electrons, shell 2 up to 8, and shell 3 up to 18.\nEach shell is divided into subshells: s, p, d, and f. An orbital is a region where an electron is likely to be found, and each orbital holds at most 2 electrons. An s subshell has 1 orbital (holds 2 electrons), p has 3 orbitals (6 electrons), d has 5 (10 electrons), and f has 7 (14 electrons).\nThe Bohr model shows simple shells; orbital diagrams are more accurate.";
+        }
+        return "Electron configuration rules\n1. Aufbau principle: fill orbitals from lowest to highest energy in the order 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, …\n2. Pauli exclusion principle: each orbital holds at most 2 electrons, with opposite spins.\n3. Hund’s rule: within a subshell, place one electron in each orbital of equal energy before pairing them.\nOrbital capacities: s holds 2 electrons, p holds 6, d holds 10, and f holds 14. Example: oxygen (8 electrons) is 1s² 2s² 2p⁴; iron (26 electrons) is [Ar] 4s² 3d⁶.\nThe periodic table is organized by these repeating configurations.";
+      }
+      if(/\bperiodic trends?\b/.test(text)&&!/\b(?:of|for|in)\s+(?:[A-Z][a-z]?|sodium|chlorine|oxygen)\b/.test(text)) {
+        return "Periodic trends summarize how atomic properties change across the table:\n• Atomic radius decreases across a period and increases down a group.\n• First ionization energy increases across a period and decreases down a group.\n• Electronegativity increases toward the upper right (fluorine is highest) and decreases down a group.\n• Metallic character increases down a group and toward the left.\nReason: across a period, effective nuclear charge increases while the shell stays the same; down a group, outer electrons occupy larger shells farther from the nucleus and are more shielded.";
+      }
+      if(/\bwhat is (?:a )?(?:physical change|chemical change)\b|\bdifference between (?:a )?(?:physical change|chemical change)\b|\bwhat is (?:a )?(?:physical property|chemical property)\b|\bdifference between (?:a )?(?:physical property|chemical property)\b/.test(text)) {
+        if(/\b(?:property|properties)\b/.test(text)) {
+          return "Physical vs chemical properties\nA physical property can be observed or measured without changing the substance into a new substance: color, density, melting point, boiling point, state, and solubility. Intensive properties (density, melting point) do not depend on sample size; extensive properties (mass, volume) do.\nA chemical property describes how a substance reacts to form new substances: flammability, reactivity with acid, oxidation, or toxicity.\nExample: iron is dense and shiny (physical properties) and rusts in moist air (chemical property).";
+        }
+        return "Physical vs chemical changes\nA physical change changes form, state, or appearance without making a new substance: melting ice, dissolving sugar, cutting paper, boiling water.\nA chemical change forms one or more new substances with different properties: burning wood, rusting iron, baking a cake, or reacting vinegar with baking soda. Evidence can include color change, gas bubbles, a precipitate, or a temperature change.\nAsk: did a new substance form with a new chemical identity? If not, the change is physical. Mass is conserved in both kinds of change.";
+      }
+      if(/\bdensity\b/.test(text)&&asksDefinition||/\bwhat is density\b/.test(text)) {
+        return "Density is mass per unit volume: density = mass ÷ volume. Common units are g/cm³ for solids and g/mL for liquids.\nDensity is an intensive property: it does not depend on how much of the sample you have. Example: 27.0 g of aluminum has a volume of 10.0 cm³ → density = 27.0 g ÷ 10.0 cm³ = 2.70 g/cm³.\nAn object floats in a liquid if its density is less than the liquid’s density (ice floats on water because ice is less dense than liquid water).";
+      }
+      if(/\bintensive\b|\bextensive propert/.test(text)) {
+        return "Intensive vs extensive properties\nIntensive properties do not depend on the amount of sample: temperature, density, color, melting point, boiling point, and conductivity. They help identify a substance.\nExtensive properties depend on the amount of sample: mass, volume, length, and total heat capacity.\nCheck: if you double the sample size, does the property double? Mass and volume do (extensive); density and melting point do not (intensive).";
+      }
+      if(/\bconservation of mass\b|\bmass is conserved\b/.test(text)) {
+        return "The law of conservation of mass says that in a closed system, matter is not created or destroyed during a chemical or physical change. The total mass of the reactants equals the total mass of the products.\nThis is why chemical equations must be balanced: the same number of atoms of each element appears on both sides. Example: 2H₂ + O₂ → 2H₂O is balanced with 4 H atoms and 2 O atoms on each side.\nIf mass seems to disappear, a gas may have escaped into the surroundings, or a reactant from the air may have joined the reaction.";
+      }
+      if(/\bwhat is (?:an? )?(?:element|compound|mixture)\b|\bdifference between (?:an? )?(?:element|compound|mixture)\b|\bwhat is (?:an? )?(?:atom|molecule)\b/.test(text)) {
+        if(/\bdifference\b|\b(?:element|compound|mixture)\b.*\b(?:element|compound|mixture)\b/.test(text)&&/\bmixture\b/.test(text)) {
+          return "Elements, compounds, and mixtures\nAn element is a pure substance made of only one kind of atom (for example, O₂ or Fe). An atom is the smallest unit of an element that keeps its chemical identity.\nA compound is a pure substance made of two or more elements chemically combined in a fixed ratio (for example, H₂O or CO₂). A molecule is a group of atoms held together by covalent bonds; molecules can be elements (O₂) or compounds (H₂O).\nA mixture contains two or more substances that are physically combined but not chemically bonded. Mixtures keep their component properties and can be separated by physical methods (filtration, distillation). They can be homogeneous (salt water) or heterogeneous (sand and iron).";
+        }
+        if(/\batom\b/.test(text))return "An atom is the smallest unit of an element that keeps the element’s chemical identity. It has a tiny, dense nucleus containing protons (positive) and neutrons (neutral), surrounded by electrons (negative) in orbitals.\nThe atomic number is the number of protons, which identifies the element. In a neutral atom, the number of electrons equals the number of protons. Most of an atom’s mass is in the nucleus; most of its volume is the electron cloud.\nAtoms combine by gaining, losing, or sharing electrons to form ions and compounds.";
+        if(/\bmolecule\b/.test(text))return "A molecule is a group of two or more atoms held together by covalent bonds. It can contain atoms of the same element (O₂, N₂, H₂) or of different elements (H₂O, CO₂).\nThe formula shows the number and kind of atoms in one molecule; the subscripts count atoms. Molecules are electrically neutral overall, though some have polar bonds and a net dipole.\nNot every compound is molecular: ionic compounds form extended lattices of ions rather than separate molecules.";
+        if(/\belement\b/.test(text))return "An element is a pure substance made of only one kind of atom, defined by its atomic number (number of protons). The periodic table lists all known elements, from hydrogen (Z = 1) to oganesson (Z = 118).\nElements cannot be broken down into simpler substances by chemical means. Some exist as single atoms (noble gases), some as molecules (O₂, N₂), and some as giant networks or lattices (carbon in diamond, iron metal).\nAn atom is the smallest unit of an element; an element’s atoms all have the same number of protons.";
+        return "A compound is a pure substance made of two or more elements chemically combined in a fixed ratio by mass. Examples: water (H₂O), carbon dioxide (CO₂), and sodium chloride (NaCl).\nA compound has properties different from its elements; for example, sodium is a reactive metal and chlorine is a toxic gas, but NaCl is table salt. Compounds are separated into elements only by chemical reactions, not by physical methods.\nIonic compounds are held by ionic bonds in a lattice; covalent compounds consist of molecules or networks held by covalent bonds.";
+      }
+      if(/\bwhat (?:is|are) (?:the )?(?:first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|sixth|6th|seventh|7th) (?:element|period|group|shell|ionization|energy level)/.test(text))return null;
+      return null;
+    }
+
     function answerChemaOffline(question) {
       question=normalizeChemaQuestion(question);
       const text=question.toLowerCase().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,digit=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(digit)).trim();
@@ -12801,6 +13840,19 @@
       if(/why.*ice|density.*ice/.test(text)&&/ice|water/.test(text))
         return "Ice is less dense than liquid water because hydrogen bonds hold water molecules in an open crystal structure when frozen. Melting disrupts some of that open arrangement, allowing molecules to pack closer together. This is why ordinary ice floats.";
 
+      const conceptAnswer=chemaConceptAnswer(question,text);
+      if(conceptAnswer)return conceptAnswer;
+      const sigFigAnswer=chemaSolveSigFigs(question,text);
+      if(sigFigAnswer)return sigFigAnswer;
+      const halfLifeAnswer=chemaSolveHalfLife(question,text);
+      if(halfLifeAnswer)return halfLifeAnswer;
+      const gasLawAnswer=chemaSolveGasLaw(question,text);
+      if(gasLawAnswer)return gasLawAnswer;
+      const dilutionAnswer=chemaSolveDilution(question,text);
+      if(dilutionAnswer)return dilutionAnswer;
+      const percentYieldAnswer=chemaSolvePercentYield(question,text);
+      if(percentYieldAnswer)return percentYieldAnswer;
+
       const equationTermPattern=String.raw`(?:\d+\s*)?${formulaPattern}`;
       const equationPattern=new RegExp(`(${equationTermPattern}(?:\\s*\\+\\s*${equationTermPattern})*)\\s*(?:\\u2192|->|=>|=)\\s*(${equationTermPattern}(?:\\s*\\+\\s*${equationTermPattern})*)`);
       const equationQuestion=normalizeSubscripts(question).replace(/\s*\((?:aq|s|l|g)\)/gi,"");
@@ -12816,14 +13868,17 @@
       }
       if(equationMatch&&/\b(?:word|sentence|in words|into words|translate|describe|read)\b/i.test(text))
         return chemaEquationToWords(equationMatch);
+      const stoichiometryAnswer=chemaSolveStoichiometry(question,text,equationMatch);
+      if(stoichiometryAnswer)return stoichiometryAnswer;
       const wordReactionEquation=chemaEquationFromWords(question);
       if(wordReactionEquation)return wordReactionEquation;
       if(/\bph\b|\bpoh\b|hydrogen ion concentration|hydroxide concentration|acidity|alkaline|acidic solution|basic solution/.test(text)) {
         const concentrationPattern=String.raw`(\d+(?:\.\d+)?(?:e[+-]?\d+)?)`;
         const hydrogenMatch=question.match(new RegExp(String.raw`(?:\[H\s*\+\s*\]|H\+|hydrogen(?:\s+ion)?\s+concentration)\s*(?:=|is|of)?\s*${concentrationPattern}`,"i"));
         const hydroxideMatch=question.match(new RegExp(String.raw`(?:\[OH\s*[-−]\s*\]|OH[-−]|hydroxide\s+concentration)\s*(?:=|is|of)?\s*${concentrationPattern}`,"i"));
-        const phMatch=question.match(new RegExp(String.raw`\bpH\s*(?:=|is|of|:)?\s*${concentrationPattern}`,"i"));
-        const pohMatch=question.match(new RegExp(String.raw`\bpOH\s*(?:=|is|of|:)?\s*${concentrationPattern}`,"i"));
+        const phValuePattern=symbol=>new RegExp(String.raw`\b${symbol}\s*(?:=|is|of|:)?\s*${concentrationPattern}(?![\d.])(?!\s*(?:[mM]\b|mM\b|mol\b|mol\s*\/\s*L\b|g\b|mL\b|L\b|atm\b))`,"i");
+        const phMatch=question.match(phValuePattern("pH"));
+        const pohMatch=question.match(phValuePattern("pOH"));
         let ph;
         let poh;
         let hydrogen;
@@ -12859,6 +13914,10 @@
           }
           hydrogen=Math.pow(10,-ph);
           hydroxide=Math.pow(10,-poh);
+        }
+        if(!Number.isFinite(ph)||!Number.isFinite(poh)) {
+          const solutionPhAnswer=chemaSolveStrongAcidBasePh(question,text);
+          if(solutionPhAnswer)return solutionPhAnswer;
         }
         if(Number.isFinite(ph)&&Number.isFinite(poh)) {
           const classification=ph<7?"acidic":ph>7?"basic":"neutral";
@@ -12929,6 +13988,13 @@
         .map(match=>({formula:match[0],index:match.index,counts:parseTutorFormula(match[0])}))
         .filter(match=>match.counts&&(/[0-9()[\]·.]/.test(match.formula)||/\b(?:of|for|formula|compound|molecule|mol(?:e)?)\s*$/i.test(formulaText.slice(0,match.index))));
       const formulaMass=formula=>[...formula.keys()].reduce((sum,symbol)=>sum+elementBySymbol.get(symbol).mass*formula.get(symbol),0);
+      const namedCompound=findChemaNamedCompound(text);
+      const namedCompoundCounts=namedCompound?parseTutorFormula(namedCompound.formula):null;
+      const resolvedCompound=formulaCandidates.find(match=>/[0-9()[\]·.]/.test(match.formula))||formulaCandidates.at(-1)||(namedCompound&&namedCompoundCounts?{formula:namedCompound.formula,counts:namedCompoundCounts,named:true}:null);
+      const empiricalFormulaAnswer=chemaSolveEmpiricalFormula(question,text,formulaCandidates);
+      if(empiricalFormulaAnswer)return empiricalFormulaAnswer;
+      const oxidationAnswer=chemaSolveOxidation(question,text,formulaText,formulaCandidates);
+      if(oxidationAnswer)return oxidationAnswer;
       if(isChemaMolarityQuestion(question)) {
         const volumeMatch=question.match(/(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(mL|L)\b/i);
         const amountMatch=question.match(/(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(mol|moles?|g|grams?)\b/i);
@@ -12962,9 +14028,11 @@
         return `Percent composition of ${chosen.formula}\n${breakdown.join("\n")}\nTotal molar mass: ${formatMass(totalMass)} g/mol.\nEach percentage is an element’s mass contribution divided by the total molar mass, multiplied by 100.`;
       }
       const asksMolarMass=/molar mass|formula mass|mass of (?:the )?(?:compound|molecule|formula)|grams? per mole/.test(text)||
-        (/\bmol(?:e|es)?\b/.test(text)&&/\b(?:grams?|mass|convert)\b/.test(text));
-      if(asksMolarMass&&formulaCandidates.length) {
-        const chosen=formulaCandidates.find(match=>/[0-9()]/.test(match.formula))||formulaCandidates.at(-1);
+        (/\bmol(?:e|es)?\b/.test(text)&&/\b(?:grams?|mass|convert)\b/.test(text)&&!/\b(?:produced|formed|yields?|react(?:s|ed|ing)?|burn|combust)\b/.test(text))||
+        (/\bmol(?:e|es)?\b/.test(text)&&/\bhow many\b/.test(text)&&/\d+(?:\.\d+)?\s*g\b/.test(text)&&!/\b(?:produced|formed|yields?|react(?:s|ed|ing)?|burn|combust)\b/.test(text));
+      if(asksMolarMass&&resolvedCompound) {
+        const chosen=resolvedCompound;
+        const displayFormula=chosen.named&&namedCompound?`${namedCompound.name.toLowerCase()} (${chosen.formula})`:chosen.formula;
         const totalMass=formulaMass(chosen.counts);
         const breakdown=[...chosen.counts].map(([symbol,count])=>{
           const item=elements.find(candidate=>candidate.symbol===symbol);
@@ -12973,10 +14041,10 @@
         const moleMatch=question.match(/(\d+(?:\.\d+)?)\s*mol\b/i);
         const gramMatch=question.match(/(\d+(?:\.\d+)?)\s*g\b/i);
         if(moleMatch&&/\bgrams?\b|\bmass\b/.test(text))
-          return `Molar mass of ${chosen.formula}: ${formatMass(totalMass)} g/mol\n${breakdown.join("\n")}\nTotal: ${formatMass(totalMass)} g/mol\n\nFor ${moleMatch[1]} mol: mass = n × M = ${moleMatch[1]} × ${formatMass(totalMass)} = ${formatMass(Number(moleMatch[1])*totalMass)} g.`;
-        if(gramMatch&&/convert|how many|number of/.test(text)&&/\bmol(?:es)?\b/.test(text))
-          return `Molar mass of ${chosen.formula}: ${formatMass(totalMass)} g/mol\n${breakdown.join("\n")}\n\nMoles = mass ÷ molar mass = ${gramMatch[1]} g ÷ ${formatMass(totalMass)} g/mol = ${formatMass(Number(gramMatch[1])/totalMass)} mol.`;
-        return `Molar mass of ${chosen.formula}: ${formatMass(totalMass)} g/mol\n${breakdown.join("\n")}\nTotal: ${formatMass(totalMass)} g/mol.\n\nMethod: multiply each element’s atomic mass by its subscript, then add. Parentheses multiply every atom inside by the outside subscript.`;
+          return `Molar mass of ${displayFormula}: ${formatMass(totalMass)} g/mol\n${breakdown.join("\n")}\nTotal: ${formatMass(totalMass)} g/mol\n\nFor ${moleMatch[1]} mol: mass = n × M = ${moleMatch[1]} × ${formatMass(totalMass)} = ${formatMass(Number(moleMatch[1])*totalMass)} g.`;
+        if(gramMatch&&/convert|how many|number of/.test(text)&&/\bmol(?:e|es)?\b/.test(text))
+          return `Molar mass of ${displayFormula}: ${formatMass(totalMass)} g/mol\n${breakdown.join("\n")}\n\nMoles = mass ÷ molar mass = ${gramMatch[1]} g ÷ ${formatMass(totalMass)} g/mol = ${formatMass(Number(gramMatch[1])/totalMass)} mol.`;
+        return `Molar mass of ${displayFormula}: ${formatMass(totalMass)} g/mol\n${breakdown.join("\n")}\nTotal: ${formatMass(totalMass)} g/mol.\n\nMethod: multiply each element’s atomic mass by its subscript, then add. Parentheses multiply every atom inside by the outside subscript.`;
       }
       if(asksMolarMass)
         return "To convert grams to moles, use n = mass ÷ molar mass. First find the substance’s formula and molar mass in g/mol, then divide the sample mass by that value. Send the mass and chemical formula and I can calculate it.";

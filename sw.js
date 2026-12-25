@@ -10,7 +10,7 @@
    ============================================================ */
 const CACHE_PREFIX = "chemicafe-";
 // Bump this version (v30 -> v31) after you change cached files.
-const PRECACHE_NAME = `${CACHE_PREFIX}precache-v52`;
+const PRECACHE_NAME = `${CACHE_PREFIX}precache-v61`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
 // Files saved for offline use. Add new static files here.
 const PRECACHE_URLS = [
@@ -19,6 +19,7 @@ const PRECACHE_URLS = [
   "./chemicafe.css",
   "./chemicafe-app.js",
   "./chemicafe-3d.js",
+  "./chemicafe-seasonal.js",
   "./learning-mini-lessons.js",
   "./logo.png",
   "./icon-192.png",

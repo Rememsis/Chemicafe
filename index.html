@@ -8,6 +8,7 @@
     - Home page look: search for "HOME LANDING PAGE — EDIT STYLES HERE" in chemicafe.css.
     - Text on each tool page: search for "TOOL PAGES — EDIT CONTENT HERE".
     - Update log: search for "UPDATE LOG: add new release cards".
+    - Seasonal effects and dates: search for "SEASONAL EFFECTS" in chemicafe-seasonal.js.
     - Visible text and help text inside each <main> block.
     DO NOT EDIT UNLESS YOU MEAN TO:
     - id, class, name, data-i18n, and aria-* attributes. CSS and JavaScript use them.
@@ -122,7 +123,10 @@
         </div>
       </div>
       <div class="home-art" aria-hidden="true">
+        <span class="home-art-glow"></span>
         <span class="home-art-ring"></span>
+        <span class="home-art-orbit home-art-orbit-one"><i></i></span>
+        <span class="home-art-orbit home-art-orbit-two"><i></i></span>
         <span class="home-art-logo"><img src="./logo.png" alt=""></span>
         <span class="home-art-chip home-art-chip-h">H</span>
         <span class="home-art-chip home-art-chip-o">O</span>
@@ -339,27 +343,26 @@
       <span class="nav-section-label" aria-hidden="true">Explore</span>
       <button class="page-tab" id="periodicTab" type="button" role="tab" aria-label="Periodic table" data-icon="▦" aria-selected="true" aria-controls="periodicPage"><span class="page-tab-label">Periodic table<span class="update-badge">Updated!</span></span></button>
       <button class="page-tab" id="bohrTab" type="button" role="tab" aria-label="Bohr model" data-icon="◎" aria-selected="false" aria-controls="bohrPage" tabindex="-1"><span class="page-tab-label">Bohr model<span class="update-badge">Updated!</span></span></button>
-      <button class="page-tab" id="lewisTab" type="button" role="tab" aria-label="Lewis diagrams" data-icon="∴" aria-selected="false" aria-controls="lewisPage" tabindex="-1"><span class="page-tab-label">Lewis diagrams</span></button>
-      <button class="page-tab" id="moleculeTab" type="button" role="tab" aria-label="Molecular shapes" data-icon="◇" aria-selected="false" aria-controls="moleculePage" tabindex="-1"><span class="page-tab-label">Molecular shapes</span></button>
-      <button class="page-tab" id="builderTab" type="button" role="tab" aria-label="Build an AXE molecule" data-icon="⌬" aria-selected="false" aria-controls="builderPage" tabindex="-1"><span class="page-tab-label">Build an AXE molecule</span></button>
-      <button class="page-tab" id="thermoTab" type="button" role="tab" aria-label="Thermochemistry" data-icon="↗" aria-selected="false" aria-controls="thermoPage" tabindex="-1"><span class="page-tab-label">Thermochemistry</span></button>
-      <button class="page-tab" id="labTab" type="button" role="tab" aria-label="Science lab" data-icon="⚗" aria-selected="false" aria-controls="labPage" tabindex="-1"><span class="page-tab-label">Science lab</span></button>
-      <button class="page-tab" id="bondsTab" type="button" role="tab" aria-label="Types of bonds" data-icon="∞" aria-selected="false" aria-controls="bondsPage" tabindex="-1"><span class="page-tab-label">Types of bonds</span></button>
-      <button class="page-tab" id="propertiesTab" type="button" role="tab" aria-label="Properties" data-icon="◈" aria-selected="false" aria-controls="propertiesPage" tabindex="-1"><span class="page-tab-label">Properties</span></button>
-      <button class="page-tab" id="reactionsTab" type="button" role="tab" aria-label="Chemical reactions" data-icon="⇌" aria-selected="false" aria-controls="reactionsPage" tabindex="-1"><span class="page-tab-label">Chemical reactions</span></button>
-      <button class="page-tab" id="stoichiometryTab" type="button" role="tab" aria-label="Stoichiometry" data-icon="⚖" aria-selected="false" aria-controls="stoichiometryPage" tabindex="-1"><span class="page-tab-label">Stoichiometry</span></button>
-      <button class="page-tab" id="statesMatterTab" type="button" role="tab" aria-label="States of Matter" data-icon="◌" aria-selected="false" aria-controls="statesMatterPage" tabindex="-1"><span class="page-tab-label">States of Matter</span></button>
+      <button class="page-tab" id="lewisTab" type="button" role="tab" aria-label="Lewis diagrams" data-icon="∴" aria-selected="false" aria-controls="lewisPage" tabindex="-1"><span class="page-tab-label">Lewis diagrams<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="moleculeTab" type="button" role="tab" aria-label="Molecular shapes" data-icon="◇" aria-selected="false" aria-controls="moleculePage" tabindex="-1"><span class="page-tab-label">Molecular shapes<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="thermoTab" type="button" role="tab" aria-label="Thermochemistry" data-icon="↗" aria-selected="false" aria-controls="thermoPage" tabindex="-1"><span class="page-tab-label">Thermochemistry<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="labTab" type="button" role="tab" aria-label="Science lab" data-icon="⚗" aria-selected="false" aria-controls="labPage" tabindex="-1"><span class="page-tab-label">Science lab<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="bondsTab" type="button" role="tab" aria-label="Types of bonds" data-icon="∞" aria-selected="false" aria-controls="bondsPage" tabindex="-1"><span class="page-tab-label">Types of bonds<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="propertiesTab" type="button" role="tab" aria-label="Properties" data-icon="◈" aria-selected="false" aria-controls="propertiesPage" tabindex="-1"><span class="page-tab-label">Properties<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="reactionsTab" type="button" role="tab" aria-label="Chemical reactions" data-icon="⇌" aria-selected="false" aria-controls="reactionsPage" tabindex="-1"><span class="page-tab-label">Chemical reactions<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="stoichiometryTab" type="button" role="tab" aria-label="Stoichiometry" data-icon="⚖" aria-selected="false" aria-controls="stoichiometryPage" tabindex="-1"><span class="page-tab-label">Stoichiometry<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="statesMatterTab" type="button" role="tab" aria-label="States of Matter" data-icon="◌" aria-selected="false" aria-controls="statesMatterPage" tabindex="-1"><span class="page-tab-label">States of Matter<span class="update-badge">Updated!</span></span></button>
       <button class="page-tab" id="ionsTab" type="button" role="tab" aria-label="Ions" data-icon="⊕" aria-selected="false" aria-controls="ionsPage" tabindex="-1"><span class="page-tab-label">Ions<span class="update-badge">Updated!</span></span></button>
-      <button class="page-tab" id="acidsBasesTab" type="button" role="tab" aria-label="Acids, bases &amp; pH" data-icon="pH" aria-selected="false" aria-controls="acidsBasesPage" tabindex="-1"><span class="page-tab-label">Acids, bases &amp; pH</span></button>
-      <button class="page-tab" id="solutionsTab" type="button" role="tab" aria-label="Solutions &amp; solubility" data-icon="∿" aria-selected="false" aria-controls="solutionsPage" tabindex="-1"><span class="page-tab-label">Solutions &amp; solubility</span></button>
+      <button class="page-tab" id="acidsBasesTab" type="button" role="tab" aria-label="Acids, bases &amp; pH" data-icon="pH" aria-selected="false" aria-controls="acidsBasesPage" tabindex="-1"><span class="page-tab-label">Acids, bases &amp; pH<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="solutionsTab" type="button" role="tab" aria-label="Solutions &amp; solubility" data-icon="∿" aria-selected="false" aria-controls="solutionsPage" tabindex="-1"><span class="page-tab-label">Solutions &amp; solubility<span class="update-badge">Updated!</span></span></button>
     </div>
     <div class="nav-section" id="studyNavSection" role="presentation">
       <span class="nav-section-label" aria-hidden="true">Study</span>
       <button class="page-tab" id="virtualLabTab" type="button" role="tab" aria-label="Virtual lab" data-icon="⚗" aria-selected="false" aria-controls="virtualLabPage" tabindex="-1"><span class="page-tab-label">Virtual lab<span class="update-badge">Beta 4</span></span></button>
       <button class="page-tab" id="studyLessonsTab" type="button" role="tab" aria-label="Lessons" data-icon="📖" aria-selected="false" aria-controls="studyLessonsPage" tabindex="-1"><span class="page-tab-label">Lessons</span></button>
       <button class="page-tab" id="flashcardsTab" type="button" role="tab" aria-label="Flashcards" data-icon="▤" aria-selected="false" aria-controls="flashcardsPage" tabindex="-1"><span class="page-tab-label">Flashcards</span></button>
-      <button class="page-tab" id="learningTab" type="button" role="tab" aria-label="Learning path" data-icon="➤" aria-selected="false" aria-controls="learningPage" tabindex="-1"><span class="page-tab-label">Learning path<span class="update-badge">Updated!</span></span></button>
-      <button class="page-tab" id="lessonsTab" type="button" role="tab" aria-label="Practice Quizzes" data-icon="✓" aria-selected="false" aria-controls="lessonsPage" tabindex="-1"><span class="page-tab-label">Practice Quizzes<span class="update-badge">Updated!</span></span></button>
+      <button class="page-tab" id="learningTab" type="button" role="tab" aria-label="Learning path" data-icon="➤" aria-selected="false" aria-controls="learningPage" tabindex="-1"><span class="page-tab-label">Learning path</span></button>
+      <button class="page-tab" id="lessonsTab" type="button" role="tab" aria-label="Practice Quizzes" data-icon="✓" aria-selected="false" aria-controls="lessonsPage" tabindex="-1"><span class="page-tab-label">Practice Quizzes</span></button>
       <button class="page-tab" id="chemaiTab" type="button" role="tab" data-icon="✳" aria-selected="false" aria-controls="chemaiPage" tabindex="-1"><span class="page-tab-label">Chema<span class="update-badge">Beta 7</span></span></button>
     </div>
     <div class="nav-section" id="moreNavSection" role="presentation">
@@ -521,6 +524,40 @@
             </div>
           </section>
     </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Period</dt><dd>A horizontal row of the periodic table. Elements in the same period have the same number of occupied electron shells.</dd></div><div><dt>Group</dt><dd>A vertical column of the periodic table. Main-group elements in the same group have the same number of valence electrons.</dd></div><div><dt>Atomic radius</dt><dd>A measure of how large an atom is. It usually increases down a group and decreases across a period.</dd></div><div><dt>Ionization energy</dt><dd>The energy needed to remove one electron from a gaseous atom. It usually increases across a period and decreases down a group.</dd></div><div><dt>Electronegativity</dt><dd>The tendency of an atom to attract shared electrons in a bond. It usually increases toward the upper right of the table.</dd></div><div><dt>Metalloid</dt><dd>An element with properties between metals and nonmetals, such as silicon, boron, or arsenic.</dd></div><div><dt>Alkali metal</dt><dd>A Group 1 element, such as sodium, that is soft and reactive and usually forms a +1 ion.</dd></div><div><dt>Noble gas</dt><dd>A Group 18 element with a full valence shell and very low chemical reactivity.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Elements are ordered by increasing atomic number, not by atomic mass.</li><li>Atomic number equals the number of protons. A neutral atom has the same number of electrons as protons.</li><li>Moving down a group, atomic radius increases and first ionization energy decreases.</li><li>Moving left to right across a period, atomic radius decreases while ionization energy and electronegativity increase.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Sodium is in Group 1, Period 3. It has 11 protons, 11 electrons, and 1 valence electron, so it forms Na⁺. Chlorine is in Group 17, Period 3 with 7 valence electrons and forms Cl⁻.</p>
+        <p class="study-tip"><strong>Study tip:</strong> The staircase line separates metals on the left from nonmetals on the right. Elements that touch the line are metalloids.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Reading rows and columns</span>
+          <h3>Periods and groups</h3>
+          <p>A period is a row, so moving right adds protons to the same outer shell. A group is a column, so elements below each other share valence-electron patterns. Use both to predict how an element behaves.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Periodic trends</span>
+          <h3>Size, energy, and attraction</h3>
+          <p>Across a period, growing nuclear charge pulls the same outer shell closer, so atoms get smaller and hold electrons more tightly. Down a group, extra occupied shells push outer electrons farther away, so atoms get larger and lose electrons more easily.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Element families</span>
+          <h3>Groups with shared behavior</h3>
+          <p>Group 1 alkali metals are soft, reactive, and form +1 ions. Group 2 alkaline earth metals form +2 ions. Group 17 halogens gain one electron to form −1 ions, and Group 18 noble gases are stable with full valence shells.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Metals, nonmetals, and metalloids</span>
+          <h3>Three broad groups</h3>
+          <p>Metals conduct heat and electricity, are shiny, and are malleable. Nonmetals are poor conductors and often form covalent bonds. Metalloids sit along the staircase border and have properties in between.</p>
+        </article>
+      </div>
+    </section>
 </main>
 
   <main id="bohrPage" role="tabpanel" aria-labelledby="bohrTab" hidden>
@@ -570,6 +607,40 @@
               <p class="electron-shorthand-output" id="electronShorthandOutput"></p>
               <div class="orbital-box-grid" id="orbitalBoxGrid" aria-label="Orbital box diagram"></div>
             </article>
+    </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Electron shell</dt><dd>A main energy level around the nucleus in the Bohr model. The first shell holds up to 2 electrons and the second holds up to 8.</dd></div><div><dt>Valence electron</dt><dd>An electron in the outermost occupied shell. Valence electrons take part in bonding.</dd></div><div><dt>Ground state</dt><dd>The lowest-energy arrangement of the electrons in an atom.</dd></div><div><dt>Excited state</dt><dd>An arrangement in which an electron is in a higher energy level than in the ground state.</dd></div><div><dt>Photon</dt><dd>A packet of light energy released or absorbed when an electron changes energy level.</dd></div><div><dt>Orbital</dt><dd>A region of space where an electron is likely to be found. Each orbital holds at most 2 electrons.</dd></div><div><dt>Electron configuration</dt><dd>A shorthand that lists occupied orbitals and their electron counts, such as 1s² 2s² 2p⁶.</dd></div><div><dt>Noble-gas notation</dt><dd>A configuration that begins with a noble gas in brackets, such as [Ne] 3s¹ for sodium.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>A neutral atom has one electron for each proton.</li><li>For the first 20 elements, shell filling often looks like 2, 8, 8.</li><li>The third shell can hold up to 18 electrons; 4s fills before 3d.</li><li>When an atom forms an ion, electrons are gained or lost; the number of protons stays the same.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Oxygen has 8 electrons. Its shells hold 2 and 6 electrons, and its electron configuration is 1s² 2s² 2p⁴.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Start with the total electron count from the atomic number, then fill lower-energy orbitals first.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Shell capacity</span>
+          <h3>How many electrons fit</h3>
+          <p>The first shell holds at most 2 electrons, the second at most 8, and the third up to 18. In the Bohr picture, electrons fill the lowest available shell first.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Electron configurations</span>
+          <h3>s, p, d, and f orbitals</h3>
+          <p>Configurations show subshells in detail. Fill in order 1s, 2s, 2p, 3s, 3p, 4s, 3d; each orbital holds 2 electrons. Orbitals of equal energy half-fill before they pair.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Ions and shells</span>
+          <h3>Electrons in or out</h3>
+          <p>Atoms gain or lose electrons to reach a stable outer shell. A sodium atom loses one electron to form Na⁺ with shells 2, 8; a chlorine atom gains one electron to form Cl⁻.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Light and spectra</span>
+          <h3>Excited electrons give off photons</h3>
+          <p>An electron that absorbs energy jumps to a higher level. When it falls back, it emits a photon with a specific energy, which appears as a bright line in an emission spectrum.</p>
+        </article>
+      </div>
     </section>
 </main>
 
@@ -645,7 +716,41 @@
       </article>
       <p class="charged-lewis-note" id="chargedLewisResonanceNote" aria-live="polite"></p>
     </section>
-  </main>
+      <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Lewis symbol</dt><dd>An element symbol surrounded by dots for its valence electrons.</dd></div><div><dt>Bonding pair</dt><dd>Two electrons shared between atoms; one shared pair is drawn as a line.</dd></div><div><dt>Lone pair</dt><dd>Two valence electrons that belong to one atom and are not shared in a bond.</dd></div><div><dt>Octet rule</dt><dd>The tendency of many main-group atoms to reach eight electrons around them.</dd></div><div><dt>Formal charge</dt><dd>A bookkeeping charge for an atom in a Lewis structure: valence electrons minus dots and bonds.</dd></div><div><dt>Resonance</dt><dd>Two or more valid structures that differ only in where electrons are placed, such as in ozone.</dd></div><div><dt>Expanded octet</dt><dd>When an atom from Period 3 or later has more than eight electrons around it, as sulfur does in SF₆.</dd></div><div><dt>Electron domain</dt><dd>A bond or lone pair around a central atom. Each domain counts once for shape prediction.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Total valence electrons = sum of valence electrons from each atom, minus the charge for a cation, plus the charge for an anion.</li><li>Hydrogen needs 2 electrons; most main-group atoms need 8.</li><li>After drawing single bonds, place remaining electrons as lone pairs on outer atoms, then form multiple bonds if the center lacks an octet.</li><li>Prefer the structure with formal charges closest to zero, and place any negative formal charge on the more electronegative atom.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> CO₂ has 4 + 2 × 6 = 16 valence electrons. The structure O=C=O uses two double bonds (8 electrons) and two lone pairs on each oxygen (8 electrons).</p>
+        <p class="study-tip"><strong>Study tip:</strong> Count all valence electrons before you draw. At the end, check that dots plus bond electrons equal that total.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Counting valence electrons</span>
+          <h3>Start with the right total</h3>
+          <p>Use the group number for main-group atoms. Add one electron for each negative charge and subtract one for each positive charge.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Bonds and lone pairs</span>
+          <h3>Place every electron</h3>
+          <p>Draw single bonds between atoms first, then add lone pairs starting with the outer atoms. If the central atom is short of an octet, move lone pairs into double or triple bonds.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Formal charge</span>
+          <h3>Choose the best structure</h3>
+          <p>Formal charge = valence electrons − (dots + bond lines). Structures with small formal charges are usually better; the most electronegative atom should carry a negative formal charge.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Resonance and exceptions</span>
+          <h3>When one drawing is not enough</h3>
+          <p>Ozone and carbonate have resonance structures. Some molecules break the octet rule: BF₃ has only six electrons on boron, NO has an odd electron, and SF₆ has an expanded octet.</p>
+        </article>
+      </div>
+    </section>
+</main>
 
   <main id="moleculePage" role="tabpanel" aria-labelledby="moleculeTab" hidden>
     <section class="intro molecule-intro">
@@ -721,6 +826,18 @@
       </article>
     </section>
 
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Electron domain</dt><dd>A bond or lone pair around a central atom. A single, double, or triple bond counts as one domain.</dd></div><div><dt>Electron geometry</dt><dd>The arrangement of all electron domains around a central atom, including lone pairs.</dd></div><div><dt>Molecular shape</dt><dd>The shape described by atom positions only, such as bent, trigonal pyramidal, or tetrahedral.</dd></div><div><dt>Bond angle</dt><dd>The angle between two bonds that meet at the same atom.</dd></div><div><dt>AXE notation</dt><dd>A labels the central atom, X counts bonded atoms, and E counts lone pairs on the center.</dd></div><div><dt>Lone pair</dt><dd>A pair of electrons on the central atom that repels more strongly than a bonded pair.</dd></div><div><dt>Net dipole</dt><dd>The vector sum of all bond dipoles in a molecule. A zero net dipole means the molecule is nonpolar.</dd></div><div><dt>Intermolecular force</dt><dd>An attraction between separate molecules, such as London dispersion, dipole–dipole, or hydrogen bonding.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Count every bond as one domain and every lone pair as one domain.</li><li>Electron geometry counts all domains; molecular shape counts only atoms.</li><li>Lone pairs repel more strongly than bonding pairs and compress bond angles.</li><li>A molecule is polar only when polar bond dipoles do not cancel by symmetry.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Water is AX₂E₂. It has four domains: tetrahedral electron geometry, a bent molecular shape, a bond angle of about 104.5°, and a polar net dipole.</p>
+        <p class="study-tip"><strong>Study tip:</strong> In AXE notation, A is the center, X counts bonded atoms, and E counts lone pairs. Four domains with two lone pairs give a bent shape.</p>
+      </div>
+    </section>
     <section class="lesson-grid" aria-label="Molecular shape guide">
       <article class="lesson-card">
         <span class="lesson-index">01 · AXE notation</span>
@@ -746,22 +863,41 @@
           <li><b>Hydrogen bonding:</b> especially strong when H is bonded to N, O, or F and interacts with a lone pair.</li>
         </ul>
       </article>
+      <article class="lesson-card">
+        <span class="lesson-index">05 · AXE patterns</span>
+        <h3>Match domains to shapes</h3>
+        <p>Two domains are linear; three are trigonal planar; four are tetrahedral; five are trigonal bipyramidal; six are octahedral. Remove lone pairs from the name to find the molecular shape, such as bent, trigonal pyramidal, seesaw, T-shaped, or square planar.</p>
+      </article>
+      <article class="lesson-card">
+        <span class="lesson-index">06 · Lone pairs and angles</span>
+        <h3>Why angles shrink</h3>
+        <p>Lone pairs occupy more space than bonding pairs. Methane has 109.5° angles, ammonia is about 107°, and water is about 104.5° as lone pairs compress the angles.</p>
+      </article>
+      <article class="lesson-card">
+        <span class="lesson-index">07 · Polarity by symmetry</span>
+        <h3>When dipoles cancel</h3>
+        <p>CO₂ has two polar C=O bonds, but the linear shape makes them cancel, so the molecule is nonpolar. The bent shape of water prevents cancellation, so water has a net dipole.</p>
+      </article>
+      <article class="lesson-card">
+        <span class="lesson-index">08 · Build and compare</span>
+        <h3>Use the AXE builder</h3>
+        <p>Choose X (bonded atoms) and E (lone pairs) with six domains or fewer. Compare the live model, Lewis sketch, and VSEPR diagram with the real molecules above to see how each AXE pattern matches a shape.</p>
+      </article>
     </section>
     <p class="molecule-footnote">These are classroom models. Partial charges, dipole magnitudes, bond angles, and 2D projections are qualitative or rounded; actual electron density and molecular behavior are quantum-mechanical. VSEPR is a useful shape predictor, not a complete theory of bonding.</p>
-  </main>
 
-  <main id="builderPage" role="tabpanel" aria-labelledby="builderTab" hidden>
-    <section class="intro builder-intro">
+    <section class="molecule-builder-section" id="axeBuilder" aria-labelledby="axeBuilderTitle">
+      <div class="intro builder-intro">
       <div>
         <p class="eyebrow">Your domains, your arrangement</p>
-        <h1>Build an <em>AXE molecule.</em></h1>
+        <h2 id="axeBuilderTitle">Build an <em>AXE molecule.</em></h2>
         <p class="intro-copy">Set the bonded atoms (X) and lone pairs (E) around a generic central atom (A) to explore its VSEPR shape.</p>
       </div>
       <div class="intro-aside" aria-label="Builder limits">
         <div class="stat"><strong>2–6</strong><span>electron domains</span></div>
         <div class="stat"><strong>Live</strong><span>shape updates</span></div>
       </div>
-    </section>
+      </div>
 
     <section class="builder-presets molecule-card" aria-label="Common AXE arrangements">
       <div class="builder-presets-head">
@@ -891,7 +1027,9 @@
       </article>
     </section>
     <p class="molecule-footnote">A is a generic central atom, X represents bonded atoms, and E represents lone pairs. This visualizes VSEPR arrangements rather than a specific chemical formula.</p>
+    </section>
   </main>
+
 
   <main id="thermoPage" role="tabpanel" aria-labelledby="thermoTab" hidden>
     <section class="intro thermo-intro">
@@ -999,6 +1137,18 @@
       </article>
     </section>
 
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>System</dt><dd>The reaction or process being studied. Everything else is the surroundings.</dd></div><div><dt>Surroundings</dt><dd>Everything outside the system that can exchange energy with it.</dd></div><div><dt>Enthalpy (H)</dt><dd>A state function that tracks heat change at constant pressure; ΔH is the enthalpy change.</dd></div><div><dt>Exothermic</dt><dd>A process that releases heat to the surroundings and has a negative ΔH.</dd></div><div><dt>Endothermic</dt><dd>A process that absorbs heat from the surroundings and has a positive ΔH.</dd></div><div><dt>Specific heat capacity</dt><dd>The heat needed to raise the temperature of 1 g of a substance by 1 °C.</dd></div><div><dt>Standard enthalpy of formation</dt><dd>The enthalpy change when 1 mol of a compound forms from elements in their standard states.</dd></div><div><dt>Gibbs free energy (ΔG)</dt><dd>A quantity that predicts thermodynamic favorability: ΔG = ΔH − TΔS.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Use q = mcΔT with ΔT = T_final − T_initial. Positive q means the system absorbs heat.</li><li>At constant pressure, q equals ΔH. Exothermic reactions have negative ΔH.</li><li>Reversing a reaction changes the sign of ΔH; multiplying an equation multiplies ΔH by the same factor.</li><li>ΔG = ΔH − TΔS. Negative ΔG favors the forward process at that temperature. It does not predict speed.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Heating 50.0 g of water by 10.0 °C needs q = 50.0 g × 4.184 J/(g·°C) × 10.0 °C = 2092 J, or about 2.09 kJ.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Convert ΔS to kJ/(mol·K) before subtracting TΔS from ΔH in kJ/mol.</p>
+      </div>
+    </section>
     <section class="thermo-lesson-grid" aria-label="Thermochemistry concepts">
       <article class="thermo-lesson">
         <span class="thermo-lesson-index">01 · System & surroundings</span>
@@ -1020,6 +1170,10 @@
         <h3>Energy and dispersal both matter</h3>
         <p>At fixed temperature and pressure, ΔG &lt; 0 favors the forward direction, ΔG &gt; 0 favors the reverse, and ΔG = 0 indicates equilibrium. Spontaneous does not mean fast.</p>
       </article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">05 · Calorimetry</span><h3>Measure heat with temperature</h3><p>In a coffee-cup calorimeter, q = mcΔT gives the heat absorbed by the solution. The reaction has the opposite heat sign, because energy is conserved.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">06 · Thermochemical equations</span><h3>Enthalpy scales with the equation</h3><p>ΔH belongs to the equation as written. Double the coefficients and ΔH doubles; reverse the equation and the sign flips. Physical states matter because melting or vaporizing also changes enthalpy.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">07 · Bond energies</span><h3>Estimate reaction enthalpy</h3><p>Breaking bonds absorbs energy and forming bonds releases energy. Estimate ΔH as bonds broken minus bonds formed; it is a rough average, not an exact value for one reaction.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">08 · Hess’s law</span><h3>Add reactions and their enthalpies</h3><p>Enthalpy is a state function. Sum formation enthalpies of products and subtract those of reactants (elements in standard states are zero) to get ΔH° for the reaction.</p></article>
     </section>
     <p class="molecule-footnote">Calculator results use the values and ideal assumptions shown. Calorimetry neglects heat absorbed by the cup; standard formation enthalpies require consistent states and a correctly balanced equation. ΔG predicts thermodynamic favorability, not kinetics.</p>
   </main>
@@ -1150,6 +1304,40 @@
         <article class="lab-material-card" data-equipment="tweezers" data-category="handling" data-search="tweezers forceps small objects" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="equipmentDialog"><div class="lab-material-top"><h3>Tweezers</h3><span class="lab-material-category">Handling</span></div><p>Pick up small objects when the procedure directs. They are not a substitute for the specified chemical-resistant tool or protective equipment.</p></article>
         <article class="lab-material-card" data-equipment="watch-glass" data-category="glassware" data-search="watch glass cover evaporate weigh" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="equipmentDialog"><div class="lab-material-top"><h3>Watch glass</h3><span class="lab-material-category">Glassware</span></div><p>Covers a beaker or holds a small sample. It is not a sealed lid; use it for heating only if the procedure allows.</p></article>
         <article class="lab-material-card" data-equipment="wire-mesh" data-category="handling" data-search="wire mesh gauze ring clamp spread heat" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="equipmentDialog"><div class="lab-material-top"><h3>Wire mesh</h3><span class="lab-material-category">Handling</span></div><p>Supports compatible labware on a ring and spreads heat. Use only in the demonstrated setup and treat it as hot after heating.</p></article>
+      </div>
+    </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>PPE</dt><dd>Personal protective equipment, such as goggles, a lab coat or apron, and gloves when required.</dd></div><div><dt>Safety Data Sheet (SDS)</dt><dd>A document that lists a chemical’s hazards, safe handling, and emergency steps.</dd></div><div><dt>Hazard pictogram</dt><dd>A warning symbol on a label that shows a specific danger, such as corrosive or flammable.</dd></div><div><dt>Corrosive</dt><dd>A substance that damages skin, eyes, or metal on contact.</dd></div><div><dt>Flammable</dt><dd>A substance that catches fire easily near a heat or spark source.</dd></div><div><dt>Wafting</dt><dd>Gently moving vapors toward your nose with your hand to check an odor when allowed.</dd></div><div><dt>Fume hood</dt><dd>A ventilated work area that limits exposure to vapors when the procedure directs you to use it.</dd></div><div><dt>Waste stream</dt><dd>The assigned disposal route for a specific type of lab waste.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Read the procedure and labels before you start, and follow your instructor’s directions.</li><li>Never taste a chemical or smell it directly; waft only when instructed.</li><li>To dilute an acid, add acid to water, never water to acid.</li><li>Report every spill, injury, or broken item at once. Flush skin or eye exposure for at least 15 minutes at the designated station.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Before heating a liquid, check the procedure, point the test tube away from people, and use tongs or a holder for hot glass.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Know where the eyewash, safety shower, fire extinguisher, and exits are before you handle any chemical.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Read the label</span>
+          <h3>Know what you are using</h3>
+          <p>Check the name, concentration, hazard pictograms, and storage directions before you pour. When in doubt, ask your instructor instead of guessing.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Protect your eyes and skin</span>
+          <h3>Wear the right PPE</h3>
+          <p>Goggles shield eyes from splashes and particles. A lab coat or apron protects clothing and skin, and the required gloves depend on the chemical being handled.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Measure and heat safely</span>
+          <h3>Read glassware and control heat</h3>
+          <p>Read the bottom of the meniscus at eye level for most aqueous solutions. Tare a balance with the empty container. Heat only on approval, never heat a closed container, and treat glassware as hot until it has cooled.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Act in an emergency</span>
+          <h3>Spills, splashes, and broken glass</h3>
+          <p>Tell the instructor immediately. For a chemical splash on skin or in eyes, flush at the safety shower or eyewash for at least 15 minutes. Do not pick up broken glass with your hands.</p>
+        </article>
       </div>
     </section>
     <p class="lab-footnote">Equipment descriptions are general. Verify compatibility, operating instructions, and hazards for your exact experiment with your instructor, procedure, equipment labels, and Safety Data Sheets.</p>
@@ -1307,11 +1495,27 @@
       </div>
     </section>
 
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Chemical bond</dt><dd>An attraction that holds atoms or ions together, explained by the sharing or transfer of electrons.</dd></div><div><dt>Ionic bond</dt><dd>The attraction between oppositely charged ions in a lattice, usually formed when a metal transfers electrons to a nonmetal.</dd></div><div><dt>Covalent bond</dt><dd>A bond formed when atoms share one or more pairs of electrons.</dd></div><div><dt>Metallic bond</dt><dd>The attraction between metal cations and a sea of delocalized valence electrons.</dd></div><div><dt>Electronegativity</dt><dd>A measure of how strongly an atom attracts shared electrons in a bond.</dd></div><div><dt>Polar covalent bond</dt><dd>A covalent bond with unequal sharing of electrons because the atoms have different electronegativities.</dd></div><div><dt>Bond dissociation energy</dt><dd>The energy needed to break 1 mol of a specific bond in gas-phase molecules.</dd></div><div><dt>London dispersion force</dt><dd>A temporary attraction from momentary shifts in electron density; it exists between all particles.</dd></div><div><dt>Hydrogen bond</dt><dd>A strong dipole attraction between H bonded to N, O, or F and a lone pair on another N, O, or F.</dd></div><div><dt>Network covalent solid</dt><dd>A solid held together by a continuous lattice of covalent bonds, such as diamond or quartz.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Ionic compounds usually form from a metal and a nonmetal; covalent compounds usually form from nonmetals; metallic bonds form between metal atoms.</li><li>Bond polarity follows electronegativity difference; molecular polarity also depends on shape.</li><li>Boiling a molecular substance breaks intermolecular attractions, not the covalent bonds inside each molecule.</li><li>Stronger intermolecular forces raise melting and boiling points.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> NaCl is held by strong ionic attractions and melts near 801 °C. CO₂ consists of small molecules held by weak dispersion forces and sublimes near −78.5 °C.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Before you predict a property, ask: which particles are held together, and by what force?</p>
+      </div>
+    </section>
     <section class="thermo-lesson-grid" aria-label="Bonding concepts">
       <article class="thermo-lesson"><span class="thermo-lesson-index">01 · Bond polarity</span><h3>Uneven sharing within a bond</h3><p>A polar covalent bond has an uneven electron distribution. The δ− end is toward the more electronegative atom; δ+ marks the other end.</p></article>
       <article class="thermo-lesson"><span class="thermo-lesson-index">02 · Molecular polarity</span><h3>Whole-molecule shape matters</h3><p>A molecule’s bond dipoles combine as vectors. A molecule can have polar bonds but no net dipole when its geometry is sufficiently symmetric, as in CO₂.</p></article>
       <article class="thermo-lesson"><span class="thermo-lesson-index">03 · Bond strength</span><h3>Breaking bonds takes energy</h3><p>Bond dissociation energies are energy required to break bonds in a specified chemical environment. Forming bonds releases energy; reaction enthalpy reflects the net balance.</p></article>
       <article class="thermo-lesson"><span class="thermo-lesson-index">04 · Intermolecular forces</span><h3>Attractions between particles</h3><p>Dispersion, dipole–dipole interactions, and hydrogen bonding are intermolecular attractions, not the same thing as ionic, covalent, or metallic bonds.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">05 · Compare bond types</span><h3>Ionic, covalent, or metallic?</h3><p>Ionic solids form lattices of ions and conduct only when melted or dissolved. Covalent molecular solids have weak attractions between molecules. Metals conduct because their electrons are mobile.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">06 · Lattice energy</span><h3>Why ionic compounds melt high</h3><p>Lattice energy grows with larger ion charges and smaller ion sizes. MgO has highly charged, small ions and a very high melting point compared with NaCl.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">07 · Network solids</span><h3>Giant covalent structures</h3><p>Diamond, quartz (SiO₂), and silicon carbide form continuous covalent networks. They are very hard and have high melting points because melting requires breaking many covalent bonds.</p></article>
+      <article class="thermo-lesson"><span class="thermo-lesson-index">08 · Bond order</span><h3>Length and strength</h3><p>A triple bond is shorter and stronger than a double bond, which is shorter and stronger than a single bond. Compare C–C, C=C, and C≡C to see the pattern.</p></article>
     </section>
 
     <section aria-labelledby="intermolecularForcesHeading">
@@ -1326,6 +1530,8 @@
         <article class="thermo-lesson"><span class="thermo-lesson-index">04 · Dipole–dipole</span><h3>Permanent dipoles attract</h3><p>Polar molecules attract when the partially positive region of one molecule is near the partially negative region of another. Their relative orientation affects the strength of the attraction.</p></article>
         <article class="thermo-lesson"><span class="thermo-lesson-index">05 · Hydrogen bonding</span><h3>A strong, directional attraction</h3><p>Hydrogen bonding occurs when hydrogen covalently bonded to N, O, or F is attracted to a lone pair on N, O, or F in a neighboring particle. It is an intermolecular attraction, not the covalent bond within the molecule.</p></article>
         <article class="thermo-lesson"><span class="thermo-lesson-index">06 · Comparing strength</span><h3>Size and polarity both matter</h3><p>For similarly sized molecules, a useful introductory order is London dispersion &lt; dipole–dipole &lt; hydrogen bonding. Actual strengths overlap: size, shape, orientation, and polarizability also affect the total attraction.</p></article>
+        <article class="thermo-lesson"><span class="thermo-lesson-index">07 · Ion–dipole forces</span><h3>Ions attract polar molecules</h3><p>When an ionic solid dissolves in water, ions attract the partly charged ends of water molecules. This attraction helps explain why many ionic compounds dissolve in water.</p></article>
+        <article class="thermo-lesson"><span class="thermo-lesson-index">08 · Comparing boiling points</span><h3>Size, polarity, and hydrogen bonds</h3><p>H₂O boils much higher than H₂S because hydrogen bonds are stronger than the forces in H₂S. Larger molecules have more electrons and stronger dispersion forces, so their boiling points are often higher.</p></article>
       </div>
     </section>
 
@@ -2004,6 +2210,12 @@
           <button class="chema-prompt" type="button">Which reactant is limiting in 2H2 + O2 -> 2H2O with 4 mol H2 and 1 mol O2?</button>
           <button class="chema-prompt" type="button">How many valence electrons are in NH4+?</button>
           <button class="chema-prompt" type="button">Why does NO3- have resonance structures?</button>
+          <button class="chema-prompt" type="button">What is the pH of 0.010 M HCl?</button>
+          <button class="chema-prompt" type="button">Dilute 50 mL of 2 M HCl to 200 mL</button>
+          <button class="chema-prompt" type="button">Using PV = nRT, find n when P = 1 atm, V = 2 L, T = 300 K</button>
+          <button class="chema-prompt" type="button">In 2H2 + O2 -&gt; 2H2O, how many grams of H2O form from 4 mol H2?</button>
+          <button class="chema-prompt" type="button">What is the oxidation number of Mn in KMnO4?</button>
+          <button class="chema-prompt" type="button">How many significant figures are in 0.00450?</button>
         </div></article>
         <article class="molecule-card"><h2>About Chema</h2><p id="chemaPrivacy">Chema uses its built-in chemistry guide. Your questions stay in this browser and are not sent to any other service. Don’t include personal or sensitive information.</p></article>
       </aside>
@@ -2017,7 +2229,8 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.6</p><h2>Review Today, Read-Aloud Lessons, and Printable Worksheets<span class="update-badge">LATEST</span><span class="update-badge">NEW FEATURES</span></h2><p>New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.7</p><h2>Seasonal Effects, a Home Page Refresh, and Smarter Chema<span class="update-badge">LATEST</span><span class="update-badge">NEW FEATURES</span></h2><p>New seasonal effects appear automatically on special dates: snow from December 20 to 26, New Year fireworks from December 31 to January 2, an Easter egg hunt with decorated eggs and hidden surprises from 2 days before to 2 days after Easter, a fake April Fools paywall (clearly marked as a joke), summer sunshine and bubbles from June 1 to July 30, pumpkins and bats from October 26 to November 1, and turkeys with fall leaves from November 21 to 28. Everything is built into Chemicafe and works offline. You can turn seasonal effects off in Settings, under Effects and performance. The home page has a fresh look with glass cards, a bento feature grid, orbit art, and a glowing call-to-action panel. Every Explore page now has a Key terms and lessons guide, sidebar tabs show Updated! tags, and Chema solves more problems step by step, including pH, dilution, gas laws, stoichiometry, oxidation numbers, significant figures, half-life, and empirical formulas, with new example prompts.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.6</p><h2>Review Today, Read-Aloud Lessons, and Printable Worksheets<span class="update-badge">NEW FEATURES</span></h2><p>New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.5</p><h2>A New Home Page, Faster Loads, and Fresh Updates<span class="update-badge">MAJOR UPDATE</span></h2><p>New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.4</p><h2>A Home Page<span class="update-badge">MINOR UPDATE</span></h2><p>A official home page that explains the website. Still in the works!</p></article>
       <article class="molecule-card update-entry"><p>Version 3.3</p><h2>AXE Builder, Spectra Zoom, More Lessons, and Percent Yield<span class="update-badge">MAJOR UPDATE</span></h2><p>The Build an AXE molecule page has been rebuilt to match the site's themes, with preset shape diagrams, real molecule examples, a larger live 3D model, and a Surprise me button that picks a random arrangement. Fixed the full spectrum not loading on the deployed site. You can now zoom the spectrum view with the mouse wheel, trackpad, or the zoom buttons, and pan across the zoomed range to inspect dense groups of lines more easily. Added a Percent yield calculator to the stoichiometry tools. Every Study Lesson now has more key terms and a guided lesson with steps, an example, and a common mistake. The Learning Path has 16 new mini-lessons, one for each topic, with 160 new questions and key terms. Chema is now in Beta 7. Fixed bugs in the nomenclature trainer, precipitate checker, molarity calculator, gas law simulator, calorimetry output, and thermochemistry unit switching.</p></article>
@@ -2233,6 +2446,16 @@
         <h2>Effects and performance</h2>
         <div class="settings-field settings-toggle-field">
           <div class="settings-toggle-copy">
+            <label id="seasonalEffectsLabel" for="seasonalEffectsToggle" data-i18n="seasonal.setting.label">Seasonal effects</label>
+            <p class="settings-description" data-i18n="seasonal.setting.description">Show snow, fireworks, Easter eggs, and other seasonal surprises on special dates. Turn this off to use Chemicafe without seasonal effects.</p>
+          </div>
+          <label class="glass-toggle">
+            <input id="seasonalEffectsToggle" type="checkbox" role="switch" aria-labelledby="seasonalEffectsLabel">
+            <span class="glass-toggle-track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="settings-field settings-toggle-field">
+          <div class="settings-toggle-copy">
             <label id="glassEffectsLabel" for="glassEffectsToggle">Liquid glass effects</label>
             <p class="settings-description">Use refractive liquid-glass surfaces with glossy, translucent highlights throughout the site.</p>
           </div>
@@ -2370,7 +2593,41 @@
       <p class="chem-interactive-feedback" id="propertyInteractiveFeedback" role="status" aria-live="polite"></p>
       <button class="chem-interactive-action" id="propertyInteractiveNext" type="button" disabled>Next example</button>
     </section>
-  </main>
+      <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Physical property</dt><dd>A characteristic observed or measured without changing the substance’s chemical identity, such as density or melting point.</dd></div><div><dt>Chemical property</dt><dd>A substance’s ability to form new substances, such as flammability or reactivity with acid.</dd></div><div><dt>Intensive property</dt><dd>A property that does not depend on sample size, such as density, color, or melting point.</dd></div><div><dt>Extensive property</dt><dd>A property that depends on sample size, such as mass or volume.</dd></div><div><dt>Density</dt><dd>Mass per unit volume, density = mass ÷ volume; an intensive property used to identify materials.</dd></div><div><dt>Physical change</dt><dd>A change in form, state, or appearance that does not form a new substance.</dd></div><div><dt>Chemical change</dt><dd>A change that forms one or more new substances with different compositions.</dd></div><div><dt>Law of conservation of mass</dt><dd>In a closed system, mass is not created or destroyed during a physical or chemical change.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Physical changes keep the same chemical identity; chemical changes produce new substances.</li><li>Intensive properties help identify a substance; extensive properties depend on how much you have.</li><li>Density = mass ÷ volume. Use units such as g/cm³ or g/mL for solids and liquids.</li><li>Gas bubbles, a precipitate, a color change, or an energy change suggest a chemical change, but confirm by checking for a new substance.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Ice melting is a physical change because the substance is still H₂O. Iron rusting is a chemical change because iron reacts with oxygen and water to form a new substance, iron oxide.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Ask one question first: did a new substance form? If no, the change is physical.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Physical or chemical?</span>
+          <h3>Look for a new substance</h3>
+          <p>In a physical change, the material may change shape, size, or state but keeps its identity. In a chemical change, bonds rearrange and new substances form.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Intensive vs extensive</span>
+          <h3>Does sample size matter?</h3>
+          <p>Mass and volume change with sample size, so they are extensive. Density, melting point, and color do not depend on amount, so they are intensive and useful for identification.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Density</span>
+          <h3>Mass per unit volume</h3>
+          <p>Density = mass ÷ volume. A block with mass 27.0 g and volume 10.0 cm³ has density 2.70 g/cm³, which helps identify it as aluminum.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Evidence of change</span>
+          <h3>Signs to check</h3>
+          <p>Color change, gas bubbles, a solid precipitate, or a temperature change can signal a chemical reaction. Dissolving salt in water is physical, even though the salt separates into ions.</p>
+        </article>
+      </div>
+    </section>
+</main>
 
   <main id="reactionsPage" role="tabpanel" aria-labelledby="reactionsTab" hidden>
     <section class="intro thermo-intro">
@@ -2674,6 +2931,40 @@
               <p id="galvanicPotential" class="advanced-tool-feedback" aria-live="polite"></p>
             </article>
     </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Reactant</dt><dd>A starting substance in a chemical reaction, written on the left of the arrow.</dd></div><div><dt>Product</dt><dd>A substance formed by a reaction, written on the right of the arrow.</dd></div><div><dt>Coefficient</dt><dd>A number in front of a formula that multiplies every atom in that formula.</dd></div><div><dt>Subscript</dt><dd>A small number in a formula that shows the number of atoms of one element in a unit.</dd></div><div><dt>Aqueous (aq)</dt><dd>A state label showing that a substance is dissolved in water.</dd></div><div><dt>Precipitate</dt><dd>An insoluble solid that forms when ions in solution combine.</dd></div><div><dt>Synthesis</dt><dd>A reaction in which two or more substances combine to form one product.</dd></div><div><dt>Decomposition</dt><dd>A reaction in which one compound breaks into two or more simpler substances.</dd></div><div><dt>Oxidation</dt><dd>The loss of electrons by a substance; its oxidation number increases.</dd></div><div><dt>Reduction</dt><dd>The gain of electrons by a substance; its oxidation number decreases.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Balance by changing coefficients only, never by changing subscripts in a formula.</li><li>Count each element on both sides and check that total charge balances for ionic equations.</li><li>A metal displaces a less reactive metal or hydrogen from a compound; halogens replace less reactive halogens.</li><li>Two aqueous ionic compounds form a precipitate when one possible product is insoluble.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> 2H₂ + O₂ → 2H₂O is balanced with 4 H atoms and 2 O atoms on each side.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Balance first, then classify. Balance elements that appear in only one reactant and one product before hydrogen and oxygen.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Balance equations</span>
+          <h3>Coefficients keep atoms equal</h3>
+          <p>List each element and count its atoms on both sides. Adjust coefficients one at a time and recount until every element matches. Never change a formula subscript to fix the count.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Reaction patterns</span>
+          <h3>Classify the change</h3>
+          <p>Synthesis combines reactants (A + B → AB). Decomposition splits a compound (AB → A + B). Single replacement swaps one element, double replacement swaps ions, and combustion burns a fuel with O₂ to form CO₂ and H₂O.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Net ionic equations</span>
+          <h3>Focus on what changes</h3>
+          <p>Split soluble ionic compounds into ions and keep solids, gases, and weak electrolytes together. Cancel spectator ions that appear on both sides to show the main reaction.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Redox reactions</span>
+          <h3>Electrons move</h3>
+          <p>Oxidation is loss of electrons and reduction is gain. Oxidation numbers track electron movement. In a redox reaction, the electrons lost by one species equal the electrons gained by another.</p>
+        </article>
+      </div>
+    </section>
 </main>
 
   <main id="stoichiometryPage" role="tabpanel" aria-labelledby="stoichiometryTab" hidden>
@@ -2847,6 +3138,40 @@
               <p class="advanced-tool-feedback" id="percentYieldNote"></p>
             </article>
     </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Mole (mol)</dt><dd>The unit for amount of substance. One mole contains 6.022 × 10²³ particles.</dd></div><div><dt>Avogadro’s number</dt><dd>The number 6.022 × 10²³, the number of particles in one mole.</dd></div><div><dt>Molar mass</dt><dd>The mass of one mole of a substance in g/mol.</dd></div><div><dt>Molar volume</dt><dd>The volume of one mole of a gas, about 22.4 L at standard temperature and pressure for an ideal gas.</dd></div><div><dt>Mole ratio</dt><dd>The ratio of coefficients in a balanced equation used to convert between substances.</dd></div><div><dt>Limiting reactant</dt><dd>The reactant that is used up first and limits the amount of product formed.</dd></div><div><dt>Excess reactant</dt><dd>A reactant that remains after the limiting reactant is used up.</dd></div><div><dt>Theoretical yield</dt><dd>The maximum amount of product predicted from the limiting reactant.</dd></div><div><dt>Percent yield</dt><dd>Actual yield divided by theoretical yield, multiplied by 100%.</dd></div><div><dt>Empirical formula</dt><dd>The simplest whole-number ratio of atoms in a compound.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Convert mass to moles with n = m ÷ M, and moles to particles with N = n × Nₐ.</li><li>Use coefficients from the balanced equation as mole ratios between substances.</li><li>When two reactant amounts are given, find the limiting reactant before calculating product.</li><li>Percent yield = (actual yield ÷ theoretical yield) × 100%.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> In 2H₂ + O₂ → 2H₂O, 4.0 mol H₂ with excess O₂ gives 4.0 mol H₂O. The mass is 4.0 mol × 18.02 g/mol = 72.1 g.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Convert to moles first, apply the mole ratio second, and convert to the requested unit last.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · The mole and molar mass</span>
+          <h3>Counting by weighing</h3>
+          <p>One mole is 6.022 × 10²³ particles. Molar mass in g/mol links mass to moles: 18.02 g of water is 1 mol of water.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Mole ratios</span>
+          <h3>The balanced equation as a map</h3>
+          <p>Coefficients show how many moles of each substance react or form. From 2H₂ + O₂ → 2H₂O, 2 mol H₂ needs 1 mol O₂ and forms 2 mol H₂O.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Limiting reactant</span>
+          <h3>Find what runs out first</h3>
+          <p>Convert each reactant to moles and divide by its coefficient. The smallest result is the limiting reactant and sets the maximum product.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Yield and formulas</span>
+          <h3>Actual vs predicted</h3>
+          <p>Percent yield compares what you got with the theoretical maximum. Percent composition and empirical formulas come from mole ratios of elements in a compound.</p>
+        </article>
+      </div>
+    </section>
 </main>
 
   <main id="statesMatterPage" role="tabpanel" aria-labelledby="statesMatterTab" hidden>
@@ -2984,6 +3309,40 @@
         </div>
       </article>
     </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Solid</dt><dd>A state with a definite shape and volume. Particles are closely packed and vibrate in fixed positions.</dd></div><div><dt>Liquid</dt><dd>A state with a definite volume but no definite shape. Particles slide past each other.</dd></div><div><dt>Gas</dt><dd>A state with no definite shape or volume. Particles move freely and fill their container.</dd></div><div><dt>Plasma</dt><dd>A high-energy state of matter in which atoms are ionized into charged particles.</dd></div><div><dt>Intermolecular force</dt><dd>An attraction between particles that affects melting and boiling points.</dd></div><div><dt>Kinetic energy</dt><dd>Energy of motion. Heating a substance increases the average kinetic energy of its particles.</dd></div><div><dt>Phase change</dt><dd>A change of state such as melting, freezing, vaporization, condensation, or sublimation.</dd></div><div><dt>Vapor pressure</dt><dd>The pressure of vapor above a liquid when evaporation and condensation are in balance.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Particle spacing and motion explain the properties of each state.</li><li>During a phase change, added energy breaks attractions and the temperature stays constant.</li><li>For gases, PV = nRT, where T must be in kelvin.</li><li>Stronger intermolecular forces usually mean higher melting and boiling points.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> As ice is heated, the temperature rises to 0 °C, stays at 0 °C while the ice melts, and then rises again as liquid water warms.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Always convert °C to kelvin (add 273.15) before using a gas law.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Particle models</span>
+          <h3>Why states behave differently</h3>
+          <p>Solids keep shape and volume because particles are locked in place. Liquids keep volume but flow. Gases spread out and compress because particles are far apart and move fast.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Phase changes</span>
+          <h3>Heating curves and plateaus</h3>
+          <p>Melting and boiling happen at fixed temperatures under a given pressure. On a heating curve, flat plateaus show that energy is going into breaking attractions rather than raising temperature.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Gas laws</span>
+          <h3>Pressure, volume, and temperature</h3>
+          <p>Boyle’s law says P and V are inversely related at constant T. Charles’s law says V and T are directly related at constant P. Together they give PV = nRT.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Forces and boiling</span>
+          <h3>Why water boils high</h3>
+          <p>Hydrogen bonding makes water’s boiling point much higher than similar molecules. Weaker attractions, such as dispersion forces in methane, give much lower boiling points.</p>
+        </article>
+      </div>
+    </section>
 </main>
 
   <main id="ionsPage" role="tabpanel" aria-labelledby="ionsTab" hidden>
@@ -3084,6 +3443,40 @@
               <p class="advanced-tool-feedback" id="nomenclatureFeedback" aria-live="polite"></p>
             </article>
     </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Ion</dt><dd>An atom or group of atoms with a net charge from gaining or losing electrons.</dd></div><div><dt>Cation</dt><dd>A positively charged ion formed when an atom loses electrons.</dd></div><div><dt>Anion</dt><dd>A negatively charged ion formed when an atom gains electrons.</dd></div><div><dt>Valence electron</dt><dd>An outer-shell electron that is gained, lost, or shared in bonding.</dd></div><div><dt>Polyatomic ion</dt><dd>A charged group of bonded atoms that acts as one unit, such as sulfate SO₄²⁻.</dd></div><div><dt>Formula unit</dt><dd>The simplest whole-number ratio of ions in an ionic compound.</dd></div><div><dt>Ionic compound</dt><dd>A compound of cations and anions held together in a ratio with zero total charge.</dd></div><div><dt>Roman numeral</dt><dd>A number in a compound name, such as (II), that shows the charge of a metal ion.</dd></div><div><dt>Nomenclature</dt><dd>The system of rules for naming chemical compounds.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Metals lose electrons to form cations; nonmetals gain electrons to form anions.</li><li>Common main-group charges: Group 1 +1, Group 2 +2, Group 15 −3, Group 16 −2, Group 17 −1.</li><li>An ionic formula must have zero total charge in the smallest whole-number ratio.</li><li>Use a Roman numeral for a transition metal that can form more than one charge, such as iron(II) or iron(III).</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> Aluminum is Al³⁺ and sulfate is SO₄²⁻. Three sulfate charges (−6) balance two aluminum charges (+6), giving Al₂(SO₄)₃.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Balance charge first, then write the formula. Keep a polyatomic ion together and use parentheses for a count greater than one.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Forming ions</span>
+          <h3>Why atoms gain or lose electrons</h3>
+          <p>Atoms form ions to reach a stable outer electron count. Sodium loses one electron to form Na⁺; chlorine gains one to form Cl⁻. The proton count stays the same.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Ionic formulas</span>
+          <h3>Balance the charge</h3>
+          <p>Write the cation first and the anion second. Find the smallest counts whose charges add to zero, and place parentheses around a repeated polyatomic ion.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Polyatomic ions</span>
+          <h3>Groups that stay together</h3>
+          <p>Ions such as nitrate NO₃⁻, hydroxide OH⁻, and ammonium NH₄⁺ keep their atoms together in formulas and reactions. Never change a subscript inside the ion.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Naming ions</span>
+          <h3>From formula to name</h3>
+          <p>Name the cation, then the anion. Simple anions end in -ide. Oxyanions use -ate and -ite, such as nitrate and nitrite. Transition metals need Roman numerals when the charge varies.</p>
+        </article>
+      </div>
+    </section>
 </main>
 
   <main id="acidsBasesPage" role="tabpanel" aria-labelledby="acidsBasesTab" hidden>
@@ -3177,7 +3570,41 @@
         <p class="titration-note">Model: monoprotic strong acid + strong base at 25 °C, ideal concentrations, no indicator or activity effects. The equivalence point is the stoichiometric neutralization volume; phenolphthalein turns pink just beyond its transition range.</p>
       </article>
     </section>
-  </main>
+      <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Acid</dt><dd>A substance that donates a proton (H⁺) in the Brønsted–Lowry model.</dd></div><div><dt>Base</dt><dd>A substance that accepts a proton (H⁺) in the Brønsted–Lowry model.</dd></div><div><dt>Conjugate acid–base pair</dt><dd>Two species that differ by exactly one proton, such as NH₄⁺ and NH₃.</dd></div><div><dt>pH</dt><dd>A measure of acidity: pH = −log₁₀[H₃O⁺].</dd></div><div><dt>pOH</dt><dd>A measure of basicity: pOH = −log₁₀[OH⁻].</dd></div><div><dt>Strong acid</dt><dd>An acid that ionizes almost completely in water, such as HCl or HNO₃.</dd></div><div><dt>Weak acid</dt><dd>An acid that ionizes only partly in water and reaches equilibrium, such as acetic acid.</dd></div><div><dt>Neutralization</dt><dd>A reaction between an acid and a base that forms water and a salt.</dd></div><div><dt>Indicator</dt><dd>A dye that changes color over a characteristic pH range.</dd></div><div><dt>Equivalence point</dt><dd>The point in a titration where the reacting amounts of acid and base match the stoichiometric ratio.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Acids donate H⁺; bases accept H⁺.</li><li>At 25 °C, pH + pOH = 14 for dilute aqueous solutions.</li><li>Each one-unit drop in pH means ten times the H₃O⁺ concentration.</li><li>Strong acids and bases ionize completely; weak ones only partly. Strength is not the same as concentration.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> A 0.010 M HCl solution has [H₃O⁺] = 1.0 × 10⁻² M, so pH = 2.00 and pOH = 12.00 at 25 °C.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Decide whether the acid or base is strong or weak before you calculate pH. For a strong monoprotic acid, [H₃O⁺] equals the acid concentration.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Proton transfer</span>
+          <h3>Acids and bases as partners</h3>
+          <p>An acid gives H⁺ and a base takes it. When HCl dissolves in water, HCl donates a proton and H₂O accepts it, forming H₃O⁺ and Cl⁻.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · The pH scale</span>
+          <h3>Powers of ten</h3>
+          <p>pH below 7 is acidic and above 7 is basic at 25 °C. Because pH is logarithmic, pH 2 is ten times more acidic than pH 3.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Neutralization</span>
+          <h3>Acid plus base makes water and salt</h3>
+          <p>In HCl + NaOH → NaCl + H₂O, H⁺ and OH⁻ combine to form water. The remaining ions form the dissolved salt.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Titrations</span>
+          <h3>Finding the matching point</h3>
+          <p>A titration adds a base of known concentration to an acid until the equivalence point. The volume used and the mole ratio give the unknown concentration. An indicator shows when the endpoint is near.</p>
+        </article>
+      </div>
+    </section>
+</main>
 
   <main id="solutionsPage" role="tabpanel" aria-labelledby="solutionsTab" hidden>
     <section class="intro thermo-intro">
@@ -3264,6 +3691,40 @@
                 </section>
         </div>
       </article>
+    </section>
+    <section class="explore-guide" aria-label="Key terms and lessons">
+      <div class="reaction-section-heading">
+        <h2>Key terms and lessons</h2>
+        <p>Review the vocabulary, rules, and worked ideas behind this tool.</p>
+      </div>
+      <div class="explore-guide-card">
+        <div class="study-lesson-section"><h3>Key terms</h3><dl><div><dt>Solution</dt><dd>A homogeneous mixture of a solute dissolved in a solvent.</dd></div><div><dt>Solute</dt><dd>The substance that is dissolved in a solution.</dd></div><div><dt>Solvent</dt><dd>The substance that dissolves the solute; in an aqueous solution, water is the solvent.</dd></div><div><dt>Molarity (M)</dt><dd>Moles of solute per liter of solution: M = n ÷ V.</dd></div><div><dt>Dilution</dt><dd>Adding solvent to lower concentration while keeping the amount of solute the same.</dd></div><div><dt>Stock solution</dt><dd>A concentrated solution used to prepare more dilute solutions.</dd></div><div><dt>Saturated solution</dt><dd>A solution holding the maximum solute that can dissolve at a given temperature.</dd></div><div><dt>Unsaturated solution</dt><dd>A solution that can still dissolve more solute at a given temperature.</dd></div><div><dt>Precipitation</dt><dd>The formation of an insoluble solid when ions in solution combine.</dd></div><div><dt>Solubility</dt><dd>The amount of a solute that dissolves in a given amount of solvent at a stated temperature.</dd></div></dl></div>
+        <div class="study-lesson-section"><h3>Key rules</h3><ul><li>Molarity M = moles of solute ÷ liters of solution.</li><li>Convert mass to moles before finding molarity: n = m ÷ M.</li><li>In dilution, moles of solute do not change: M₁V₁ = M₂V₂.</li><li>Use solubility rules to predict whether mixing two solutions forms a precipitate.</li></ul></div>
+        <p class="study-example"><strong>Example:</strong> 0.20 mol of solute in 0.50 L of solution has molarity 0.20 ÷ 0.50 = 0.40 M. Diluting 50.0 mL of 2.00 M stock to 200.0 mL gives 0.500 M.</p>
+        <p class="study-tip"><strong>Study tip:</strong> Use liters of total solution, not liters of solvent. For dilution, label old and new values before substituting into M₁V₁ = M₂V₂.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <span class="lesson-index">01 · Dissolving</span>
+          <h3>How solutes mix with solvents</h3>
+          <p>Polar solutes such as sugar dissolve well in water because of ion–dipole and hydrogen-bond attractions. Nonpolar solutes dissolve better in nonpolar solvents. Like dissolves like is a useful rule of thumb.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">02 · Molarity</span>
+          <h3>Moles per liter</h3>
+          <p>Molarity compares moles of solute with the volume of the whole solution. Convert grams to moles first, and convert milliliters to liters by dividing by 1000.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">03 · Dilution</span>
+          <h3>Add solvent, keep the moles</h3>
+          <p>Adding water increases the volume and lowers the concentration, but the amount of solute stays the same. Use M₁V₁ = M₂V₂ to find a new concentration or volume.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-index">04 · Precipitates</span>
+          <h3>Reading solubility rules</h3>
+          <p>Ions that form an insoluble solid leave the solution when two aqueous compounds mix. Most nitrates and Group 1 salts are soluble; many carbonates, phosphates, and some halides are not. Write the balanced precipitate equation.</p>
+        </article>
+      </div>
     </section>
 </main>
 
@@ -3461,6 +3922,7 @@
        page text, so the first screen shows sooner. -->
   <script defer src="./learning-mini-lessons.js"></script>
   <script defer src="./chemicafe-app.js"></script>
+  <script defer src="./chemicafe-seasonal.js"></script>
   <!-- 3D VIEWS: Three.js (about 2 MB) loads only when a 3D view opens.
        chemicafe-app.js calls window.loadChemicafe3D() for that.
        DO NOT EDIT this loader unless you are fixing a 3D loading bug. -->
