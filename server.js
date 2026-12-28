@@ -69,6 +69,18 @@ async function handleSpectrum(requestUrl, response) {
   }
 }
 
+function sendFile(response, filePath) {
+  fs.createReadStream(filePath)
+    .on("error", () => {
+      if (!response.headersSent) send(response, 500, "Unable to read file");
+      else response.destroy();
+    })
+    .pipe(response.writeHead(200, {
+      "Cache-Control": "no-cache",
+      "Content-Type": mimeTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream"
+    }));
+}
+
 function handleStatic(requestUrl, request, response) {
   let pathname;
   try {
@@ -86,20 +98,19 @@ function handleStatic(requestUrl, request, response) {
   }
 
   fs.stat(filePath, (statError, stat) => {
+    if (!statError && stat.isDirectory()) {
+      const indexFile = path.join(filePath, "index.html");
+      fs.stat(indexFile, (indexError, indexStat) => {
+        if (indexError || !indexStat.isFile()) send(response, 404, "Not found");
+        else sendFile(response, indexFile);
+      });
+      return;
+    }
     if (statError || !stat.isFile()) {
       send(response, 404, "Not found");
       return;
     }
-
-    fs.createReadStream(filePath)
-      .on("error", () => {
-        if (!response.headersSent) send(response, 500, "Unable to read file");
-        else response.destroy();
-      })
-      .pipe(response.writeHead(200, {
-        "Cache-Control": "no-cache",
-        "Content-Type": mimeTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream"
-      }));
+    sendFile(response, filePath);
   });
 }
 

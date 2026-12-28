@@ -35,6 +35,18 @@ This file explains where to edit and what to leave alone. JSON files cannot hold
 3. Run `node scripts/check-site.mjs` to check text keys, JSON files, file names, icon files, CSS braces, and JavaScript syntax. It also lists how many `ui` values still match English for each language. That list is a warning only.
 4. Test the home page button after you change home screen HTML or JavaScript.
 
+## Page URLs and generated pages
+
+Each tool page, lesson page, and section link has a clean URL without `#` (for example `/periodic-table/` or `/lesson/atoms/`). GitHub Pages serves these from generated folders that each contain a copy of `index.html` with its own title, description, and canonical link.
+
+After you add or rename a page route, lesson, or section link, run:
+
+```
+node scripts/generate-routes.mjs
+```
+
+This updates the generated route pages and `sitemap.xml`. Do not edit the generated `index.html` files inside route folders by hand; edit the main `index.html`, then run the script again.
+
 ## App icons
 
 - `icon-192.png` and `icon-512.png` are the home-screen icons. `icon-maskable-512.png` has the logo at 80% on a `#101311` background so Android can crop it safely.

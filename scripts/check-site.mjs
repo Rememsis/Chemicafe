@@ -181,6 +181,34 @@ try {
   fail(`manifest.webmanifest: invalid JSON (${error.message})`);
 }
 
+// 12. Clean page URLs: no hash links in index.html, and every sitemap URL has a static page.
+try {
+  if (!html.includes('<base href="/">')) fail('index.html: missing <base href="/"> for clean page URLs');
+  for (const match of html.matchAll(/href="#[^"]*"/g)) {
+    fail(`index.html: hash link found: ${match[0]}`);
+  }
+  for (const match of html.matchAll(/href="(\/[^"?#]*)"/g)) {
+    const rel = match[1].replace(/^\/+/, '');
+    if (!rel) continue;
+    const file = rel.endsWith('/') ? path.join(rel, 'index.html') : rel;
+    if (!fs.existsSync(file)) fail(`index.html: clean link has no page: ${match[1]}`);
+  }
+  const sitemap = read('sitemap.xml');
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  if (!urls.length) fail('sitemap.xml: no URLs found');
+  for (const url of urls) {
+    if (!url.startsWith('https://chemicafe.org/')) {
+      fail(`sitemap.xml: unexpected URL: ${url}`);
+      continue;
+    }
+    const rel = url.slice('https://chemicafe.org/'.length);
+    const file = rel ? path.join(rel.endsWith('/') ? rel : `${rel}/`, 'index.html') : 'index.html';
+    if (!fs.existsSync(file)) fail(`sitemap.xml: URL has no static page: ${url}`);
+  }
+} catch (error) {
+  fail(`clean URL check failed: ${error.message}`);
+}
+
 if (problems.length) {
   console.error(`Found ${problems.length} problem(s):`);
   for (const problem of problems) console.error(`- ${problem}`);

@@ -11782,6 +11782,38 @@
       renderSolutionTools();
     }
 
+    const canonicalSiteOrigin="https://chemicafe.org";
+
+    function cleanRoutePath(route) {
+      const normalized=String(route??"").replace(/^\/+|\/+$/g,"");
+      return normalized&&normalized!=="home"?`/${normalized}/`:"/";
+    }
+
+    function routeFromPathname(pathname=window.location.pathname) {
+      let route=String(pathname||"").replace(/^\/+|\/+$/g,"");
+      route=route.replace(/(^|\/)index\.html$/i,"").replace(/\/+$/,"");
+      if(!route)return "";
+      try {
+        return decodeURIComponent(route);
+      } catch(error) {
+        return route;
+      }
+    }
+
+    function legacyHashRoute() {
+      const hash=String(window.location.hash||"").replace(/^#\/?/,"");
+      if(!hash)return "";
+      try {
+        return decodeURIComponent(hash);
+      } catch(error) {
+        return hash;
+      }
+    }
+
+    function cleanRouteUrl(route,search=window.location.search) {
+      return `${cleanRoutePath(route)}${search||""}`;
+    }
+
     const pageRouteByTab={
       periodic:"periodic-table",bohr:"bohr-model",lewis:"lewis-diagrams",molecule:"molecular-shapes",
       thermo:"thermochemistry",lab:"science-lab",bonds:"bond-types",
@@ -11792,18 +11824,136 @@
       support:"support",settings:"settings"
     };
     const tabByPageRoute=new Map(Object.entries(pageRouteByTab).map(([tab,route])=>[route,tab]));
+    const specialLessonRoutes={
+      "custom-test":{title:"Custom test",description:"Build a custom chemistry test from chosen topics on Chemicafe."},
+      "missed-questions":{title:"Missed questions",description:"Practice the questions you missed on Chemicafe."}
+    };
     let handlingPageRoute=false;
 
+    function legacyRouteTarget(route) {
+      if(!route||route==="home")return {urlRoute:"",showRoute:""};
+      if(tabByPageRoute.has(route))return {urlRoute:route,showRoute:route};
+      if(route==="axe-builder")return {urlRoute:"molecular-shapes",showRoute:"axe-builder"};
+      const lessonMatch=route.match(/^lesson\/([a-z0-9-]+)$/i);
+      if(lessonMatch) {
+        const lessonId=lessonMatch[1];
+        const known=Object.prototype.hasOwnProperty.call(specialLessonRoutes,lessonId.toLowerCase())
+          ||document.querySelector(`#studyLessonsPage [data-study-quiz="${CSS.escape(lessonId)}"]`)
+          ||document.querySelector(`#lessonCatalog [data-lesson-id="${CSS.escape(lessonId)}"]`);
+        return known?{urlRoute:`lesson/${lessonId}`,showRoute:`lesson/${lessonId}`}:{urlRoute:"topic-lessons",showRoute:"topic-lessons"};
+      }
+      const sectionMatch=route.match(/^section\/([A-Za-z][\w-]*)$/);
+      const targetId=sectionMatch?sectionMatch[1]:route;
+      const target=document.getElementById(targetId);
+      const page=target?.closest("main[role=tabpanel]");
+      if(!page)return {urlRoute:"",showRoute:""};
+      const pageTab=page.getAttribute("aria-labelledby")?.replace(/Tab$/,"");
+      if(pageTab&&pageRouteByTab[pageTab])return {urlRoute:pageRouteByTab[pageTab],showRoute:`section/${targetId}`};
+      return {urlRoute:"",showRoute:""};
+    }
+
+    function currentRoute() {
+      const legacy=legacyHashRoute();
+      if(legacy) {
+        const target=legacyRouteTarget(legacy);
+        return target.showRoute==="axe-builder"?"molecular-shapes":target.urlRoute;
+      }
+      return routeFromPathname();
+    }
+
+    function shortMetaDescription(text,fallback="") {
+      const clean=String(text||"").replace(/\s+/g," ").trim();
+      if(!clean)return fallback;
+      if(clean.length<=160)return clean;
+      const cut=clean.slice(0,157);
+      return `${cut.slice(0,Math.max(cut.lastIndexOf(" "),120)).trim()}…`;
+    }
+
+    function pageIntroDescription(page) {
+      return shortMetaDescription(page?.querySelector(".intro-copy")?.textContent||"");
+    }
+
+    function pageTitleForTab(tab) {
+      const tabElement=document.getElementById(`${tab}Tab`);
+      const label=tabElement?.getAttribute("aria-label")||tabElement?.querySelector(".page-tab-label")?.textContent.replace(/Updated!|Beta \d+/g,"").trim()||"Chemicafe";
+      return `${label} · Chemicafe`;
+    }
+
+    function metaForRoute(route) {
+      const fallbackDescription=activeTranslations.ui?.["site.metaDescription"]||fallbackTranslations.ui?.["site.metaDescription"]||"Master chemistry one element at a time. Explore all 118 elements, 3D molecules, free lessons, and quizzes — no account and no ads.";
+      const normalized=!route||route==="home"?"":String(route).replace(/^\/+|\/+$/g,"");
+      let title=translateValue("Chemicafe — A Full-On Chemistry Site");
+      let description=fallbackDescription;
+      let canonicalRoute=normalized;
+      const pageTab=tabByPageRoute.get(normalized);
+      if(normalized&&pageTab) {
+        title=pageTitleForTab(pageTab);
+        description=pageIntroDescription(document.getElementById(`${pageTab}Page`))||description;
+      } else if(normalized) {
+        const lessonMatch=normalized.match(/^lesson\/([a-z0-9-]+)$/i);
+        if(lessonMatch) {
+          const lessonId=lessonMatch[1];
+          const studyCard=document.querySelector(`#studyLessonsPage [data-study-quiz="${CSS.escape(lessonId)}"]`)?.closest(".study-lesson-card");
+          if(studyCard) {
+            const lessonTitle=studyCard.querySelector("h2,h3")?.textContent.trim()||translateValue("Lessons");
+            const copy=document.querySelector(`#lessonCatalog [data-lesson-id="${CSS.escape(lessonId)}"]`)?.closest(".lesson-card")?.querySelector("p")?.textContent;
+            title=`${lessonTitle} · Chemicafe`;
+            description=shortMetaDescription(copy,description);
+          } else {
+            const special=specialLessonRoutes[lessonId.toLowerCase()];
+            if(special) {
+              title=`${translateValue(special.title)} · Chemicafe`;
+              description=shortMetaDescription(translateValue(special.description),description);
+              canonicalRoute="practice-quizzes";
+            }
+          }
+        } else {
+          const sectionMatch=normalized.match(/^section\/([A-Za-z][\w-]*)$/);
+          const target=document.getElementById(sectionMatch?sectionMatch[1]:normalized);
+          const page=target?.closest("main[role=tabpanel]");
+          const tab=page?.getAttribute("aria-labelledby")?.replace(/Tab$/,"");
+          if(tab&&pageRouteByTab[tab]) {
+            canonicalRoute=pageRouteByTab[tab];
+            title=pageTitleForTab(tab);
+            description=pageIntroDescription(page)||description;
+          }
+        }
+      }
+      return {title,description,canonicalUrl:`${canonicalSiteOrigin}${cleanRoutePath(canonicalRoute)}`};
+    }
+
+    function setMetaContent(selector,value) {
+      const element=document.querySelector(selector);
+      if(element)element.setAttribute("content",value);
+    }
+
+    function updateRouteMeta(route) {
+      const meta=metaForRoute(route);
+      document.title=meta.title;
+      setMetaContent('meta[name="description"]',meta.description);
+      const canonical=document.querySelector('link[rel="canonical"]');
+      if(canonical)canonical.setAttribute("href",meta.canonicalUrl);
+      setMetaContent('meta[property="og:url"]',meta.canonicalUrl);
+      setMetaContent('meta[property="og:title"]',meta.title);
+      setMetaContent('meta[property="og:description"]',meta.description);
+      setMetaContent('meta[name="twitter:title"]',meta.title);
+      setMetaContent('meta[name="twitter:description"]',meta.description);
+    }
+
     function writePageRoute(route) {
-      const nextHash=`#${route}`;
-      if(window.location.hash!==nextHash)history.pushState({chemicafeRoute:route},"",nextHash);
+      const normalized=!route||route==="home"?"":String(route).replace(/^\/+|\/+$/g,"");
+      if(routeFromPathname()!==normalized||window.location.hash)history.pushState({chemicafeRoute:normalized||"home"},"",cleanRouteUrl(normalized));
+      updateRouteMeta(normalized||"home");
     }
 
     /* HOME PAGE SWITCHING: adds or removes body class "home-mode". */
     function setHomeMode(enabled,{updateRoute=true}={}) {
       document.body.classList.toggle("home-mode",enabled);
-      if(enabled&&updateRoute&&window.location.hash!=="#home")history.pushState({chemicafeRoute:"home"},"","#home");
-      if(enabled)window.scrollTo(0,0);
+      if(enabled) {
+        if(updateRoute)writePageRoute("home");
+        else updateRouteMeta("home");
+        window.scrollTo(0,0);
+      }
     }
 
     /* PAGE SWITCHING: the tab names below must match every <main id="...Page">
@@ -11848,6 +11998,7 @@
       renderNavigationVisibility();
       closeMobileNavigation(pageNavigation.contains(document.activeElement));
       if(updateRoute&&!handlingPageRoute&&pageRouteByTab[tab])writePageRoute(pageRouteByTab[tab]);
+      else if(pageRouteByTab[tab])updateRouteMeta(pageRouteByTab[tab]);
       return true;
     }
 
@@ -11904,7 +12055,13 @@
           const lessonId=lessonMatch[1];
           const card=document.querySelector(`#studyLessonsPage [data-study-quiz="${CSS.escape(lessonId)}"]`)?.closest(".study-lesson-card")
             ||document.querySelector(`#lessonCatalog [data-lesson-id="${CSS.escape(lessonId)}"]`)?.closest(".lesson-card");
-          if(!card)return;
+          if(!card) {
+            if(Object.prototype.hasOwnProperty.call(specialLessonRoutes,lessonId.toLowerCase())) {
+              if(!setPageTab("lessons",{updateRoute:false}))return;
+              updateRouteMeta(`lesson/${lessonId}`);
+            }
+            return;
+          }
           if(card.classList.contains("study-level-filtered")) {
             const status=document.getElementById("welcomeStudyLevelExtrasStatus");
             status.dataset.state="error";
@@ -11915,6 +12072,7 @@
           const tabId=page?.getAttribute("aria-labelledby");
           const pageTab=tabId?.replace(/Tab$/,"");
           if(!pageTab||!setPageTab(pageTab,{updateRoute:false}))return;
+          updateRouteMeta(`lesson/${lessonId}`);
           requestAnimationFrame(()=>card.scrollIntoView({block:"center",behavior:isReduceLagEnabled()?"auto":"smooth"}));
           return;
         }
@@ -11931,6 +12089,7 @@
         const tabId=page?.getAttribute("aria-labelledby");
         const pageTab=tabId?.replace(/Tab$/,"");
         if(pageTab&&!setPageTab(pageTab,{updateRoute:false}))return;
+        if(pageTab)updateRouteMeta(sectionMatch?`section/${target.id}`:target.id);
         requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:isReduceLagEnabled()?"auto":"smooth"}));
       } finally {
         handlingPageRoute=false;
@@ -11941,19 +12100,23 @@
        Keep these routes in sync with pageRouteByTab and setPageTab. */
     function initializePageRouting() {
       const readRoute=()=>{
-        const route=window.location.hash.slice(1);
+        const legacy=legacyHashRoute();
+        let route;
+        if(legacy) {
+          const target=legacyRouteTarget(legacy);
+          const nextPath=cleanRoutePath(target.urlRoute);
+          if(window.location.pathname!==nextPath||window.location.hash) {
+            history.replaceState({chemicafeRoute:target.urlRoute||"home"},"",cleanRouteUrl(target.urlRoute));
+          }
+          route=target.showRoute;
+        } else {
+          route=routeFromPathname();
+        }
         if(!route) {
           if(!requestedPopoutTool)setHomeMode(true,{updateRoute:false});
           return;
         }
-        let decodedRoute;
-        try {
-          decodedRoute=decodeURIComponent(route);
-        } catch(error) {
-          console.error("Could not read the Chemicafe page link.",error);
-          return;
-        }
-        showPageRoute(decodedRoute);
+        showPageRoute(route);
       };
       window.addEventListener("popstate",readRoute);
       window.addEventListener("hashchange",readRoute);
@@ -12459,10 +12622,9 @@
     function chemaToolActions(question) {
       const actions=[];
       const makeHref=(target,parameters)=>{
-        const destination=new URL(window.location.href);
+        const destination=new URL(cleanRoutePath(`section/${target}`),window.location.origin);
         destination.search="";
         Object.entries(parameters).forEach(([key,value])=>destination.searchParams.set(key,value));
-        destination.hash=`section/${target}`;
         return destination.href;
       };
       const equationTerm=String.raw`(?:\d+\s*)?(?:[A-Z][a-z]?\d*|\([^()\s]+\)\d*)+(?:[·.]\d*(?:[A-Z][a-z]?\d*|\([^()\s]+\)\d*)+)*`;
@@ -14433,7 +14595,7 @@
         dialog.showModal();
         document.getElementById("welcomeStart").focus();
       };
-      const initialRoute=window.location.hash.replace(/^#/,"");
+      const initialRoute=currentRoute();
       const loadingOnHome=!requestedPopoutTool&&(initialRoute===""||initialRoute==="home");
       if(!loadingOnHome&&!requestedPopoutTool&&(!hasSeenWelcome||!hasSeenGuide)) {
         openWelcomeDialog();
@@ -14842,8 +15004,7 @@
       });
       renderStudyLessonOrder();
       renderLessonCatalogActions();
-      document.title=translateValue("Chemicafe — A Full-On Chemistry Site");
-      document.querySelector('meta[name="description"]').content=activeTranslations.ui?.["site.metaDescription"]||fallbackTranslations.ui?.["site.metaDescription"]||"Explore the periodic table, interactive Bohr models and Lewis diagrams, molecular shapes, chemical bonds, and chemistry lessons with Chemicafe.";
+      updateRouteMeta(currentRoute());
       localizeChemaTranscript();
       document.getElementById("chemaStatus").textContent=chemaUiText("Built-in tutor · your questions stay in this browser.");
       renderLearningPath();
@@ -15176,7 +15337,7 @@
       };
       window.addEventListener("Chemicafe-onboarding-complete",showIfNewRelease);
       const welcomeDialog=document.getElementById("welcomeDialog");
-      const startsOnHome=window.location.hash.replace(/^#/,"")===""||window.location.hash==="#home";
+      const currentRouteName=currentRoute(); const startsOnHome=currentRouteName===""||currentRouteName==="home";
       if(welcomeDialog.open)welcomeDialog.addEventListener("close",showIfNewRelease,{once:true});
       else if(!startsOnHome)showIfNewRelease();
     }
@@ -15188,6 +15349,11 @@
     function initializeHomePage() {
       const startButtons=document.querySelectorAll("#startLearningButton, [data-start-learning]");
       if(!startButtons.length)return;
+      document.querySelector(".brand")?.addEventListener("click",event=>{
+        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+        event.preventDefault();
+        setHomeMode(true);
+      });
       startButtons.forEach((startButton)=>{
         startButton.addEventListener("click",()=>{
           if(!setPageTab("periodic"))return;

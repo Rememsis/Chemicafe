@@ -10,7 +10,7 @@
    ============================================================ */
 const CACHE_PREFIX = "chemicafe-";
 // Bump this version (v30 -> v31) after you change cached files.
-const PRECACHE_NAME = `${CACHE_PREFIX}precache-v66`;
+const PRECACHE_NAME = `${CACHE_PREFIX}precache-v68`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
 // Files saved for offline use. Add new static files here.
 const PRECACHE_URLS = [
@@ -78,6 +78,8 @@ self.addEventListener("fetch", event => {
         if (!response.ok) {
           return caches.open(PRECACHE_NAME).then(cache => cache.match(indexURL)).then(cached => cached || response);
         }
+        const indexURLPath = new URL(indexURL).pathname;
+        if (requestURL.pathname !== scopeURL.pathname && requestURL.pathname !== indexURLPath) return response;
         return caches.open(PRECACHE_NAME)
           .then(cache => cache.put(indexURL, response.clone()).then(() => response)
             .catch(error => {
