@@ -7347,7 +7347,10 @@
     const dailyPuzzleStorageKey = "Chemicafe-daily-puzzle-v1";
     const quizDifficultyStorageKey = "Chemicafe-quiz-difficulty-v1";
     const lessonChallengeQuestionCount = 10;
-    let learningState = {totalXp:0,completed:{},sublessons:{},sublessonLayouts:{},run:null};
+    const PATH_TEST_ID="path-test";
+    const PATH_TEST_QUESTION_COUNT=40;
+    const pathTestLesson={id:PATH_TEST_ID,isPathTest:true,title:"Final unit test",subtitle:"Cover every topic in one 40-question test."};
+    let learningState = {totalXp:0,completed:{},sublessons:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
     let activeLearningUnitId=null;
     let lessonChallengeState = {completed:{},run:null};
     let missedQuestionRefs=[];
@@ -7551,11 +7554,44 @@
         learningSublessonById.forEach((_,id)=>{
           if(parsed.sublessons?.[id]===true)sublessons[id]=true;
         });
+        const parsedPathTest=parsed.pathTest;
+        const pathTest={
+          completed:parsedPathTest?.completed===true,
+          bestScore:Number.isInteger(parsedPathTest?.bestScore)&&parsedPathTest.bestScore>=0&&parsedPathTest.bestScore<=PATH_TEST_QUESTION_COUNT
+            ?parsedPathTest.bestScore
+            :null
+        };
+        let pathTestRun=null;
+        const savedPathTestRun=parsed.pathTestRun;
+        if(savedPathTestRun&&typeof savedPathTestRun==="object"&&!Array.isArray(savedPathTestRun)) {
+          try {
+            assertSaveCodeObject(savedPathTestRun,"Learning Path unit test run",["references","questionIndex","correct","selectedIndex","answered"]);
+            const references=validateMissedQuestionRefs(savedPathTestRun.references);
+            const total=references.length;
+            if(total>0&&total<=PATH_TEST_QUESTION_COUNT
+              &&Number.isInteger(savedPathTestRun.questionIndex)&&savedPathTestRun.questionIndex>=0&&savedPathTestRun.questionIndex<total
+              &&Number.isInteger(savedPathTestRun.correct)&&savedPathTestRun.correct>=0&&savedPathTestRun.correct<=savedPathTestRun.questionIndex+(savedPathTestRun.answered===true?1:0)
+              &&typeof savedPathTestRun.answered==="boolean") {
+              const choices=questionFromReference(references[savedPathTestRun.questionIndex])?.question?.[1]||[];
+              const validSelection=savedPathTestRun.answered
+                ?Number.isInteger(savedPathTestRun.selectedIndex)&&savedPathTestRun.selectedIndex>=0&&savedPathTestRun.selectedIndex<choices.length
+                :savedPathTestRun.selectedIndex===null;
+              if(validSelection) {
+                pathTestRun={
+                  references,questionIndex:savedPathTestRun.questionIndex,correct:savedPathTestRun.correct,
+                  selectedIndex:savedPathTestRun.selectedIndex,answered:savedPathTestRun.answered
+                };
+              }
+            }
+          } catch(error) {
+            console.error("Could not load the saved final unit test; starting a new test.",error);
+          }
+        }
         learningState={
           totalXp:Number.isFinite(parsed.totalXp)&&parsed.totalXp>=0?parsed.totalXp:0,
           completed,sublessons,
           sublessonLayouts:validateLearningSublessonLayouts(parsed.sublessonLayouts),
-          run:null
+          run:null,pathTest,pathTestRun
         };
         const run=parsed.run;
         const lesson=learningLessons.find(item=>item.id===run?.lessonId);
@@ -7576,7 +7612,7 @@
         }
       } catch(error) {
         console.error("Could not load saved learning progress; starting with a new path.",error);
-        learningState={totalXp:0,completed:{},sublessons:{},sublessonLayouts:{},run:null};
+        learningState={totalXp:0,completed:{},sublessons:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
       }
     }
 
@@ -7671,13 +7707,14 @@
 
     function getActiveQuizRun() {
       if(activeQuizMode==="lesson")return lessonChallengeState.run;
+      if(activeQuizMode==="pathTest")return learningState.pathTestRun;
       if(isCustomQuizMode())return customQuizRun;
       return learningState.run;
     }
 
     function getActiveQuestionReference(index=getActiveQuizRun()?.questionIndex) {
       if(!Number.isInteger(index))return null;
-      if(isCustomQuizMode())return activeQuizRefs[index]||null;
+      if(activeQuizMode==="pathTest"||isCustomQuizMode())return activeQuizRefs[index]||null;
       const run=getActiveQuizRun();
       if(!run?.questionIndexes)return null;
       return {
@@ -7750,6 +7787,77 @@
         throw new Error(`Not enough section quiz questions are configured for ${lesson.id}.`);
       }
       return selectLevelQuestionIndexes(lesson.id,sectionPool,learningQuestionCount);
+    }
+
+    function getAvailableTopicLessons() {
+      return learningLessons.filter(lesson=>isStudyLessonAvailable(lesson.id));
+    }
+
+    function getAvailablePathUnits() {
+      return [...getAvailableTopicLessons(),pathTestLesson];
+    }
+
+    function isPathTestUnlocked() {
+      const availableLessons=getAvailableTopicLessons();
+      return availableLessons.length>0&&availableLessons.every(lesson=>Boolean(learningState.completed[lesson.id]?.completed));
+    }
+
+    function isPathTestReferenceUsable(reference) {
+      const entry=questionFromReference(reference);
+      return Boolean(entry&&isStudyLessonAvailable(entry.lesson.id));
+    }
+
+    function pathTestRunMatchesSelection(run) {
+      if(!run)return true;
+      return Array.isArray(run.references)
+        &&run.references.length>0
+        &&run.references.length<=PATH_TEST_QUESTION_COUNT
+        &&run.references.every(isPathTestReferenceUsable);
+    }
+
+    function getPathTestQuestionRefs() {
+      const topics=getAvailableTopicLessons();
+      if(topics.length===0)return [];
+      const queues=topics.map(lesson=>{
+        const pool=learningSectionQuestionPools.get(lesson.id)||[];
+        const preferred=[];
+        const fallback=[];
+        pool.forEach((question,index)=>{
+          const reference={lessonId:lesson.id,bank:"learning",index};
+          if(isQuizQuestionAllowed(lesson.id,question))preferred.push(reference);
+          else fallback.push(reference);
+        });
+        return {preferred:shuffleQuestionReferences(preferred),fallback:shuffleQuestionReferences(fallback)};
+      });
+      const usedPrompts=new Set();
+      const takeNext=queue=>{
+        while(queue.length) {
+          const reference=queue.shift();
+          const entry=questionFromReference(reference);
+          if(!entry)continue;
+          const promptKey=entry.question[0].trim().toLocaleLowerCase();
+          if(usedPrompts.has(promptKey))continue;
+          usedPrompts.add(promptKey);
+          return reference;
+        }
+        return null;
+      };
+      const selected=[];
+      for(const tier of ["preferred","fallback"]) {
+        while(selected.length<PATH_TEST_QUESTION_COUNT) {
+          let added=false;
+          for(const queuesForTopic of queues) {
+            if(selected.length>=PATH_TEST_QUESTION_COUNT)break;
+            const reference=takeNext(queuesForTopic[tier]);
+            if(reference) {
+              selected.push(reference);
+              added=true;
+            }
+          }
+          if(!added)break;
+        }
+      }
+      return shuffleQuestionReferences(selected);
     }
 
     function questionFromReference(reference) {
@@ -7922,7 +8030,7 @@
 
     function saveActiveQuizRun() {
       if(activeQuizMode==="lesson")saveLessonChallengeState();
-      else if(activeQuizMode==="path")saveLearningState();
+      else if(activeQuizMode==="path"||activeQuizMode==="pathTest")saveLearningState();
     }
 
     function isLearningLessonUnlocked(lesson) {
@@ -8698,10 +8806,10 @@
 
     let learningPathTransitionDirection="forward";
     function navigateLearningPathTo(lessonId,{focusTopic=false}={}) {
-      const availableLessons=learningLessons.filter(lesson=>isStudyLessonAvailable(lesson.id));
-      const nextIndex=availableLessons.findIndex(lesson=>lesson.id===lessonId);
+      const pathUnits=getAvailablePathUnits();
+      const nextIndex=pathUnits.findIndex(unit=>unit.id===lessonId);
       if(nextIndex<0)throw new Error(`Unknown Learning Path topic: ${lessonId}`);
-      const currentIndex=availableLessons.findIndex(lesson=>lesson.id===activeLearningUnitId);
+      const currentIndex=pathUnits.findIndex(unit=>unit.id===activeLearningUnitId);
       if(nextIndex===currentIndex) {
         if(focusTopic)document.querySelector("#learningPathUnits [aria-current='step']")?.focus({preventScroll:true});
         return;
@@ -8716,46 +8824,120 @@
     }
 
     function moveLearningPathTopic(offset) {
-      const availableLessons=learningLessons.filter(lesson=>isStudyLessonAvailable(lesson.id));
-      const currentIndex=availableLessons.findIndex(lesson=>lesson.id===activeLearningUnitId);
-      const nextLesson=availableLessons[currentIndex+offset];
-      if(nextLesson)navigateLearningPathTo(nextLesson.id);
+      const pathUnits=getAvailablePathUnits();
+      const currentIndex=pathUnits.findIndex(unit=>unit.id===activeLearningUnitId);
+      const nextUnit=pathUnits[currentIndex+offset];
+      if(nextUnit)navigateLearningPathTo(nextUnit.id);
     }
 
     function renderLearningPath() {
       const path=document.getElementById("learningPath");
       const topicMap=document.getElementById("learningPathUnits");
-      const availableLessons=learningLessons.filter(lesson=>isStudyLessonAvailable(lesson.id));
+      const availableLessons=getAvailableTopicLessons();
+      const pathUnits=getAvailablePathUnits();
       const completedCount=availableLessons.filter(lesson=>learningState.completed[lesson.id]?.completed).length;
-      if(!availableLessons.some(lesson=>lesson.id===activeLearningUnitId)) {
+      const pathTestUnlocked=isPathTestUnlocked();
+      const pathTestCompleted=Boolean(learningState.pathTest?.completed);
+      if(activeLearningUnitId!==PATH_TEST_ID&&!availableLessons.some(lesson=>lesson.id===activeLearningUnitId)) {
         activeLearningUnitId=availableLessons.find(lesson=>lesson.id===learningState.run?.lessonId)?.id
           ||availableLessons.find(lesson=>!learningState.completed[lesson.id]?.completed)?.id
-          ||availableLessons[0]?.id
-          ||null;
+          ||(availableLessons.length?PATH_TEST_ID:null);
       }
-      const activeUnitIndex=availableLessons.findIndex(lesson=>lesson.id===activeLearningUnitId);
+      const activeUnitIndex=pathUnits.findIndex(unit=>unit.id===activeLearningUnitId);
       topicMap.replaceChildren();
-      availableLessons.forEach((lesson,index)=>{
-        const completed=Boolean(learningState.completed[lesson.id]?.completed);
+      pathUnits.forEach((unit,index)=>{
+        const isPathTest=unit.id===PATH_TEST_ID;
+        const completed=isPathTest?pathTestCompleted:Boolean(learningState.completed[unit.id]?.completed);
+        const unlocked=isPathTest?pathTestUnlocked:isLearningLessonUnlocked(unit);
         const button=document.createElement("button");
         button.type="button";
-        button.className="learning-topic-choice";
-        button.dataset.unitSelect=lesson.id;
-        button.dataset.status=completed?"completed":isLearningLessonUnlocked(lesson)?"available":"locked";
-        button.textContent=String(index+1).padStart(2,"0");
-        button.title=translateValue(lesson.title);
+        button.className=isPathTest?"learning-topic-choice learning-final-test-choice":"learning-topic-choice";
+        button.dataset.unitSelect=unit.id;
+        button.dataset.status=completed?"completed":unlocked?"available":"locked";
+        button.textContent=isPathTest?"★":String(index+1).padStart(2,"0");
+        button.title=translateValue(unit.title);
         button.setAttribute("aria-label",`${translateMessage("learning.unitTitle","Unit {number}: {title}",{
-          number:index+1,title:translateValue(lesson.title)
-        })}${completed?` · ${translateValue("Completed")}`:""}`);
-        if(lesson.id===activeLearningUnitId)button.setAttribute("aria-current","step");
+          number:index+1,title:translateValue(unit.title)
+        })}${completed?` · ${translateValue("Completed")}`:isPathTest&&!unlocked?` · ${translateValue("Locked")}`:""}`);
+        if(unit.id===activeLearningUnitId)button.setAttribute("aria-current","step");
         topicMap.append(button);
       });
       document.getElementById("learningPathPrevious").disabled=activeUnitIndex<=0;
-      document.getElementById("learningPathNext").disabled=activeUnitIndex<0||activeUnitIndex>=availableLessons.length-1;
-      document.getElementById("learningPathTopicPosition").textContent=availableLessons.length
-        ?`Unit ${activeUnitIndex+1} of ${availableLessons.length} · ${completedCount} complete`
+      document.getElementById("learningPathNext").disabled=activeUnitIndex<0||activeUnitIndex>=pathUnits.length-1;
+      document.getElementById("learningPathTopicPosition").textContent=pathUnits.length
+        ?`Unit ${activeUnitIndex+1} of ${pathUnits.length} · ${completedCount} complete`
         :"Choose at least one topic in the welcome topic and section picker.";
       path.replaceChildren();
+      if(activeLearningUnitId===PATH_TEST_ID) {
+        const unitNumber=activeUnitIndex+1;
+        const row=document.createElement("article");
+        row.className="learning-unit learning-final-test-unit";
+        row.dataset.lessonId=PATH_TEST_ID;
+        row.dataset.status=pathTestCompleted?"completed":pathTestUnlocked?"available":"locked";
+        row.dataset.transitionDirection=learningPathTransitionDirection;
+        row.style.setProperty("--unit-progress",`${pathTestCompleted?100:0}%`);
+        const header=document.createElement("div");
+        header.className="learning-unit-header";
+        const unitIndex=document.createElement("span");
+        unitIndex.className="learning-unit-index";
+        unitIndex.textContent=String(unitNumber).padStart(2,"0");
+        unitIndex.setAttribute("aria-hidden","true");
+        const headerCopy=document.createElement("div");
+        headerCopy.className="learning-unit-header-copy";
+        const title=document.createElement("span");
+        title.className="learning-unit-title";
+        title.setAttribute("role","heading");
+        title.setAttribute("aria-level","3");
+        title.textContent=translateMessage("learning.unitTitle","Unit {number}: {title}",{
+          number:unitNumber,title:translateValue(pathTestLesson.title)
+        });
+        const subtitle=document.createElement("span");
+        subtitle.className="learning-unit-subtitle";
+        subtitle.textContent=translateValue(pathTestLesson.subtitle);
+        headerCopy.append(title,subtitle);
+        const unitProgress=document.createElement("span");
+        unitProgress.className="learning-unit-progress";
+        unitProgress.textContent=translateMessage("learning.unitProgress","{current} of {total}",{
+          current:pathTestCompleted?1:0,total:1
+        });
+        unitProgress.setAttribute("aria-label",translateMessage("learning.missionsCompleted","{current} of {total} missions completed",{
+          current:pathTestCompleted?1:0,total:1
+        }));
+        header.append(unitIndex,headerCopy,unitProgress);
+        row.append(header);
+        const missionTrack=document.createElement("div");
+        missionTrack.className="learning-unit-missions learning-final-test-missions";
+        missionTrack.setAttribute("aria-label",`${translateValue(pathTestLesson.title)} missions`);
+        const mission=document.createElement("article");
+        mission.className="learning-mission learning-section-quiz";
+        mission.dataset.status=pathTestCompleted?"completed":pathTestUnlocked?"current":"locked";
+        const testButton=document.createElement("button");
+        testButton.type="button";
+        testButton.className="learning-mission-node";
+        testButton.dataset.pathTestStart="true";
+        testButton.disabled=!pathTestUnlocked;
+        testButton.textContent=pathTestCompleted?"✓":"★";
+        testButton.setAttribute("aria-label",`${translateValue(pathTestCompleted?"Review final unit test":pathTestUnlocked?"Start final unit test":"Locked")}: ${translateValue(pathTestLesson.title)}`);
+        const copy=document.createElement("div");
+        copy.className="learning-mission-copy";
+        const meta=document.createElement("div");
+        meta.className="learning-mission-meta";
+        const status=document.createElement("span");
+        status.className="learning-mission-status";
+        status.textContent=translateValue(pathTestCompleted?"Completed":pathTestUnlocked?"Ready now":"Locked");
+        const time=document.createElement("span");
+        time.textContent=translateMessage("learning.pathTest.time","{count} questions · 25 min",{count:PATH_TEST_QUESTION_COUNT});
+        meta.append(status,time);
+        const missionTitle=document.createElement("h4");
+        missionTitle.textContent=translateValue(pathTestLesson.title);
+        const description=document.createElement("p");
+        description.textContent=translateValue(pathTestUnlocked||pathTestCompleted?"Covers every topic in your learning path.":"Complete every topic unit to unlock the final unit test.");
+        copy.append(meta,missionTitle,description);
+        mission.append(testButton,copy);
+        missionTrack.append(mission);
+        row.append(missionTrack);
+        path.append(row);
+      }
       learningLessons.forEach(lesson=>{
         if(lesson.id!==activeLearningUnitId)return;
         const unitNumber=activeUnitIndex+1;
@@ -8929,6 +9111,15 @@
         setPageTab("lessons");
         return;
       }
+      if(activeQuizMode==="pathTest") {
+        activeQuizMode="path";
+        activeLearningLesson=null;
+        activeQuizQuestions=null;
+        activeQuizRefs=[];
+        setPageTab("learning");
+        renderLearningPath();
+        return;
+      }
       if(isCustomQuizMode()) {
         const origin=customQuizOrigin;
         activeQuizMode="path";
@@ -8940,6 +9131,46 @@
       }
       document.getElementById("learningBack").textContent="← Path";
       document.getElementById("learningCompleteButton").textContent="Back to the path";
+    }
+
+    function startPathUnitTest() {
+      if(!isPathTestUnlocked())return;
+      let savedRun=learningState.pathTestRun;
+      if(savedRun&&!pathTestRunMatchesSelection(savedRun))savedRun=null;
+      let refs=[];
+      if(savedRun) {
+        try {
+          refs=validateMissedQuestionRefs(savedRun.references).filter(isPathTestReferenceUsable);
+        } catch(error) {
+          console.error("Could not resume the final unit test; starting a new test.",error);
+          savedRun=null;
+          refs=[];
+        }
+        if(refs.length!==savedRun.references.length)savedRun=null;
+      }
+      if(!savedRun)refs=getPathTestQuestionRefs();
+      if(refs.length===0)return;
+      activeQuizMode="pathTest";
+      customQuizRun=null;
+      activeQuizRefs=refs;
+      activeLearningLesson=questionFromReference(refs[0])?.lesson||null;
+      activeQuizQuestions=refs.map(reference=>questionFromReference(reference).question);
+      learningState.pathTestRun=savedRun||{
+        references:refs,questionIndex:0,correct:0,selectedIndex:null,answered:false
+      };
+      saveActiveQuizRun();
+      const hintPanel=document.getElementById("learningHint");
+      hintPanel.hidden=true;
+      hintPanel.dataset.questionKey="";
+      document.getElementById("learningBack").textContent=translateValue("← Path");
+      document.getElementById("learningCompleteButton").textContent=translateValue("Back to the path");
+      document.getElementById("learningPathView").hidden=true;
+      document.getElementById("learningQuiz").hidden=false;
+      document.getElementById("learningQuestionCard").hidden=false;
+      document.getElementById("learningComplete").hidden=true;
+      renderLearningQuestion();
+      writePageRoute("learning-path");
+      document.getElementById("learningQuestion").focus({preventScroll:true});
     }
 
     function startLearningLesson(lesson,mode="path") {
@@ -9003,7 +9234,9 @@
           ?customQuizOrigin==="path"?"Back to the path":"Back to Practice Quizzes"
           :"Back to the path"
       );
-      document.getElementById("learningLessonLabel").textContent=translateValue(lesson.title);
+      document.getElementById("learningLessonLabel").textContent=activeQuizMode==="pathTest"
+        ?`${translateValue("Final unit test")} · ${translateValue(lesson.title)}`
+        :translateValue(lesson.title);
       document.getElementById("learningQuestionCount").textContent=`${run.questionIndex+1} / ${questions.length}`;
       document.querySelector(".learning-quiz-meter").setAttribute("aria-valuenow",String(run.questionIndex));
       document.getElementById("learningQuizProgressFill").style.width=`${run.questionIndex/questions.length*100}%`;
@@ -9024,8 +9257,8 @@
       const hintButton=document.getElementById("learningHintButton");
       hintButton.setAttribute("aria-expanded",String(!hintPanel.hidden));
       hintButton.textContent=translateValue(hintPanel.hidden?"Show hint":"Hide hint");
-      const scoreLabel=activeQuizMode==="custom"?"correct in this test":activeQuizMode==="retry"?"correct in this retry":activeQuizMode==="review"?"correct in this review":"points this lesson";
-      document.getElementById("learningQuizScore").textContent=`✦ ${isCustomQuizMode()?run.correct:run.correct*10} ${translateValue(scoreLabel)}`;
+      const scoreLabel=activeQuizMode==="pathTest"?"correct on this test":activeQuizMode==="custom"?"correct in this test":activeQuizMode==="retry"?"correct in this retry":activeQuizMode==="review"?"correct in this review":"points this lesson";
+      document.getElementById("learningQuizScore").textContent=`✦ ${isCustomQuizMode()||activeQuizMode==="pathTest"?run.correct:run.correct*10} ${translateValue(scoreLabel)}`;
       const choicesElement=document.getElementById("learningChoices");
       choicesElement.replaceChildren();
       choices.forEach((_,index)=>{
@@ -9056,8 +9289,29 @@
       }
       const submit=document.getElementById("learningSubmit");
       submit.disabled=!run.answered&&selectedLearningChoice===null;
-      submit.textContent=translateValue(run.answered?(run.questionIndex===questions.length-1?"Finish lesson":"Continue"):"Check answer");
+      submit.textContent=translateValue(run.answered?(run.questionIndex===questions.length-1?(activeQuizMode==="pathTest"?"Finish test":"Finish lesson"):"Continue"):"Check answer");
       submit.dataset.mode=run.answered?"continue":"check";
+    }
+
+    function renderLearningCompleteScore(correct,total) {
+      const ring=document.getElementById("learningCompleteScoreRing");
+      if(!ring)return;
+      const safeTotal=Math.max(0,Math.round(Number(total)||0));
+      const safeCorrect=Math.max(0,Math.min(safeTotal,Math.round(Number(correct)||0)));
+      const wrong=Math.max(0,safeTotal-safeCorrect);
+      const percent=safeTotal?Math.round(safeCorrect/safeTotal*100):0;
+      ring.style.setProperty("--score-percent",String(percent));
+      ring.setAttribute("aria-label",translateMessage("learning.pathTest.scoreRing","{percent}% correct",{percent}));
+      document.getElementById("learningCompletePercent").textContent=`${percent}%`;
+      document.getElementById("learningCompleteCorrect").textContent=String(safeCorrect);
+      document.getElementById("learningCompleteWrong").textContent=String(wrong);
+      document.getElementById("learningCompleteBarCorrect").style.width=`${safeTotal?safeCorrect/safeTotal*100:0}%`;
+      document.getElementById("learningCompleteBarWrong").style.width=`${safeTotal?wrong/safeTotal*100:0}%`;
+      const bar=document.getElementById("learningCompleteBar");
+      bar.setAttribute("aria-valuenow",String(percent));
+      bar.setAttribute("aria-label",translateMessage("learning.pathTest.scoreSummary","{correct} correct, {wrong} wrong, {percent}% score",{
+        correct:safeCorrect,wrong,percent
+      }));
     }
 
     function submitLearningAnswer() {
@@ -9101,6 +9355,28 @@
           {score:run.correct,total:questions.length}
         );
         document.getElementById("learningCompleteButton").textContent=translateValue(customQuizOrigin==="path"?"Back to the path":"Back to Practice Quizzes");
+        renderLearningCompleteScore(run.correct,questions.length);
+        return;
+      }
+      if(activeQuizMode==="pathTest") {
+        const score=run.correct;
+        const previousBest=learningState.pathTest.bestScore;
+        learningState.pathTest={completed:true,bestScore:Math.max(score,previousBest??0)};
+        learningState.pathTestRun=null;
+        saveLearningState();
+        recordStudyActivity();
+        document.getElementById("learningQuestionCard").hidden=true;
+        document.getElementById("learningComplete").hidden=false;
+        document.getElementById("learningCompleteTitle").textContent=translateValue(score===questions.length?"Perfect unit test!":"Unit test complete!");
+        document.getElementById("learningCompleteText").textContent=translateMessage(
+          "learning.pathTest.complete",
+          "You got {score} of {total} correct on the final unit test.",
+          {score,total:questions.length}
+        );
+        document.getElementById("learningCompleteButton").textContent=translateValue("Back to the path");
+        renderLearningCompleteScore(score,questions.length);
+        celebrateLearningCompletion();
+        renderLearningPath();
         return;
       }
       if(activeQuizMode==="lesson") {
@@ -9120,6 +9396,7 @@
             :"You got {score} of {total} correct. Your best score for this challenge is {best}.",
           {score,total:questions.length,best:Math.max(score,previousBest)}
         );
+        renderLearningCompleteScore(score,questions.length);
         celebrateLearningCompletion();
         renderLessonCatalogActions();
         return;
@@ -9149,6 +9426,7 @@
             :"You got {score} of {total} correct. This replay won’t add duplicate points. You’ve completed the whole path!",
         {score,total:questions.length,xp:earnedXp,lesson:nextLesson?translateValue(nextLesson.title):""}
       );
+      renderLearningCompleteScore(score,questions.length);
       celebrateLearningCompletion();
       renderLearningPath();
     }
@@ -9497,6 +9775,11 @@
           if(lesson&&sublesson)openLearningSublesson(lesson,sublesson);
           return;
         }
+        const pathTestButton=event.target.closest("[data-path-test-start]");
+        if(pathTestButton) {
+          if(!pathTestButton.disabled)startPathUnitTest();
+          return;
+        }
         const button=event.target.closest("button[data-lesson-id]");
         const lesson=learningLessons.find(item=>item.id===button?.dataset.lessonId);
         if(!lesson||button.disabled)return;
@@ -9816,6 +10099,18 @@
         document.getElementById("learningQuiz").hidden=true;
         document.getElementById("learningPathView").hidden=false;
         setPageTab(origin==="path"?"learning":"lessons");
+      }
+      if(learningState.pathTestRun&&!pathTestRunMatchesSelection(learningState.pathTestRun)) {
+        learningState.pathTestRun=null;
+        saveLearningState();
+        if(activeQuizMode==="pathTest") {
+          activeQuizMode="path";
+          activeLearningLesson=null;
+          activeQuizQuestions=null;
+          activeQuizRefs=[];
+          document.getElementById("learningQuiz").hidden=true;
+          document.getElementById("learningPathView").hidden=false;
+        }
       }
 
       const activeTab=document.querySelector(".page-tab[aria-selected=true]");
@@ -10404,6 +10699,30 @@
       };
     }
 
+    function validateSaveCodePathTestRun(value) {
+      if(value===undefined||value===null)return null;
+      assertSaveCodeObject(value,"Learning Path unit test run",["references","questionIndex","correct","selectedIndex","answered"]);
+      const references=validateMissedQuestionRefs(value.references);
+      if(references.length===0||references.length>PATH_TEST_QUESTION_COUNT) {
+        throw new Error("Learning Path unit test run contains invalid question references.");
+      }
+      if(!Number.isInteger(value.questionIndex)||value.questionIndex<0||value.questionIndex>=references.length
+        ||!Number.isInteger(value.correct)||value.correct<0||value.correct>value.questionIndex+(value.answered===true?1:0)
+        ||typeof value.answered!=="boolean") {
+        throw new Error("Learning Path unit test run contains invalid quiz progress.");
+      }
+      const choices=questionFromReference(references[value.questionIndex]).question[1];
+      if(value.answered
+        ?!Number.isInteger(value.selectedIndex)||value.selectedIndex<0||value.selectedIndex>=choices.length
+        :value.selectedIndex!==null) {
+        throw new Error("Learning Path unit test run contains an invalid answer selection.");
+      }
+      return {
+        references,questionIndex:value.questionIndex,correct:value.correct,
+        selectedIndex:value.selectedIndex,answered:value.answered
+      };
+    }
+
     function validateDailyPuzzleData(value) {
       if(value===undefined)return null;
       assertSaveCodeObject(value,"Daily puzzle",["version","date","clueIndex","completed","solved"]);
@@ -10450,7 +10769,7 @@
           :normalizeStudyContentSelection(allStudyContentIds());
       const learningBanks=new Map(learningLessons.map(lesson=>[lesson.id,learningSectionQuestionPools.get(lesson.id)]));
       const challengeBanks=new Map(Object.entries(lessonChallengeQuestions));
-      assertSaveCodeObject(value.learningProgress,"Learning Path progress",["version","totalXp","completed","sublessons","sublessonLayouts","run"]);
+      assertSaveCodeObject(value.learningProgress,"Learning Path progress",["version","totalXp","completed","sublessons","sublessonLayouts","run","pathTest","pathTestRun"]);
       if(value.learningProgress.version!==1||!Number.isInteger(value.learningProgress.totalXp)
         ||value.learningProgress.totalXp<0||value.learningProgress.totalXp>learningLessons.length*learningQuestionCount*10) {
         throw new Error("Learning Path points are invalid.");
@@ -10467,6 +10786,17 @@
       });
       const learningSublessonLayouts=validateLearningSublessonLayouts(value.learningProgress.sublessonLayouts);
       const learningRun=validateSaveCodeRun(value.learningProgress.run,learningBanks,learningCompleted,"Learning Path");
+      const rawPathTest=value.learningProgress.pathTest;
+      let learningPathTest={completed:false,bestScore:null};
+      if(rawPathTest!==undefined) {
+        assertSaveCodeObject(rawPathTest,"Learning Path unit test",["completed","bestScore"]);
+        if(typeof rawPathTest.completed!=="boolean"
+          ||!(rawPathTest.bestScore===null||(Number.isInteger(rawPathTest.bestScore)&&rawPathTest.bestScore>=0&&rawPathTest.bestScore<=PATH_TEST_QUESTION_COUNT))) {
+          throw new Error("Learning Path unit test progress is invalid.");
+        }
+        learningPathTest={completed:rawPathTest.completed,bestScore:rawPathTest.bestScore};
+      }
+      const learningPathTestRun=validateSaveCodePathTestRun(value.learningProgress.pathTestRun);
       assertSaveCodeObject(value.lessonChallenges,"Quiz results",["version","completed","run"]);
       if(value.lessonChallenges.version!==1)throw new Error("Quiz results use an unsupported format.");
       const challengeCompleted=validateSaveCodeCompletions(value.lessonChallenges.completed,challengeBanks,"Quiz results");
@@ -10505,7 +10835,8 @@
         version:1,
         learningProgress:{
           version:1,totalXp:value.learningProgress.totalXp,completed:learningCompleted,
-          sublessons:learningSublessonCompletions,sublessonLayouts:learningSublessonLayouts,run:learningRun
+          sublessons:learningSublessonCompletions,sublessonLayouts:learningSublessonLayouts,run:learningRun,
+          pathTest:learningPathTest,pathTestRun:learningPathTestRun
         },
         lessonChallenges:{version:1,completed:challengeCompleted,run:challengeRun},
         displaySettings:{
@@ -10637,7 +10968,9 @@
       learningState={
         totalXp:payload.learningProgress.totalXp,completed:payload.learningProgress.completed,
         sublessons:payload.learningProgress.sublessons,
-        sublessonLayouts:payload.learningProgress.sublessonLayouts,run:payload.learningProgress.run
+        sublessonLayouts:payload.learningProgress.sublessonLayouts,run:payload.learningProgress.run,
+        pathTest:payload.learningProgress.pathTest??{completed:false,bestScore:null},
+        pathTestRun:payload.learningProgress.pathTestRun??null
       };
       lessonChallengeState={completed:payload.lessonChallenges.completed,run:payload.lessonChallenges.run};
       missedQuestionRefs=[...payload.missedQuestions];

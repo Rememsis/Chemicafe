@@ -1796,6 +1796,21 @@
       <section class="learning-complete" id="learningComplete" hidden aria-live="polite">
         <div class="learning-complete-icon" aria-hidden="true">✦</div>
         <h2 id="learningCompleteTitle">Lesson complete!</h2>
+        <div class="learning-complete-result" id="learningCompleteResult">
+          <div class="learning-score-ring" id="learningCompleteScoreRing" role="img" aria-label="0% correct" style="--score-percent:0">
+            <div class="learning-score-ring-inner"><strong id="learningCompletePercent">0%</strong><span>Score</span></div>
+          </div>
+          <div class="learning-score-details">
+            <div class="learning-score-counts">
+              <div class="learning-score-count correct"><span class="learning-score-dot" aria-hidden="true"></span><span>Correct</span><strong id="learningCompleteCorrect">0</strong></div>
+              <div class="learning-score-count wrong"><span class="learning-score-dot" aria-hidden="true"></span><span>Wrong</span><strong id="learningCompleteWrong">0</strong></div>
+            </div>
+            <div class="learning-score-bar" id="learningCompleteBar" role="progressbar" aria-label="Quiz score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="learning-score-bar-correct" id="learningCompleteBarCorrect"></span>
+              <span class="learning-score-bar-wrong" id="learningCompleteBarWrong"></span>
+            </div>
+          </div>
+        </div>
         <p id="learningCompleteText"></p>
         <button class="learning-submit" id="learningCompleteButton" type="button">Back to the path</button>
       </section>
@@ -2230,7 +2245,8 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.7.1</p><h2>Clean Page URLs for Search Engines<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>Every tool page, lesson, and section now has its own clean web address without a # symbol, such as /periodic-table/ and /lesson/atoms/. Old # links still work and open the same page. Each page now has its own title, description, and canonical link, and the sitemap lists every main page and lesson so search engines can index pages separately.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.7.2</p><h2>Final Learning Path Unit Test and Score Summary<span class="update-badge">LATEST</span><span class="update-badge">MINOR UPDATE</span></h2><p>The Learning Path now ends with a final unit test that covers every selected topic in one 40-question test. It unlocks after all topic units are complete and saves your progress. The finish page for every quiz now shows a score circle with the percent correct, counts for correct and wrong answers, and a colored score bar.</p></article>
+      <article class="molecule-card update-entry"><p>Version 3.7.1</p><h2>Clean Page URLs for Search Engines<span class="update-badge">MINOR UPDATE</span></h2><p>Every tool page, lesson, and section now has its own clean web address without a # symbol, such as /periodic-table/ and /lesson/atoms/. Old # links still work and open the same page. Each page now has its own title, description, and canonical link, and the sitemap lists every main page and lesson so search engines can index pages separately.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.7</p><h2>Seasonal Effects, a Home Page Refresh, and Smarter Chema<span class="update-badge">NEW FEATURES</span></h2><p>New seasonal effects appear automatically on special dates: snow from December 20 to 26, New Year fireworks from December 31 to January 2, an Easter egg hunt with decorated eggs and hidden surprises from 2 days before to 2 days after Easter, a fake April Fools paywall (clearly marked as a joke), summer sunshine and bubbles from June 1 to July 30, pumpkins and bats from October 26 to November 1, and turkeys with fall leaves from November 21 to 28. Everything is built into Chemicafe and works offline. Each theme also has its own full-page background, with snow piles in winter and leaf piles for fall and Halloween. You can turn seasonal effects off in Settings, under Effects and performance. The home page has a fresh look with glass cards, a bento feature grid, orbit art, and a glowing call-to-action panel. Every Explore page now has a Key terms and lessons guide, sidebar tabs show Updated! tags, and Chema solves more problems step by step, including pH, dilution, gas laws, stoichiometry, oxidation numbers, significant figures, half-life, and empirical formulas, with new example prompts.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.6</p><h2>Review Today, Read-Aloud Lessons, and Printable Worksheets<span class="update-badge">NEW FEATURES</span></h2><p>New Review today card: questions you miss return after 1, 3, and 7 days, and each correct review moves them forward until they leave the list. The Lessons page now has a Listen button that reads each lesson aloud in your chosen language. You can now print a practice worksheet with an answer key from the mixed-topic test builder.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.5</p><h2>A New Home Page, Faster Loads, and Fresh Updates<span class="update-badge">MAJOR UPDATE</span></h2><p>New home page: a clear hero with key stats, quick chemistry facts, an element spotlight, a call-to-action band, an About me section with photo, and social links. The header now shows on the home page, feature cards and element cards open the tools they describe, and tool-only buttons are hidden there. The language picker now shows on tablets. Every element now has a notable fact, and a small note marks English-only facts in other languages. The site loads faster: CSS and JavaScript are now separate cached files, and the About photo is much smaller. The offline cache now always fetches fresh files when online, so updates appear right away.</p></article>
