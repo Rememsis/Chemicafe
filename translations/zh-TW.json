@@ -5206,6 +5206,9 @@
     "@learning.pathTest.scoreRing": "正確率 {percent}%",
     "@learning.pathTest.scoreSummary": "正確 {correct}，錯誤 {wrong}，得分 {percent}%",
     "@learning.pathTest.time": "{count} 題 · 約 25 分鐘",
+    "Older updates": "較早的更新",
+    "Final Learning Path Unit Test, Score Summary, iPhone Fix, and Collapsible Update Log": "學習路徑最終單元測驗、完成頁得分摘要、iPhone 修正與可折疊更新日誌",
+    "The Learning Path now ends with a final unit test that covers every selected topic in one 40-question test. It unlocks after all topic units are complete and saves your progress. The finish page for every quiz now shows a score circle with the percent correct, counts for correct and wrong answers, and a colored score bar. The Periodic Table no longer crashes on iPhone and iPad: on those devices, the heavy glass effect is replaced with a soft blur. The Update log now folds older updates into one collapsible Older updates section, so the page stays short and you can open any older update when you want.": "學習路徑現在以最終單元測驗結束，用 40 道題涵蓋所有已選主題。完成所有主題單元後即可解鎖，並會儲存進度。現在每個測驗的完成頁面都會顯示正確率圓環、正確與錯誤題數，以及彩色得分條。元素週期表在 iPhone 和 iPad 上不再當機：在這些裝置上，較重的玻璃效果已改為柔和的模糊效果。更新日誌現在把較早的更新收進一個可折疊的「較早的更新」區塊，頁面保持簡短，需要時可以隨時打開任何舊更新。",
     "Version 3.7.2": "Version 3.7.2",
     "Final Learning Path Unit Test and Score Summary": "學習路徑最終單元測驗與完成頁得分摘要",
     "The Learning Path now ends with a final unit test that covers every selected topic in one 40-question test. It unlocks after all topic units are complete and saves your progress. The finish page for every quiz now shows a score circle with the percent correct, counts for correct and wrong answers, and a colored score bar.": "學習路徑現在以最終單元測驗結束，用 40 道題涵蓋所有已選主題。完成所有主題單元後即可解鎖，並會儲存進度。現在每個測驗的完成頁面都會顯示正確率圓環、正確與錯誤題數，以及彩色得分條。"

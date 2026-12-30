@@ -5206,6 +5206,9 @@
     "@learning.pathTest.scoreRing": "정답률 {percent}%",
     "@learning.pathTest.scoreSummary": "정답 {correct}, 오답 {wrong}, 점수 {percent}%",
     "@learning.pathTest.time": "{count}문제 · 25분",
+    "Older updates": "이전 업데이트",
+    "Final Learning Path Unit Test, Score Summary, iPhone Fix, and Collapsible Update Log": "학습 경로 최종 단원 시험, 결과 점수 요약, iPhone 수정 및 접을 수 있는 업데이트 기록",
+    "The Learning Path now ends with a final unit test that covers every selected topic in one 40-question test. It unlocks after all topic units are complete and saves your progress. The finish page for every quiz now shows a score circle with the percent correct, counts for correct and wrong answers, and a colored score bar. The Periodic Table no longer crashes on iPhone and iPad: on those devices, the heavy glass effect is replaced with a soft blur. The Update log now folds older updates into one collapsible Older updates section, so the page stays short and you can open any older update when you want.": "학습 경로 끝에 선택한 모든 주제를 다루는 40문제 최종 단원 시험이 추가되었습니다. 모든 주제 단원을 완료하면 잠금이 해제되고 진행 상황이 저장됩니다. 이제 모든 퀴즈의 완료 화면에 정답률을 보여 주는 원형 표시, 정답·오답 개수, 색상이 있는 점수 막대가 표시됩니다. iPhone과 iPad에서 주기율표가 더 이상 충돌하지 않습니다. 해당 기기에서는 무거운 유리 효과를 부드러운 흐림으로 바꿨습니다. 업데이트 기록은 이전 업데이트를 ‘이전 업데이트’라는 하나의 접을 수 있는 섹션으로 모았습니다. 이제 페이지가 짧고, 원하는 이전 업데이트를 언제든 열 수 있습니다.",
     "Version 3.7.2": "Version 3.7.2",
     "Final Learning Path Unit Test and Score Summary": "학습 경로 최종 단원 시험 및 결과 점수 요약",
     "The Learning Path now ends with a final unit test that covers every selected topic in one 40-question test. It unlocks after all topic units are complete and saves your progress. The finish page for every quiz now shows a score circle with the percent correct, counts for correct and wrong answers, and a colored score bar.": "학습 경로 끝에 선택한 모든 주제를 다루는 40문제 최종 단원 시험이 추가되었습니다. 모든 주제 단원을 완료하면 잠금이 해제되고 진행 상황이 저장됩니다. 이제 모든 퀴즈의 완료 화면에 정답률을 보여 주는 원형 표시, 정답·오답 개수, 색상이 있는 점수 막대가 표시됩니다."

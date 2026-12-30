@@ -15675,6 +15675,51 @@
       else if(!startsOnHome)showIfNewRelease();
     }
 
+    /* UPDATE LOG: keep the newest card open and fold older releases into
+       expandable rows so the page stays short. */
+    function initializeUpdateLogCollapse() {
+      const entries=Array.from(document.querySelectorAll("#updatesPage .update-list > .update-entry"));
+      if(entries.length<2)return;
+      const folded=[];
+      entries.slice(1).forEach(entry=>{
+        if(entry.tagName!=="ARTICLE")return;
+        const version=entry.querySelector(":scope > p");
+        const title=entry.querySelector(":scope > h2");
+        const description=entry.querySelectorAll(":scope > p")[1];
+        if(!version||!title||!description)return;
+        const details=document.createElement("details");
+        details.className=`${entry.className} update-collapsible`;
+        const summary=document.createElement("summary");
+        summary.className="update-summary";
+        const versionLabel=document.createElement("span");
+        versionLabel.className="update-summary-version";
+        versionLabel.textContent=version.textContent;
+        summary.append(versionLabel,title);
+        const body=document.createElement("div");
+        body.className="update-body";
+        body.append(description);
+        details.append(summary,body);
+        entry.replaceWith(details);
+        folded.push(details);
+      });
+      if(!folded.length)return;
+      const archive=document.createElement("details");
+      archive.className="molecule-card update-collapsible update-archive";
+      const archiveSummary=document.createElement("summary");
+      archiveSummary.className="update-summary";
+      const archiveTitle=document.createElement("h2");
+      archiveTitle.textContent="Older updates";
+      const archiveCount=document.createElement("span");
+      archiveCount.className="update-summary-version";
+      archiveCount.textContent=`(${folded.length})`;
+      archiveSummary.append(archiveTitle,archiveCount);
+      const archiveBody=document.createElement("div");
+      archiveBody.className="update-archive-body";
+      archiveBody.append(...folded);
+      archive.append(archiveSummary,archiveBody);
+      entries[0].after(archive);
+    }
+
     /* HOME START BUTTON: opens the periodic table, then the welcome dialog
        for new visitors or the update dialog for returning visitors.
        Keep id="startLearningButton" and data-start-learning on the home buttons.
@@ -16840,6 +16885,7 @@
     initializeStudyContentSelection();
     initializeFlashcards();
     initializeUpdateNotice();
+    initializeUpdateLogCollapse();
     languageSelect.addEventListener("change",()=>setLanguage(languageSelect.value));
     document.getElementById("welcomeLanguageSelect").addEventListener("change",event=>setLanguage(event.currentTarget.value));
     let savedLanguage="en";
