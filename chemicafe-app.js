@@ -6701,6 +6701,7 @@
         }
         grid.append(card);
       });
+      applyModuleOrderToContainer(grid);
     }
 
     const lessonChallengeQuestions = {
@@ -7403,80 +7404,62 @@
     const pathTestLesson={id:PATH_TEST_ID,isPathTest:true,title:"Final unit test",subtitle:"Cover every topic in one 40-question test."};
     const miniLessonCount=Object.values(learningSublessons).reduce((total,items)=>total+items.length,0);
     const learningBadges=[
-      {id:"first-steps",title:"First Steps",description:"Finish your first mini-lesson.",emblem:"atom",tone:"bronze",icon:"⚛️",target:1},
-      {id:"mini-5",title:"Warming Up",description:"Finish 5 mini-lessons.",emblem:"star",tone:"bronze",icon:"🌟",target:5},
-      {id:"mini-10",title:"Mini-lesson Master",description:"Finish 10 mini-lessons.",emblem:"star",tone:"silver",icon:"⭐",target:10},
-      {id:"mini-25",title:"Mini-lesson Legend",description:"Finish 25 mini-lessons.",emblem:"gem",tone:"gold",icon:"💎",target:25},
-      {id:"mini-50",title:"Marathon Learner",description:"Finish 50 mini-lessons.",emblem:"crown",tone:"gold",icon:"🏆",target:50},
-      {id:"mini-75",title:"Mini-lesson Hero",description:"Finish 75 mini-lessons.",emblem:"star",tone:"gold",icon:"🌟",target:75},
-      {id:"mini-100",title:"Century Learner",description:"Finish 100 mini-lessons.",emblem:"gem",tone:"gold",icon:"💎",target:100},
-      {id:"mini-128",title:"Mini-lesson Grandmaster",description:`Finish all ${miniLessonCount} mini-lessons.`,emblem:"crown",tone:"gold",icon:"👑",target:miniLessonCount},
-      {id:"review-first",title:"Review Ready",description:"Finish your first section review quiz.",emblem:"check",tone:"bronze",icon:"✅",target:1},
-      {id:"review-5",title:"Review Regular",description:"Finish 5 section review quizzes.",emblem:"check",tone:"silver",icon:"📝",target:5},
-      {id:"review-10",title:"Review Expert",description:"Finish 10 section review quizzes.",emblem:"shield",tone:"gold",icon:"📚",target:10},
-      {id:"review-perfect",title:"Perfect Review",description:"Get 10 of 10 on a section review quiz.",emblem:"target",tone:"gold",icon:"🎯",target:10},
-      {id:"unit-first",title:"Final Test Finisher",description:"Finish the final unit test.",emblem:"bolt",tone:"silver",icon:"⚡",target:1},
-      {id:"unit-strong",title:"Strong Final Test",description:"Score 30 or higher on the final unit test.",emblem:"target",tone:"silver",icon:"🎯",target:30},
-      {id:"unit-perfect",title:"Perfect Unit Test",description:"Get 40 of 40 on the final unit test.",emblem:"star",tone:"gold",icon:"⭐",target:40},
-      {id:"streak-3",title:"3-Day Streak",description:"Study for 3 days in a row.",emblem:"flame",tone:"bronze",icon:"🔥",target:3},
-      {id:"streak-7",title:"7-Day Streak",description:"Study for 7 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:7},
-      {id:"streak-14",title:"14-Day Streak",description:"Study for 14 days in a row.",emblem:"flame",tone:"silver",icon:"🔥",target:14},
-      {id:"streak-30",title:"30-Day Streak",description:"Study for 30 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:30},
-      {id:"points-50",title:"50 Points",description:"Earn 50 points in the Learning Path.",emblem:"gem",tone:"bronze",icon:"✨",target:50},
-      {id:"points-100",title:"100 Points",description:"Earn 100 points in the Learning Path.",emblem:"gem",tone:"silver",icon:"💎",target:100},
-      {id:"points-500",title:"500 Points",description:"Earn 500 points in the Learning Path.",emblem:"crown",tone:"silver",icon:"👑",target:500},
-      {id:"points-1000",title:"1000 Points",description:"Earn 1000 points in the Learning Path.",emblem:"hex",tone:"gold",icon:"🏅",target:1000},
-      {id:"review-16",title:"Review Master",description:"Finish all 16 section review quizzes.",emblem:"shield",tone:"gold",icon:"📚",target:16},
-      {id:"review-perfect-10",title:"Flawless Reviewer",description:"Get 10 of 10 on 10 section review quizzes.",emblem:"target",tone:"gold",icon:"🎯",target:10},
-      {id:"streak-60",title:"60-Day Streak",description:"Study for 60 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:60},
-      {id:"streak-100",title:"100-Day Streak",description:"Study for 100 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:100},
-      {id:"points-1500",title:"1500 Points",description:"Earn 1500 points in the Learning Path.",emblem:"crown",tone:"gold",icon:"👑",target:1500}
+      {id:"mini-lessons",title:"Mini-lesson Master",description:"Finish mini-lessons to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"star",icon:"🌟",metric:"miniLessons",tiers:[{target:1,tone:"bronze"},{target:5,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:75,tone:"gold"},{target:100,tone:"diamond"},{target:miniLessonCount,tone:"diamond"}]},
+      {id:"section-reviews",title:"Review Master",description:"Finish section review quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"shield",icon:"📚",metric:"reviews",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:16,tone:"diamond"}]},
+      {id:"perfect-reviews",title:"Perfect Review",description:"Get 10 of 10 on section review quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"target",icon:"🎯",metric:"perfectReviews",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"diamond"}]},
+      {id:"final-test",title:"Final Test Finisher",description:"Finish the final unit test and improve your score to upgrade this badge.",emblem:"bolt",icon:"⚡",metric:"unitTest",tiers:[{target:1,tone:"bronze"},{target:learningUnitTestStrongScore,tone:"silver"},{target:PATH_TEST_QUESTION_COUNT,tone:"diamond"}]},
+      {id:"study-streak",title:"Study Streak",description:"Study on more days in a row to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"flame",icon:"🔥",metric:"streak",tiers:[{target:3,tone:"bronze"},{target:7,tone:"silver"},{target:14,tone:"silver"},{target:30,tone:"gold"},{target:60,tone:"gold"},{target:100,tone:"diamond"}]},
+      {id:"path-points",title:"Learning Points",description:"Earn Learning Path points to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"gem",icon:"💎",metric:"points",tiers:[{target:50,tone:"bronze"},{target:100,tone:"silver"},{target:500,tone:"gold"},{target:1000,tone:"gold"},{target:1500,tone:"diamond"}]}
     ];
     const sectionBadges=[
-      {id:"element-scout",title:"Element Scout",description:"Inspect 10 different elements in the periodic table.",emblem:"atom",tone:"bronze",icon:"🔬",target:10},
-      {id:"element-50",title:"Periodic Pro",description:"Inspect 50 different elements in the periodic table.",emblem:"hex",tone:"silver",icon:"🧪",target:50},
-      {id:"bohr-5",title:"Atom Viewer",description:"View 5 different atoms in the Bohr model.",emblem:"atom",tone:"silver",icon:"🔭",target:5},
-      {id:"lab-first",title:"Lab Technician",description:"Predict your first reaction in the Virtual lab.",emblem:"bolt",tone:"bronze",icon:"⚗️",target:1},
-      {id:"lab-10",title:"Virtual Chemist",description:"Predict 10 reactions in the Virtual lab.",emblem:"flame",tone:"silver",icon:"🧫",target:10},
-      {id:"flash-first",title:"Flashcard Starter",description:"Finish your first flashcard session.",emblem:"check",tone:"bronze",icon:"🗂️",target:1},
-      {id:"flash-5",title:"Flashcard Fan",description:"Finish 5 flashcard sessions.",emblem:"star",tone:"silver",icon:"🃏",target:5},
-      {id:"quiz-first",title:"Quiz Rookie",description:"Finish your first practice quiz.",emblem:"target",tone:"bronze",icon:"✏️",target:1},
-      {id:"quiz-5",title:"Quiz Champion",description:"Finish 5 practice quizzes.",emblem:"shield",tone:"gold",icon:"🏅",target:5},
-      {id:"quiz-perfect",title:"Perfect Practice",description:"Get 10 of 10 on a practice quiz.",emblem:"target",tone:"gold",icon:"🎯",target:10},
-      {id:"chema-first",title:"Curious Mind",description:"Ask Chema your first question.",emblem:"bolt",tone:"bronze",icon:"💬",target:1},
-      {id:"chema-10",title:"Chema Regular",description:"Ask Chema 10 questions.",emblem:"hex",tone:"gold",icon:"✳️",target:10},
-      {id:"puzzle-solver",title:"Puzzle Solver",description:"Solve the daily puzzle.",emblem:"gem",tone:"bronze",icon:"🧩",target:1},
-      {id:"element-100",title:"Periodic Master",description:"Inspect 100 different elements in the periodic table.",emblem:"hex",tone:"gold",icon:"🧪",target:100},
-      {id:"element-118",title:"Master of the Elements",description:"Inspect all 118 elements in the periodic table.",emblem:"crown",tone:"gold",icon:"👑",target:118},
-      {id:"bohr-20",title:"Atom Specialist",description:"View 20 different atoms in the Bohr model.",emblem:"atom",tone:"gold",icon:"🔬",target:20},
-      {id:"lab-25",title:"Lab Master",description:"Predict 25 reactions in the Virtual lab.",emblem:"flame",tone:"gold",icon:"🧪",target:25},
-      {id:"flash-10",title:"Flashcard Master",description:"Finish 10 flashcard sessions.",emblem:"star",tone:"gold",icon:"🗂️",target:10},
-      {id:"quiz-10",title:"Practice Pro",description:"Finish 10 practice quizzes.",emblem:"shield",tone:"gold",icon:"📝",target:10},
-      {id:"chema-25",title:"Chema Scholar",description:"Ask Chema 25 questions.",emblem:"hex",tone:"silver",icon:"💬",target:25},
-      {id:"puzzle-5",title:"Puzzle Pro",description:"Solve 5 daily puzzles.",emblem:"gem",tone:"gold",icon:"🧩",target:5},
-      {id:"toolbox-first",title:"Tool Tester",description:"Use a Toolbox tool once.",emblem:"check",tone:"bronze",icon:"🧰",target:1},
-      {id:"toolbox-10",title:"Toolbox Pro",description:"Use Toolbox tools 10 times.",emblem:"gem",tone:"gold",icon:"🧰",target:10},
-      {id:"bohr-50",title:"Atom Explorer",description:"View 50 different atoms in the Bohr model.",emblem:"atom",tone:"gold",icon:"🔭",target:50},
-      {id:"bohr-118",title:"Bohr Master",description:"View all 118 atoms in the Bohr model.",emblem:"crown",tone:"gold",icon:"🔬",target:118},
-      {id:"lab-50",title:"Lab Legend",description:"Predict 50 reactions in the Virtual lab.",emblem:"flame",tone:"gold",icon:"🧪",target:50},
-      {id:"lab-100",title:"Reaction Master",description:"Predict 100 reactions in the Virtual lab.",emblem:"crown",tone:"gold",icon:"⚗️",target:100},
-      {id:"flash-25",title:"Flashcard Legend",description:"Finish 25 flashcard sessions.",emblem:"star",tone:"gold",icon:"🗂️",target:25},
-      {id:"quiz-25",title:"Quiz Legend",description:"Finish 25 practice quizzes.",emblem:"shield",tone:"gold",icon:"📝",target:25},
-      {id:"chema-50",title:"Chema Expert",description:"Ask Chema 50 questions.",emblem:"hex",tone:"gold",icon:"💬",target:50},
-      {id:"chema-100",title:"Chema Master",description:"Ask Chema 100 questions.",emblem:"crown",tone:"gold",icon:"✳️",target:100},
-      {id:"puzzle-10",title:"Puzzle Master",description:"Solve 10 daily puzzles.",emblem:"gem",tone:"gold",icon:"🧩",target:10},
-      {id:"puzzle-25",title:"Puzzle Legend",description:"Solve 25 daily puzzles.",emblem:"crown",tone:"gold",icon:"🧩",target:25},
-      {id:"toolbox-25",title:"Toolbox Expert",description:"Use Toolbox tools 25 times.",emblem:"hex",tone:"silver",icon:"🧰",target:25},
-      {id:"toolbox-50",title:"Toolbox Master",description:"Use Toolbox tools 50 times.",emblem:"crown",tone:"gold",icon:"🧰",target:50}
+      {id:"periodic-elements",title:"Element Scout",description:"Inspect different elements in the periodic table to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"atom",icon:"🔬",metric:"elements",tiers:[{target:10,tone:"bronze"},{target:50,tone:"silver"},{target:100,tone:"gold"},{target:118,tone:"diamond"}]},
+      {id:"bohr-atoms",title:"Atom Viewer",description:"View different atoms in the Bohr model to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"atom",icon:"🔭",metric:"bohr",tiers:[{target:5,tone:"bronze"},{target:20,tone:"silver"},{target:50,tone:"gold"},{target:118,tone:"diamond"}]},
+      {id:"virtual-lab",title:"Virtual Chemist",description:"Predict reactions in the Virtual lab to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"flame",icon:"🧫",metric:"lab",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:100,tone:"diamond"}]},
+      {id:"flashcard-sessions",title:"Flashcard Master",description:"Finish flashcard sessions to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"star",icon:"🗂️",metric:"flashcards",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
+      {id:"practice-quiz",title:"Practice Pro",description:"Finish practice quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"shield",icon:"📝",metric:"practiceQuizzes",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
+      {id:"perfect-practice",title:"Perfect Practice",description:"Get 10 of 10 on practice quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"target",icon:"🎯",metric:"perfectPractice",tiers:[{target:1,tone:"bronze"},{target:3,tone:"silver"},{target:5,tone:"gold"},{target:10,tone:"diamond"}]},
+      {id:"chema-questions",title:"Chema Expert",description:"Ask Chema questions to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"hex",icon:"💬",metric:"chema",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:100,tone:"diamond"}]},
+      {id:"daily-puzzle",title:"Puzzle Master",description:"Solve daily puzzles to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"gem",icon:"🧩",metric:"puzzles",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
+      {id:"toolbox",title:"Toolbox Master",description:"Use Toolbox tools to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"hex",icon:"🧰",metric:"toolbox",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"gold"},{target:50,tone:"diamond"}]}
     ];
-    sectionBadges.push({id:"chemicafe-legend",title:"Chemicafe Legend",description:"Earn every other badge.",emblem:"crown",tone:"gold",icon:"🏆",target:learningBadges.length+sectionBadges.length});
+    sectionBadges.push({id:"chemicafe-legend",title:"Chemicafe Legend",description:"Earn every other badge.",emblem:"crown",icon:"🏆",metric:"legend",tiers:[{target:learningBadges.length+sectionBadges.length,tone:"legend"}]});
     const allBadges=[...learningBadges,...sectionBadges];
+    const legacyBadgeMap={
+      "first-steps":["mini-lessons",1],"mini-5":["mini-lessons",5],"mini-10":["mini-lessons",10],"mini-25":["mini-lessons",25],"mini-50":["mini-lessons",50],"mini-75":["mini-lessons",75],"mini-100":["mini-lessons",100],"mini-128":["mini-lessons",miniLessonCount],
+      "review-first":["section-reviews",1],"review-5":["section-reviews",5],"review-10":["section-reviews",10],"review-16":["section-reviews",16],
+      "review-perfect":["perfect-reviews",1],"review-perfect-10":["perfect-reviews",10],
+      "unit-first":["final-test",1],"unit-strong":["final-test",learningUnitTestStrongScore],"unit-perfect":["final-test",PATH_TEST_QUESTION_COUNT],
+      "streak-3":["study-streak",3],"streak-7":["study-streak",7],"streak-14":["study-streak",14],"streak-30":["study-streak",30],"streak-60":["study-streak",60],"streak-100":["study-streak",100],
+      "points-50":["path-points",50],"points-100":["path-points",100],"points-500":["path-points",500],"points-1000":["path-points",1000],"points-1500":["path-points",1500],
+      "element-scout":["periodic-elements",10],"element-50":["periodic-elements",50],"element-100":["periodic-elements",100],"element-118":["periodic-elements",118],
+      "bohr-5":["bohr-atoms",5],"bohr-20":["bohr-atoms",20],"bohr-50":["bohr-atoms",50],"bohr-118":["bohr-atoms",118],
+      "lab-first":["virtual-lab",1],"lab-10":["virtual-lab",10],"lab-25":["virtual-lab",25],"lab-50":["virtual-lab",50],"lab-100":["virtual-lab",100],
+      "flash-first":["flashcard-sessions",1],"flash-5":["flashcard-sessions",5],"flash-10":["flashcard-sessions",10],"flash-25":["flashcard-sessions",25],
+      "quiz-first":["practice-quiz",1],"quiz-5":["practice-quiz",5],"quiz-10":["practice-quiz",10],"quiz-25":["practice-quiz",25],
+      "quiz-perfect":["perfect-practice",1],
+      "chema-first":["chema-questions",1],"chema-10":["chema-questions",10],"chema-25":["chema-questions",25],"chema-50":["chema-questions",50],"chema-100":["chema-questions",100],
+      "puzzle-solver":["daily-puzzle",1],"puzzle-5":["daily-puzzle",5],"puzzle-10":["daily-puzzle",10],"puzzle-25":["daily-puzzle",25],
+      "toolbox-first":["toolbox",1],"toolbox-10":["toolbox",10],"toolbox-25":["toolbox",25],"toolbox-50":["toolbox",50],
+      "chemicafe-legend":["chemicafe-legend",allBadges.length-1]
+    };
     const learningBadgeTones={
+      legend:{metal:"#f3c7ff",dark:"#7a3a9c",glow:"#fff0ff"},
+      diamond:{metal:"#a8ecff",dark:"#256a86",glow:"#e6fbff"},
       gold:{metal:"#ffcf70",dark:"#a26a16",glow:"#ffe7ad"},
       silver:{metal:"#cfd8e3",dark:"#6e7c8d",glow:"#f1f5fb"},
       bronze:{metal:"#e0a06a",dark:"#7f4a20",glow:"#f8d0a8"},
       locked:{metal:"#5f6a61",dark:"#313a34",glow:"#7f8c81"}
     };
+    const learningBadgeTierLabels={bronze:"Bronze",silver:"Silver",gold:"Gold",diamond:"Diamond",legend:"Legend"};
+    function normalizeBadgeEntry(badgeId,target) {
+      const numeric=Number.isInteger(target)&&target>0?target:1;
+      if(allBadges.some(badge=>badge.id===badgeId)) {
+        if(badgeId==="chemicafe-legend"&&numeric===1)return {id:badgeId,target:allBadges.length-1};
+        return {id:badgeId,target:numeric};
+      }
+      const legacy=legacyBadgeMap[badgeId];
+      return legacy?{id:legacy[0],target:legacy[1]}:null;
+    }
     let learningState = {totalXp:0,completed:{},sublessons:{},rewardedSublessons:{},badges:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
     const badgeActivityStorageKey="Chemicafe-badge-activity-v1";
     let badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0,practiceQuizzes:0,dailyPuzzles:0,toolboxUses:0};
@@ -7610,129 +7593,72 @@
       badge.setAttribute("aria-label",translateValue(`Study streak: ${visibleStreak} ${visibleStreak===1?"day":"days"}`));
     }
 
-    function learningBadgeMeetsCondition(id) {
-      const rewardedMiniLessons=Object.keys(learningState.rewardedSublessons||{}).length;
-      const completedReviews=Object.values(learningState.completed||{}).filter(entry=>entry?.completed===true);
-      const completedPracticeQuizzes=Object.values(lessonChallengeState.completed||{}).filter(entry=>entry?.completed===true);
-      const bestPracticeScore=completedPracticeQuizzes.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
-      const viewedElements=countBadgeKeys(badgeActivityState.elements);
-      const viewedBohrAtoms=countBadgeKeys(badgeActivityState.bohr);
-      if(id==="chemicafe-legend") return allBadges.every(badge=>badge.id===id||Boolean(learningState.badges?.[badge.id]));
-      switch(id) {
-        case "first-steps": return rewardedMiniLessons>=1;
-        case "mini-5": return rewardedMiniLessons>=5;
-        case "mini-10": return rewardedMiniLessons>=10;
-        case "mini-25": return rewardedMiniLessons>=25;
-        case "mini-50": return rewardedMiniLessons>=50;
-        case "mini-75": return rewardedMiniLessons>=75;
-        case "mini-100": return rewardedMiniLessons>=100;
-        case "mini-128": return rewardedMiniLessons>=miniLessonCount;
-        case "review-first": return completedReviews.length>=1;
-        case "review-5": return completedReviews.length>=5;
-        case "review-10": return completedReviews.length>=10;
-        case "review-perfect": return completedReviews.some(entry=>entry.score>=learningQuestionCount);
-        case "review-16": return completedReviews.length>=16;
-        case "review-perfect-10": return completedReviews.filter(entry=>entry.score>=learningQuestionCount).length>=10;
-        case "unit-first": return learningState.pathTest?.completed===true;
-        case "unit-strong": return learningState.pathTest?.completed===true&&learningState.pathTest.bestScore>=learningUnitTestStrongScore;
-        case "unit-perfect": return learningState.pathTest?.completed===true&&learningState.pathTest.bestScore>=PATH_TEST_QUESTION_COUNT;
-        case "streak-3": return studyStreakState.longest>=3;
-        case "streak-7": return studyStreakState.longest>=7;
-        case "streak-14": return studyStreakState.longest>=14;
-        case "streak-30": return studyStreakState.longest>=30;
-        case "streak-60": return studyStreakState.longest>=60;
-        case "streak-100": return studyStreakState.longest>=100;
-        case "points-50": return learningState.totalXp>=50;
-        case "points-100": return learningState.totalXp>=100;
-        case "points-500": return learningState.totalXp>=500;
-        case "points-1000": return learningState.totalXp>=1000;
-        case "points-1500": return learningState.totalXp>=1500;
-        case "element-scout": return viewedElements>=10;
-        case "element-50": return viewedElements>=50;
-        case "element-100": return viewedElements>=100;
-        case "element-118": return viewedElements>=118;
-        case "bohr-5": return viewedBohrAtoms>=5;
-        case "bohr-20": return viewedBohrAtoms>=20;
-        case "bohr-50": return viewedBohrAtoms>=50;
-        case "bohr-118": return viewedBohrAtoms>=118;
-        case "lab-first": return badgeActivityState.labPredictions>=1;
-        case "lab-10": return badgeActivityState.labPredictions>=10;
-        case "lab-25": return badgeActivityState.labPredictions>=25;
-        case "lab-50": return badgeActivityState.labPredictions>=50;
-        case "lab-100": return badgeActivityState.labPredictions>=100;
-        case "flash-first": return badgeActivityState.flashcards>=1;
-        case "flash-5": return badgeActivityState.flashcards>=5;
-        case "flash-10": return badgeActivityState.flashcards>=10;
-        case "flash-25": return badgeActivityState.flashcards>=25;
-        case "quiz-first": return completedPracticeQuizzes.length>=1;
-        case "quiz-5": return completedPracticeQuizzes.length>=5;
-        case "quiz-10": return badgeActivityState.practiceQuizzes>=10;
-        case "quiz-25": return badgeActivityState.practiceQuizzes>=25;
-        case "quiz-perfect": return bestPracticeScore>=lessonChallengeQuestionCount;
-        case "chema-first": return badgeActivityState.chemaQuestions>=1;
-        case "chema-10": return badgeActivityState.chemaQuestions>=10;
-        case "chema-25": return badgeActivityState.chemaQuestions>=25;
-        case "chema-50": return badgeActivityState.chemaQuestions>=50;
-        case "chema-100": return badgeActivityState.chemaQuestions>=100;
-        case "puzzle-solver": return dailyPuzzleState?.solved===true;
-        case "puzzle-5": return badgeActivityState.dailyPuzzles>=5;
-        case "puzzle-10": return badgeActivityState.dailyPuzzles>=10;
-        case "puzzle-25": return badgeActivityState.dailyPuzzles>=25;
-        case "toolbox-first": return badgeActivityState.toolboxUses>=1;
-        case "toolbox-10": return badgeActivityState.toolboxUses>=10;
-        case "toolbox-25": return badgeActivityState.toolboxUses>=25;
-        case "toolbox-50": return badgeActivityState.toolboxUses>=50;
-        default: return false;
-      }
+    function learningBadgeStoredTarget(badge) {
+      const value=learningState.badges?.[badge.id];
+      if(value===true)return badge.tiers[0]?.target||1;
+      const numeric=Number(value);
+      return Number.isFinite(numeric)&&numeric>0?numeric:0;
     }
 
-    function learningBadgeProgress(badge) {
+    function learningBadgeMetric(badge) {
       const rewardedMiniLessons=Object.keys(learningState.rewardedSublessons||{}).length;
       const completedReviews=Object.values(learningState.completed||{}).filter(entry=>entry?.completed===true);
-      const bestReviewScore=completedReviews.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
       const unitCompleted=learningState.pathTest?.completed===true;
       const bestUnitScore=unitCompleted?(Number(learningState.pathTest.bestScore)||0):0;
       const completedPracticeQuizzes=Object.values(lessonChallengeState.completed||{}).filter(entry=>entry?.completed===true);
       const bestPracticeScore=completedPracticeQuizzes.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
-      let current=0;
-      switch(badge.id) {
-        case "first-steps": case "mini-5": case "mini-10": case "mini-25": case "mini-50": case "mini-75": case "mini-100": case "mini-128":
-          current=rewardedMiniLessons; break;
-        case "review-first": case "review-5": case "review-10": case "review-16":
-          current=completedReviews.length; break;
-        case "review-perfect": current=bestReviewScore; break;
-        case "review-perfect-10": current=completedReviews.filter(entry=>entry.score>=learningQuestionCount).length; break;
-        case "unit-first": current=unitCompleted?1:0; break;
-        case "unit-strong": case "unit-perfect": current=bestUnitScore; break;
-        case "streak-3": case "streak-7": case "streak-14": case "streak-30": case "streak-60": case "streak-100":
-          current=studyStreakState.longest; break;
-        case "points-50": case "points-100": case "points-500": case "points-1000": case "points-1500":
-          current=Number(learningState.totalXp)||0; break;
-        case "element-scout": case "element-50": case "element-100": case "element-118": current=countBadgeKeys(badgeActivityState.elements); break;
-        case "bohr-5": case "bohr-20": case "bohr-50": case "bohr-118": current=countBadgeKeys(badgeActivityState.bohr); break;
-        case "lab-first": case "lab-10": case "lab-25": case "lab-50": case "lab-100": current=Number(badgeActivityState.labPredictions)||0; break;
-        case "flash-first": case "flash-5": case "flash-10": case "flash-25": current=Number(badgeActivityState.flashcards)||0; break;
-        case "quiz-first": case "quiz-5": current=completedPracticeQuizzes.length; break;
-        case "quiz-10": case "quiz-25": current=Number(badgeActivityState.practiceQuizzes)||0; break;
-        case "quiz-perfect": current=bestPracticeScore; break;
-        case "chema-first": case "chema-10": case "chema-25": case "chema-50": case "chema-100": current=Number(badgeActivityState.chemaQuestions)||0; break;
-        case "puzzle-solver": current=dailyPuzzleState?.solved===true?1:0; break;
-        case "puzzle-5": case "puzzle-10": case "puzzle-25": current=Number(badgeActivityState.dailyPuzzles)||0; break;
-        case "toolbox-first": case "toolbox-10": case "toolbox-25": case "toolbox-50": current=Number(badgeActivityState.toolboxUses)||0; break;
-        case "chemicafe-legend": current=allBadges.filter(item=>item.id!==badge.id&&learningState.badges?.[item.id]).length; break;
+      switch(badge.metric) {
+        case "miniLessons": return rewardedMiniLessons;
+        case "reviews": return completedReviews.length;
+        case "perfectReviews": return completedReviews.filter(entry=>entry.score>=learningQuestionCount).length;
+        case "unitTest": return unitCompleted?Math.max(1,bestUnitScore):0;
+        case "streak": return Number(studyStreakState.longest)||0;
+        case "points": return Number(learningState.totalXp)||0;
+        case "elements": return countBadgeKeys(badgeActivityState.elements);
+        case "bohr": return countBadgeKeys(badgeActivityState.bohr);
+        case "lab": return Number(badgeActivityState.labPredictions)||0;
+        case "flashcards": return Number(badgeActivityState.flashcards)||0;
+        case "practiceQuizzes": return Math.max(completedPracticeQuizzes.length,Number(badgeActivityState.practiceQuizzes)||0);
+        case "perfectPractice": return Math.max(completedPracticeQuizzes.filter(entry=>entry.score>=lessonChallengeQuestionCount).length,bestPracticeScore>=lessonChallengeQuestionCount?1:0);
+        case "chema": return Number(badgeActivityState.chemaQuestions)||0;
+        case "puzzles": return Math.max(Number(badgeActivityState.dailyPuzzles)||0,dailyPuzzleState?.solved===true?1:0);
+        case "toolbox": return Number(badgeActivityState.toolboxUses)||0;
+        case "legend": return allBadges.filter(item=>item.id!==badge.id&&learningBadgeTier(item).earned).length;
+        default: return 0;
       }
-      const target=Math.max(1,Number(badge.target)||1);
-      const clamped=Math.max(0,Math.min(target,Math.floor(current)));
-      return {current:clamped,target,fraction:clamped/target};
+    }
+
+    function learningBadgeTier(badge) {
+      const raw=Math.floor(Math.max(0,learningBadgeMetric(badge)));
+      const stored=learningBadgeStoredTarget(badge);
+      const liveTier=badge.tiers.filter(entry=>raw>=entry.target).pop()||null;
+      const savedTier=badge.tiers.filter(entry=>stored>=entry.target).pop()||null;
+      const tier=liveTier&&savedTier?(liveTier.target>=savedTier.target?liveTier:savedTier):(liveTier||savedTier||null);
+      return {earned:Boolean(tier),tier,tone:tier?tier.tone:"locked"};
+    }
+
+    function learningBadgeProgress(badge) {
+      const raw=Math.floor(Math.max(0,learningBadgeMetric(badge)));
+      const tierState=learningBadgeTier(badge);
+      const floor=tierState.tier?tierState.tier.target:0;
+      const current=Math.max(raw,floor);
+      const next=badge.tiers.find(entry=>current<entry.target);
+      const target=next?next.target:badge.tiers[badge.tiers.length-1].target;
+      const clamped=Math.min(target,current);
+      return {current:clamped,target,fraction:target?clamped/target:1};
     }
 
     function awardLearningBadges() {
       if(!learningState.badges)learningState.badges={};
       const newlyEarned=[];
       allBadges.forEach(badge=>{
-        if(learningState.badges[badge.id]||!learningBadgeMeetsCondition(badge.id))return;
-        learningState.badges[badge.id]=true;
-        newlyEarned.push(badge);
+        const tierState=learningBadgeTier(badge);
+        if(!tierState.earned)return;
+        const target=tierState.tier.target;
+        const stored=learningBadgeStoredTarget(badge);
+        if(stored>=target)return;
+        learningState.badges[badge.id]=target;
+        newlyEarned.push({badge,tone:tierState.tone,upgraded:stored>0});
       });
       if(newlyEarned.length) {
         saveLearningState();
@@ -7743,8 +7669,17 @@
     }
 
     let learningBadgeToastTimer=null;
-    function showLearningBadgeToast(badges) {
-      const message=translateMessage("learning.badgeUnlocked","Badge unlocked: {badge}",{badge:badges.map(badge=>translateValue(badge.title)).join(", ")});
+    function showLearningBadgeToast(entries) {
+      const messages=entries.map(entry=>{
+        const badge=entry.badge||entry;
+        const tone=entry.tone||learningBadgeTier(badge).tone;
+        const tierLabel=translateValue(learningBadgeTierLabels[tone]||tone);
+        if(entry.upgraded) {
+          return translateMessage("learning.badgeUpgraded","Badge upgraded: {badge} · {tier}",{badge:translateValue(badge.title),tier:tierLabel});
+        }
+        return translateMessage("learning.badgeUnlocked","Badge unlocked: {badge}",{badge:`${translateValue(badge.title)} · ${tierLabel}`});
+      });
+      const message=messages.join(" · ");
       const status=document.getElementById("learningBadgesStatus");
       if(status)status.textContent=message;
       document.querySelectorAll(".learning-badge-toast").forEach(node=>node.remove());
@@ -7767,17 +7702,19 @@
     function renderBadgeGrid(grid,badges,countId) {
       if(!grid)return;
       if(!learningState.badges)learningState.badges={};
-      const earnedCount=badges.filter(badge=>learningState.badges[badge.id]).length;
+      const earnedCount=badges.filter(badge=>learningBadgeTier(badge).earned).length;
       const count=document.getElementById(countId);
       if(count)count.textContent=translateMessage("learning.badgeCount","{earned} of {total} badges earned",{earned:earnedCount,total:badges.length});
       grid.dataset.art="pending";
       grid.replaceChildren();
       badges.forEach(badge=>{
-        const earned=Boolean(learningState.badges[badge.id]);
+        const tierState=learningBadgeTier(badge);
+        const earned=tierState.earned;
         const card=document.createElement("article");
         card.className="learning-badge-card";
         card.dataset.earned=String(earned);
         card.dataset.badgeId=badge.id;
+        card.dataset.tone=tierState.tone;
         const art=document.createElement("div");
         art.className="learning-badge-art";
         const canvas=document.createElement("canvas");
@@ -7813,7 +7750,7 @@
         progressBox.append(progressBar,progressText);
         const state=document.createElement("span");
         state.className="learning-badge-state";
-        state.textContent=translateValue(earned?"Earned":"Locked");
+        state.textContent=translateValue(earned?(learningBadgeTierLabels[tierState.tone]||tierState.tone):"Locked");
         card.setAttribute("role","button");
         card.setAttribute("tabindex","0");
         card.setAttribute("aria-haspopup","dialog");
@@ -7876,7 +7813,8 @@
       const rimLight=new THREE.PointLight(0x9ad8ff,14,12);
       rimLight.position.set(2.6,-2,3);
       scene.add(rimLight);
-      const tone=learningBadgeTones[earned?badge.tone:"locked"];
+      const tierState=learningBadgeTier(badge);
+      const tone=learningBadgeTones[earned&&tierState.earned?tierState.tone:"locked"];
       const root=new THREE.Group();
       root.rotation.set(0.12,-0.32,0);
       const metalMaterial=new THREE.MeshPhysicalMaterial({color:tone.metal,metalness:0.82,roughness:0.3,clearcoat:0.7,clearcoatRoughness:0.22,emissive:tone.dark,emissiveIntensity:0.16});
@@ -7995,7 +7933,8 @@
     }
 
     function getLearningBadgeScene(three,badge,earned) {
-      const key=`${badge.id}:${earned?"1":"0"}`;
+      const tierState=learningBadgeTier(badge);
+      const key=`${badge.id}:${earned&&tierState.earned?tierState.tone:"locked"}`;
       let entry=learningBadgeSceneCache.get(key);
       if(!entry) {
         entry=buildLearningBadgeScene(three.THREE,badge,earned);
@@ -8030,7 +7969,7 @@
           const badge=allBadges.find(item=>item.id===canvas.dataset.badgeId);
           if(!badge)return;
           try {
-            const entry=getLearningBadgeScene(three,badge,Boolean(learningState.badges[badge.id]));
+            const entry=getLearningBadgeScene(three,badge,learningBadgeTier(badge).earned);
             entry.root.rotation.set(0.12,-0.32,0);
             three.renderer.render(entry.scene,entry.camera);
             const context=canvas.getContext("2d");
@@ -8112,11 +8051,13 @@
     function updateLearningBadgeDialogInfo(badge) {
       const dialog=document.getElementById("learningBadgeDialog");
       if(!dialog)return;
-      const earned=Boolean(learningState.badges?.[badge.id]);
+      const tierState=learningBadgeTier(badge);
+      const earned=tierState.earned;
       const progress=learningBadgeProgress(badge);
       dialog.dataset.earned=String(earned);
+      dialog.dataset.tone=tierState.tone;
       const stateEl=document.getElementById("learningBadgeDialogState");
-      if(stateEl)stateEl.textContent=translateValue(earned?"Earned":"Locked");
+      if(stateEl)stateEl.textContent=translateValue(earned?(learningBadgeTierLabels[tierState.tone]||tierState.tone):"Locked");
       const titleEl=document.getElementById("learningBadgeDialogTitle");
       if(titleEl)titleEl.textContent=translateValue(badge.title);
       const descEl=document.getElementById("learningBadgeDialogDescription");
@@ -8154,7 +8095,7 @@
       updateLearningBadgeDialogInfo(badge);
       if(!dialog.open)dialog.showModal();
       if(!canvas)return;
-      const earned=Boolean(learningState.badges?.[badge.id]);
+      const earned=learningBadgeTier(badge).earned;
       const token={badgeId:badge.id};
       learningBadgeDialogActive=token;
       loadLearningBadgeThree().then(three=>{
@@ -8440,9 +8381,14 @@
           if(parsed.rewardedSublessons?.[id]===true)rewardedSublessons[id]=true;
         });
         const badges={};
-        allBadges.forEach(badge=>{
-          if(parsed.badges?.[badge.id]===true)badges[badge.id]=true;
-        });
+        if(parsed.badges&&typeof parsed.badges==="object"&&!Array.isArray(parsed.badges)) {
+          Object.entries(parsed.badges).forEach(([badgeId,value])=>{
+            if(value!==true&&!(Number.isInteger(value)&&value>=1))return;
+            const normalized=normalizeBadgeEntry(badgeId,typeof value==="number"?value:1);
+            if(!normalized)return;
+            badges[normalized.id]=Math.max(badges[normalized.id]||0,normalized.target);
+          });
+        }
         const parsedPathTest=parsed.pathTest;
         const pathTest={
           completed:parsedPathTest?.completed===true,
@@ -10827,11 +10773,13 @@
     };
     let headerSettings={...defaultHeaderSettings};
     const navigationSettingsKey="Chemicafe-navigation-settings-v1";
+    const navigationOrderKey="Chemicafe-navigation-order-v1";
+    const navigationLayoutLockedKey="Chemicafe-navigation-layout-locked-v1";
     const navigationSettingGroups=[
-      {label:"Social links",items:[
+      {key:"socials",sectionId:"socialsNavSection",label:"Social links",items:[
         {key:"youtubeTopLink",elementId:"youtubeTopLink",label:"YouTube updates"}
       ]},
-      {label:"Explore",items:[
+      {key:"explore",sectionId:"exploreNavSection",label:"Explore",items:[
         {key:"periodicTab",elementId:"periodicTab",label:"Periodic Table"},
         {key:"bohrTab",elementId:"bohrTab",label:"Bohr Model"},
         {key:"lewisTab",elementId:"lewisTab",label:"Lewis Diagrams"},
@@ -10848,7 +10796,7 @@
         {key:"solutionsTab",elementId:"solutionsTab",label:"Solutions & Solubility"},
         {key:"toolboxTab",elementId:"toolboxTab",label:"Toolbox"}
       ]},
-      {label:"Study",items:[
+      {key:"study",sectionId:"studyNavSection",label:"Study",items:[
         {key:"virtualLabTab",elementId:"virtualLabTab",label:"Virtual Lab"},
                 {key:"studyLessonsTab",elementId:"studyLessonsTab",label:"Lessons"},
         {key:"flashcardsTab",elementId:"flashcardsTab",label:"Flashcards"},
@@ -10856,7 +10804,7 @@
         {key:"lessonsTab",elementId:"lessonsTab",label:"Practice Quizzes"},
         {key:"chemaiTab",elementId:"chemaiTab",label:"Chema"}
       ]},
-      {label:"More",items:[
+      {key:"more",sectionId:"moreNavSection",label:"More",items:[
         {key:"badgesTab",elementId:"badgesTab",label:"Badges"},
         {key:"updatesTab",elementId:"updatesTab",label:"Update Log"},
         {key:"feedbackTab",elementId:"feedbackTab",label:"Feedback"},
@@ -10866,7 +10814,14 @@
     ];
     const navigationSettingItems=navigationSettingGroups.flatMap(group=>group.items);
     const defaultNavigationSettings=Object.fromEntries(navigationSettingItems.map(item=>[item.key,true]));
+    const defaultNavigationOrder=Object.fromEntries(navigationSettingGroups.map(group=>[group.key,group.items.map(item=>item.key)]));
+    function cloneNavigationOrder(order=defaultNavigationOrder) {
+      return Object.fromEntries(navigationSettingGroups.map(group=>[group.key,[...(order[group.key]||defaultNavigationOrder[group.key])]]));
+    }
     let navigationSettings={...defaultNavigationSettings};
+    let navigationOrder=cloneNavigationOrder();
+    let navigationLayoutLocked=true;
+    let draggedNavigationKey=null;
     function appendStudyLevelBadge(element) {
       if(!element||element.querySelector(".study-level-badge"))return;
       const badge=document.createElement("span");
@@ -11333,6 +11288,50 @@
       return settings;
     }
 
+    function normalizeNavigationOrder(value) {
+      const order=cloneNavigationOrder();
+      if(value===undefined)return order;
+      assertSaveCodeObject(value,"Navigation order",navigationSettingGroups.map(group=>group.key));
+      navigationSettingGroups.forEach(group=>{
+        if(!Object.hasOwn(value,group.key))return;
+        const saved=value[group.key];
+        const validKeys=group.items.map(item=>item.key);
+        if(!Array.isArray(saved)||saved.some(key=>typeof key!=="string"||!validKeys.includes(key))||new Set(saved).size!==saved.length) {
+          throw new Error("Navigation order contains an unknown or repeated item.");
+        }
+        order[group.key]=[...saved,...validKeys.filter(key=>!saved.includes(key))];
+      });
+      return order;
+    }
+
+    function normalizeNavigationLayoutLocked(value) {
+      if(value===undefined)return true;
+      if(typeof value!=="boolean")throw new Error("Navigation layout lock must be true or false.");
+      return value;
+    }
+
+    function loadNavigationOrder() {
+      try {
+        const stored=localStorage.getItem(navigationOrderKey);
+        if(stored===null)return cloneNavigationOrder();
+        return normalizeNavigationOrder(JSON.parse(stored));
+      } catch(error) {
+        console.error("Could not load navigation order; using the default order.",error);
+        return cloneNavigationOrder();
+      }
+    }
+
+    function loadNavigationLayoutLocked() {
+      try {
+        const stored=localStorage.getItem(navigationLayoutLockedKey);
+        if(stored===null)return true;
+        return normalizeNavigationLayoutLocked(JSON.parse(stored));
+      } catch(error) {
+        console.error("Could not load navigation layout lock; using the default.",error);
+        return true;
+      }
+    }
+
     function loadNavigationSettings() {
       try {
         const stored=localStorage.getItem(navigationSettingsKey);
@@ -11347,9 +11346,73 @@
       }
     }
 
+    function getNavigationGroup(key) {
+      return navigationSettingGroups.find(group=>group.items.some(item=>item.key===key))||null;
+    }
+
+    function getNavigationItem(key) {
+      return navigationSettingItems.find(item=>item.key===key)||null;
+    }
+
+    function applyNavigationOrder() {
+      navigationSettingGroups.forEach(group=>{
+        const section=document.getElementById(group.sectionId);
+        if(!section)return;
+        navigationOrder[group.key].forEach(key=>{
+          const item=group.items.find(entry=>entry.key===key);
+          const element=item&&document.getElementById(item.elementId);
+          if(element&&element.parentElement===section)section.append(element);
+        });
+      });
+    }
+
+    function updateNavigationDragState() {
+      navigationSettingItems.forEach(item=>{
+        const element=document.getElementById(item.elementId);
+        if(!element)return;
+        const draggable=!navigationLayoutLocked&&element.matches(".page-tab,.instagram-top-link");
+        element.draggable=draggable;
+        element.classList.toggle("navigation-draggable",draggable);
+      });
+    }
+
+    function renderNavigationLayoutControls() {
+      const container=document.getElementById("navigationSettingGroups");
+      if(container)container.dataset.layoutLocked=String(navigationLayoutLocked);
+      const toolbar=document.getElementById("navigationOrderToolbar");
+      const toggle=document.getElementById("toggleNavigationLayoutLock");
+      if(toggle) {
+        toggle.textContent=navigationLayoutLocked?"Unlock layout":"Lock layout";
+        toggle.dataset.locked=String(navigationLayoutLocked);
+      }
+      const note=document.getElementById("navigationLayoutLockNote");
+      if(note)note.textContent=navigationLayoutLocked
+        ?"Layout locked. Unlock to move topics."
+        :"Layout unlocked. Drag topics or use the arrows to move them.";
+    }
+
+    function clearNavigationDropIndicators() {
+      document.querySelectorAll(".navigation-drop-before,.navigation-drop-after").forEach(element=>{
+        element.classList.remove("navigation-drop-before","navigation-drop-after");
+      });
+    }
+
+    function setNavigationDropIndicator(element,clientY) {
+      clearNavigationDropIndicators();
+      const rect=element.getBoundingClientRect();
+      element.classList.add(clientY<rect.top+rect.height/2?"navigation-drop-before":"navigation-drop-after");
+    }
+
+    function clearNavigationDragState() {
+      draggedNavigationKey=null;
+      clearNavigationDropIndicators();
+      document.querySelectorAll(".is-dragging").forEach(element=>element.classList.remove("is-dragging"));
+    }
+
     function renderNavigationSettings() {
       const container=document.getElementById("navigationSettingGroups");
       container.replaceChildren();
+      container.dataset.layoutLocked=String(navigationLayoutLocked);
       navigationSettingGroups.forEach(group=>{
         const fieldset=document.createElement("fieldset");
         fieldset.className="navigation-setting-group";
@@ -11357,9 +11420,22 @@
         legend.textContent=group.label;
         const list=document.createElement("div");
         list.className="header-visibility-list navigation-setting-list";
-        group.items.forEach(item=>{
+        const keys=navigationOrder[group.key]||defaultNavigationOrder[group.key];
+        keys.forEach((key,index)=>{
+          const item=group.items.find(entry=>entry.key===key);
+          if(!item)return;
+          const row=document.createElement("div");
+          row.className="navigation-setting-item";
+          row.dataset.navigationItem=item.key;
+          row.dataset.navigationGroup=group.key;
+          row.draggable=!navigationLayoutLocked;
+          const handle=document.createElement("span");
+          handle.className="navigation-drag-handle";
+          handle.setAttribute("aria-hidden","true");
+          handle.title="Drag to reorder";
+          handle.textContent="⋮⋮";
           const label=document.createElement("label");
-          label.className="header-visibility-option";
+          label.className="header-visibility-option navigation-visibility-option";
           const input=document.createElement("input");
           input.type="checkbox";
           input.id=`navigationSetting-${item.key}`;
@@ -11369,11 +11445,64 @@
           title.textContent=item.label;
           text.append(title);
           label.append(input,text);
-          list.append(label);
+          const actions=document.createElement("div");
+          actions.className="navigation-order-actions";
+          [["up","↑"],["down","↓"]].forEach(([direction,arrow])=>{
+            const button=document.createElement("button");
+            button.type="button";
+            button.className="navigation-move-button";
+            button.dataset.navigationMove=direction;
+            button.dataset.navigationItem=item.key;
+            button.textContent=arrow;
+            button.title=direction==="up"?"Move up":"Move down";
+            button.setAttribute("aria-label",`${direction==="up"?"Move up":"Move down"} ${item.label}`);
+            button.disabled=navigationLayoutLocked||(direction==="up"?index===0:index===keys.length-1);
+            actions.append(button);
+          });
+          row.append(handle,label,actions);
+          list.append(row);
         });
         fieldset.append(legend,list);
         container.append(fieldset);
       });
+      updateNavigationDragState();
+    }
+
+    function moveNavigationItem(key,direction) {
+      if(navigationLayoutLocked)return;
+      const group=getNavigationGroup(key);
+      if(!group)return;
+      const order=navigationOrder[group.key];
+      const index=order.indexOf(key);
+      const nextIndex=index+(direction==="up"?-1:1);
+      if(index<0||nextIndex<0||nextIndex>=order.length)return;
+      [order[index],order[nextIndex]]=[order[nextIndex],order[index]];
+      navigationOrder[group.key]=order;
+      applyNavigationOrder();
+      renderNavigationSettings();
+      saveNavigationSettings("Navigation order saved in this browser.");
+      requestAnimationFrame(()=>syncSidebarIndicator());
+    }
+
+    function reorderNavigationItem(key,targetKey,before) {
+      if(navigationLayoutLocked||key===targetKey)return false;
+      const group=getNavigationGroup(key);
+      const targetGroup=getNavigationGroup(targetKey);
+      if(!group||!targetGroup||group.key!==targetGroup.key)return false;
+      const order=navigationOrder[group.key];
+      const from=order.indexOf(key);
+      if(from<0)return false;
+      order.splice(from,1);
+      let targetIndex=order.indexOf(targetKey);
+      if(targetIndex<0)return false;
+      if(!before)targetIndex+=1;
+      order.splice(targetIndex,0,key);
+      navigationOrder[group.key]=order;
+      applyNavigationOrder();
+      renderNavigationSettings();
+      saveNavigationSettings("Navigation order saved in this browser.");
+      requestAnimationFrame(()=>syncSidebarIndicator());
+      return true;
     }
 
     /* NAVIGATION SETTINGS: item.elementId must match an element id in the HTML.
@@ -11396,16 +11525,19 @@
         document.getElementById(`navigationSetting-${item.key}`).checked=navigationSettings[item.key];
       });
       renderNavigationVisibility();
+      updateNavigationDragState();
       const activeTab=document.querySelector(".page-tab[aria-selected=\"true\"]");
       if(activeTab&&navigationSettings[activeTab.id]===false)document.getElementById("settingsTab").click();
     }
 
-    function saveNavigationSettings() {
+    function saveNavigationSettings(message="Navigation preferences saved in this browser.") {
       const status=document.getElementById("navigationSettingsStatus");
       try {
         localStorage.setItem(navigationSettingsKey,JSON.stringify(navigationSettings));
+        localStorage.setItem(navigationOrderKey,JSON.stringify(navigationOrder));
+        localStorage.setItem(navigationLayoutLockedKey,JSON.stringify(navigationLayoutLocked));
         status.dataset.state="saved";
-        status.textContent="Navigation preferences saved in this browser.";
+        status.textContent=message;
       } catch(error) {
         console.error("Could not save navigation preferences.",error);
         status.dataset.state="error";
@@ -11415,9 +11547,14 @@
 
     function initializeNavigationSettings() {
       navigationSettings=loadNavigationSettings();
+      navigationOrder=loadNavigationOrder();
+      navigationLayoutLocked=loadNavigationLayoutLocked();
+      renderNavigationLayoutControls();
       renderNavigationSettings();
+      applyNavigationOrder();
       applyNavigationSettings();
-      document.getElementById("navigationSettingGroups").addEventListener("change",event=>{
+      const container=document.getElementById("navigationSettingGroups");
+      container.addEventListener("change",event=>{
         const input=event.target.closest("[data-navigation-setting]");
         if(!input)return;
         const key=input.dataset.navigationSetting;
@@ -11426,10 +11563,440 @@
         applyNavigationSettings();
         saveNavigationSettings();
       });
+      container.addEventListener("click",event=>{
+        const button=event.target.closest("[data-navigation-move]");
+        if(!button||button.disabled)return;
+        const key=button.dataset.navigationItem;
+        const direction=button.dataset.navigationMove;
+        moveNavigationItem(key,direction);
+        const next=[...container.querySelectorAll(".navigation-move-button")]
+          .find(entry=>entry.dataset.navigationItem===key&&entry.dataset.navigationMove===direction);
+        next?.focus();
+      });
+      container.addEventListener("dragstart",event=>{
+        if(navigationLayoutLocked){event.preventDefault();return;}
+        const row=event.target.closest(".navigation-setting-item");
+        if(!row||!container.contains(row))return;
+        draggedNavigationKey=row.dataset.navigationItem;
+        event.dataTransfer.effectAllowed="move";
+        event.dataTransfer.setData("text/plain",draggedNavigationKey);
+        row.classList.add("is-dragging");
+      });
+      container.addEventListener("dragover",event=>{
+        if(navigationLayoutLocked||!draggedNavigationKey)return;
+        const row=event.target.closest(".navigation-setting-item");
+        if(!row)return;
+        const group=getNavigationGroup(draggedNavigationKey);
+        if(!group||row.dataset.navigationGroup!==group.key)return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect="move";
+        setNavigationDropIndicator(row,event.clientY);
+      });
+      container.addEventListener("dragleave",event=>{
+        const row=event.target.closest(".navigation-setting-item");
+        if(row&&!row.contains(event.relatedTarget))clearNavigationDropIndicators();
+      });
+      container.addEventListener("drop",event=>{
+        if(navigationLayoutLocked||!draggedNavigationKey)return;
+        const row=event.target.closest(".navigation-setting-item");
+        if(!row)return;
+        event.preventDefault();
+        const rect=row.getBoundingClientRect();
+        const before=event.clientY<rect.top+rect.height/2;
+        const dragged=draggedNavigationKey;
+        const targetKey=row.dataset.navigationItem;
+        clearNavigationDragState();
+        reorderNavigationItem(dragged,targetKey,before);
+      });
+      container.addEventListener("dragend",clearNavigationDragState);
+      const pageNavigation=document.getElementById("pageNavigation");
+      pageNavigation.addEventListener("dragstart",event=>{
+        if(navigationLayoutLocked)return;
+        const tab=event.target.closest(".page-tab,.instagram-top-link");
+        if(!tab)return;
+        const item=navigationSettingItems.find(entry=>entry.elementId===tab.id);
+        if(!item)return;
+        draggedNavigationKey=item.key;
+        event.dataTransfer.effectAllowed="move";
+        event.dataTransfer.setData("text/plain",draggedNavigationKey);
+        tab.classList.add("is-dragging");
+      });
+      pageNavigation.addEventListener("dragover",event=>{
+        if(navigationLayoutLocked||!draggedNavigationKey)return;
+        const tab=event.target.closest(".page-tab,.instagram-top-link");
+        if(!tab)return;
+        const targetItem=navigationSettingItems.find(entry=>entry.elementId===tab.id);
+        if(!targetItem)return;
+        const group=getNavigationGroup(draggedNavigationKey);
+        if(!group||getNavigationGroup(targetItem.key)?.key!==group.key)return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect="move";
+        setNavigationDropIndicator(tab,event.clientY);
+      });
+      pageNavigation.addEventListener("drop",event=>{
+        if(navigationLayoutLocked||!draggedNavigationKey)return;
+        const tab=event.target.closest(".page-tab,.instagram-top-link");
+        if(!tab)return;
+        const targetItem=navigationSettingItems.find(entry=>entry.elementId===tab.id);
+        if(!targetItem)return;
+        event.preventDefault();
+        const rect=tab.getBoundingClientRect();
+        const before=event.clientY<rect.top+rect.height/2;
+        const dragged=draggedNavigationKey;
+        clearNavigationDragState();
+        reorderNavigationItem(dragged,targetItem.key,before);
+      });
+      pageNavigation.addEventListener("dragend",clearNavigationDragState);
+      document.getElementById("toggleNavigationLayoutLock").addEventListener("click",()=>{
+        navigationLayoutLocked=!navigationLayoutLocked;
+        renderNavigationLayoutControls();
+        renderNavigationSettings();
+        saveNavigationSettings(navigationLayoutLocked?"Navigation layout locked.":"Navigation layout unlocked.");
+      });
       document.getElementById("resetNavigationSettings").addEventListener("click",()=>{
         navigationSettings={...defaultNavigationSettings};
+        navigationOrder=cloneNavigationOrder();
+        navigationLayoutLocked=true;
+        applyNavigationOrder();
+        renderNavigationLayoutControls();
+        renderNavigationSettings();
         applyNavigationSettings();
         saveNavigationSettings();
+      });
+    }
+
+    /* TOOL MODULE ORDER: direct children of these containers can be reordered.
+       Add a selector here to make all of its cards moveable. */
+    const moduleOrderKey="Chemicafe-module-order-v1";
+    const moduleLayoutLockedKey="Chemicafe-module-layout-locked-v1";
+    const moduleContainerDefinitions=[
+      {name:"tools",selector:".topic-tool-grid"},
+      {name:"thermo-tools",selector:".thermo-tools"},
+      {name:"practice-tools",selector:".practice-tools-grid"},
+      {name:"electron-layout",selector:".electron-model-layout"},
+      {name:"molecule-workbench",selector:".molecule-workbench"},
+      {name:"diagram-grid",selector:".diagram-grid"},
+      {name:"bond-overview",selector:".bond-overview"},
+      {name:"bond-types",selector:".bond-type-grid"},
+      {name:"lessons",selector:".lesson-grid"},
+      {name:"thermo-lessons",selector:".thermo-lesson-grid"},
+      {name:"study-lessons",selector:".study-lesson-grid"}
+    ];
+    const moduleContainers=[];
+    const defaultModuleOrder={};
+    let moduleOrder={};
+    let moduleLayoutLocked=true;
+    let draggedModuleItem=null;
+    let dragArmedModule=null;
+
+    function getModuleChildren(container) {
+      return [...container.children].filter(child=>!["SCRIPT","STYLE","TEMPLATE"].includes(child.tagName));
+    }
+
+    function cloneModuleOrder(order=defaultModuleOrder) {
+      return Object.fromEntries(Object.keys(defaultModuleOrder).map(key=>[key,[...(order?.[key]||defaultModuleOrder[key])]]));
+    }
+
+    function normalizeModuleOrder(value) {
+      const order=cloneModuleOrder();
+      if(value===undefined)return order;
+      if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Module order must be an object.");
+      Object.entries(value).forEach(([key,list])=>{
+        if(!Array.isArray(list)||list.some(itemKey=>typeof itemKey!=="string"))throw new Error("Module order contains invalid data.");
+        if(!Object.hasOwn(defaultModuleOrder,key))return;
+        const valid=new Set(defaultModuleOrder[key]);
+        const seen=new Set();
+        const clean=[];
+        list.forEach(itemKey=>{
+          if(valid.has(itemKey)&&!seen.has(itemKey)){seen.add(itemKey);clean.push(itemKey);}
+        });
+        defaultModuleOrder[key].forEach(itemKey=>{
+          if(!seen.has(itemKey)){seen.add(itemKey);clean.push(itemKey);}
+        });
+        order[key]=clean;
+      });
+      return order;
+    }
+
+    function normalizeModuleLayoutLocked(value) {
+      if(value===undefined)return true;
+      if(typeof value!=="boolean")throw new Error("Module layout lock must be true or false.");
+      return value;
+    }
+
+    function loadModuleOrder() {
+      try {
+        const stored=localStorage.getItem(moduleOrderKey);
+        if(stored===null)return cloneModuleOrder();
+        return normalizeModuleOrder(JSON.parse(stored));
+      } catch(error) {
+        console.error("Could not load module order; using the default order.",error);
+        return cloneModuleOrder();
+      }
+    }
+
+    function loadModuleLayoutLocked() {
+      try {
+        const stored=localStorage.getItem(moduleLayoutLockedKey);
+        if(stored===null)return true;
+        return normalizeModuleLayoutLocked(JSON.parse(stored));
+      } catch(error) {
+        console.error("Could not load module layout lock; using the default.",error);
+        return true;
+      }
+    }
+
+    function assignModuleKey(item,index) {
+      if(item.dataset.moduleKey)return item.dataset.moduleKey;
+      let key="";
+      if(item.id)key=`id:${item.id}`;
+      else {
+        const quiz=item.querySelector("[data-study-quiz]");
+        const lesson=item.querySelector("[data-lesson-id]");
+        if(quiz)key=`quiz:${quiz.dataset.studyQuiz}`;
+        else if(lesson)key=`lesson:${lesson.dataset.lessonId}`;
+        else key=`pos:${index}`;
+      }
+      item.dataset.moduleKey=key;
+      return key;
+    }
+
+    function appendModuleSortControls(item) {
+      if(item.querySelector(":scope > .module-sort-controls"))return;
+      const controls=document.createElement("div");
+      controls.className="module-sort-controls";
+      controls.setAttribute("role","group");
+      controls.setAttribute("aria-label","Drag to reorder");
+      const handle=document.createElement("span");
+      handle.className="module-drag-handle";
+      handle.setAttribute("aria-hidden","true");
+      handle.title="Drag to reorder";
+      handle.textContent="⋮⋮";
+      controls.append(handle);
+      [["up","↑"],["down","↓"]].forEach(([direction,arrow])=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="module-move-button";
+        button.dataset.moduleMove=direction;
+        button.textContent=arrow;
+        button.title=direction==="up"?"Move up":"Move down";
+        button.setAttribute("aria-label",direction==="up"?"Move up":"Move down");
+        controls.append(button);
+      });
+      item.append(controls);
+    }
+
+    function updateModuleSortControls(container) {
+      const items=getModuleChildren(container);
+      items.forEach((item,index)=>{
+        item.draggable=false;
+        const controls=item.querySelector(":scope > .module-sort-controls");
+        if(!controls)return;
+        const up=controls.querySelector("[data-module-move='up']");
+        const down=controls.querySelector("[data-module-move='down']");
+        if(up)up.disabled=moduleLayoutLocked||index===0;
+        if(down)down.disabled=moduleLayoutLocked||index===items.length-1;
+      });
+    }
+
+    function registerModuleContainer(container,key) {
+      container.classList.add("module-container");
+      container.dataset.moduleContainer=key;
+      const items=getModuleChildren(container);
+      const used=new Set();
+      const order=items.map((item,index)=>{
+        let itemKey=assignModuleKey(item,index);
+        if(used.has(itemKey)){itemKey=`${itemKey}#${index}`;item.dataset.moduleKey=itemKey;}
+        used.add(itemKey);
+        return itemKey;
+      });
+      defaultModuleOrder[key]=order;
+      moduleContainers.push(container);
+      items.forEach(item=>{
+        item.classList.add("module-reorderable");
+        appendModuleSortControls(item);
+      });
+      updateModuleSortControls(container);
+    }
+
+    function applyModuleOrderToContainer(container) {
+      const key=container.dataset.moduleContainer;
+      if(!key||!defaultModuleOrder[key])return;
+      const items=getModuleChildren(container);
+      const byKey=new Map(items.map(item=>[item.dataset.moduleKey,item]));
+      const desired=(moduleOrder[key]||defaultModuleOrder[key]).filter(itemKey=>byKey.has(itemKey));
+      const seen=new Set(desired);
+      defaultModuleOrder[key].forEach(itemKey=>{
+        if(byKey.has(itemKey)&&!seen.has(itemKey)){seen.add(itemKey);desired.push(itemKey);}
+      });
+      desired.forEach(itemKey=>container.append(byKey.get(itemKey)));
+      moduleOrder[key]=desired;
+      updateModuleSortControls(container);
+    }
+
+    function applyModuleOrder() {
+      moduleContainers.forEach(applyModuleOrderToContainer);
+    }
+
+    function updateModuleLayoutLockUI() {
+      document.body.classList.toggle("module-layout-unlocked",!moduleLayoutLocked);
+      const toggle=document.getElementById("toggleModuleLayoutLock");
+      if(toggle) {
+        toggle.textContent=moduleLayoutLocked?"Unlock layout":"Lock layout";
+        toggle.dataset.locked=String(moduleLayoutLocked);
+      }
+      const note=document.getElementById("moduleLayoutLockNote");
+      if(note)note.textContent=moduleLayoutLocked
+        ?"Layout locked. Unlock to move tools and lessons."
+        :"Layout unlocked. Drag a module by its handle, or use the arrows to move it.";
+      moduleContainers.forEach(updateModuleSortControls);
+    }
+
+    function saveModuleLayout(message="Module order saved in this browser.") {
+      const status=document.getElementById("moduleSettingsStatus");
+      try {
+        localStorage.setItem(moduleOrderKey,JSON.stringify(moduleOrder));
+        localStorage.setItem(moduleLayoutLockedKey,JSON.stringify(moduleLayoutLocked));
+        if(status){status.dataset.state="saved";status.textContent=message;}
+      } catch(error) {
+        console.error("Could not save module layout.",error);
+        if(status){status.dataset.state="error";status.textContent="Could not save navigation preferences. Check that browser storage is enabled.";}
+      }
+    }
+
+    function clearModuleDropIndicators() {
+      document.querySelectorAll(".module-drop-before,.module-drop-after").forEach(element=>{
+        element.classList.remove("module-drop-before","module-drop-after");
+      });
+    }
+
+    function isModuleDropBefore(element,clientX,clientY) {
+      const rect=element.getBoundingClientRect();
+      const midX=rect.left+rect.width/2;
+      const midY=rect.top+rect.height/2;
+      if(Math.abs(clientY-midY)<rect.height*0.35)return clientX<midX;
+      return clientY<midY;
+    }
+
+    function syncModuleOrder(container,message="Module order saved in this browser.") {
+      const key=container.dataset.moduleContainer;
+      if(key)moduleOrder[key]=getModuleChildren(container).map(item=>item.dataset.moduleKey);
+      updateModuleSortControls(container);
+      saveModuleLayout(message);
+    }
+
+    function moveModuleItem(item,direction) {
+      if(moduleLayoutLocked)return;
+      const container=item.closest(".module-container");
+      if(!container)return;
+      const items=getModuleChildren(container);
+      const index=items.indexOf(item);
+      const nextIndex=index+(direction==="up"?-1:1);
+      if(index<0||nextIndex<0||nextIndex>=items.length)return;
+      if(direction==="up")container.insertBefore(item,items[nextIndex]);
+      else container.insertBefore(items[nextIndex],item);
+      syncModuleOrder(container);
+    }
+
+    function dropModuleItem(item,target,before) {
+      if(moduleLayoutLocked||!item||!target||item===target)return;
+      const container=item.closest(".module-container");
+      if(!container||target.closest(".module-container")!==container)return;
+      const items=getModuleChildren(container);
+      if(!items.includes(item)||!items.includes(target))return;
+      if(before)container.insertBefore(item,target);
+      else container.insertBefore(item,target.nextSibling);
+      syncModuleOrder(container);
+    }
+
+    function initializeModuleLayout() {
+      document.querySelectorAll("main[id$='Page']").forEach(main=>{
+        moduleContainerDefinitions.forEach(def=>{
+          main.querySelectorAll(def.selector).forEach((container,index)=>{
+            if(getModuleChildren(container).length<2)return;
+            registerModuleContainer(container,`${main.id}:${def.name}:${index}`);
+          });
+        });
+      });
+      moduleOrder=loadModuleOrder();
+      moduleLayoutLocked=loadModuleLayoutLocked();
+      applyModuleOrder();
+      updateModuleLayoutLockUI();
+      document.addEventListener("pointerdown",event=>{
+        if(moduleLayoutLocked||event.button!==0)return;
+        const handle=event.target.closest(".module-drag-handle");
+        if(!handle)return;
+        const item=handle.closest(".module-reorderable");
+        if(!item)return;
+        item.draggable=true;
+        dragArmedModule=item;
+      });
+      const disarmModuleDrag=()=>{
+        if(dragArmedModule){dragArmedModule.draggable=false;dragArmedModule=null;}
+      };
+      document.addEventListener("pointerup",disarmModuleDrag);
+      document.addEventListener("pointercancel",disarmModuleDrag);
+      document.addEventListener("dragstart",event=>{
+        if(moduleLayoutLocked)return;
+        const item=event.target.closest(".module-reorderable");
+        if(!item||!item.draggable||!item.closest(".module-container"))return;
+        draggedModuleItem=item;
+        event.dataTransfer.effectAllowed="move";
+        event.dataTransfer.setData("text/plain",item.dataset.moduleKey||"");
+        item.classList.add("is-dragging");
+      });
+      document.addEventListener("dragover",event=>{
+        if(moduleLayoutLocked||!draggedModuleItem)return;
+        const target=event.target.closest(".module-reorderable");
+        if(!target||target===draggedModuleItem)return;
+        const container=draggedModuleItem.closest(".module-container");
+        if(!container||target.closest(".module-container")!==container)return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect="move";
+        clearModuleDropIndicators();
+        target.classList.add(isModuleDropBefore(target,event.clientX,event.clientY)?"module-drop-before":"module-drop-after");
+      });
+      document.addEventListener("drop",event=>{
+        if(moduleLayoutLocked||!draggedModuleItem)return;
+        const target=event.target.closest(".module-reorderable");
+        if(!target||target===draggedModuleItem)return;
+        const container=draggedModuleItem.closest(".module-container");
+        if(!container||target.closest(".module-container")!==container)return;
+        event.preventDefault();
+        const before=isModuleDropBefore(target,event.clientX,event.clientY);
+        const dragged=draggedModuleItem;
+        clearModuleDropIndicators();
+        dragged.classList.remove("is-dragging");
+        draggedModuleItem=null;
+        disarmModuleDrag();
+        dropModuleItem(dragged,target,before);
+      });
+      document.addEventListener("dragend",()=>{
+        if(draggedModuleItem){draggedModuleItem.classList.remove("is-dragging");draggedModuleItem=null;}
+        clearModuleDropIndicators();
+        disarmModuleDrag();
+      });
+      document.addEventListener("click",event=>{
+        const button=event.target.closest(".module-move-button");
+        if(!button||button.disabled)return;
+        const item=button.closest(".module-reorderable");
+        if(!item)return;
+        moveModuleItem(item,button.dataset.moduleMove);
+      });
+      const toggle=document.getElementById("toggleModuleLayoutLock");
+      if(toggle)toggle.addEventListener("click",()=>{
+        moduleLayoutLocked=!moduleLayoutLocked;
+        if(moduleLayoutLocked){draggedModuleItem=null;clearModuleDropIndicators();}
+        updateModuleLayoutLockUI();
+        saveModuleLayout(moduleLayoutLocked?"Module layout locked.":"Module layout unlocked.");
+      });
+      const reset=document.getElementById("resetModuleLayout");
+      if(reset)reset.addEventListener("click",()=>{
+        moduleOrder=cloneModuleOrder();
+        moduleLayoutLocked=true;
+        applyModuleOrder();
+        updateModuleLayoutLockUI();
+        saveModuleLayout();
       });
     }
 
@@ -11670,7 +12237,7 @@
     }
 
     function validateSaveCodePayload(value) {
-      assertSaveCodeObject(value,"Save code",["version","learningProgress","lessonChallenges","displaySettings","language","studyStreak","studyLevel","quizDifficulty","headerSettings","navigationSettings","missedQuestions","reviewSchedule","dailyPuzzle","studyExtraContent","studyContentSelection"]);
+      assertSaveCodeObject(value,"Save code",["version","learningProgress","lessonChallenges","displaySettings","language","studyStreak","studyLevel","quizDifficulty","headerSettings","navigationSettings","navigationOrder","navigationLocked","moduleOrder","moduleLocked","missedQuestions","reviewSchedule","dailyPuzzle","studyExtraContent","studyContentSelection"]);
       if(value.version!==1)throw new Error("This save code version is not supported.");
       const savedStudyLevel=value.studyLevel??"hs";
       if("studyLevel" in value&&!isStudyLevel(savedStudyLevel))throw new Error("The legacy save code study level is invalid.");
@@ -11678,6 +12245,10 @@
       if(!isStudyLevel(savedQuizDifficulty))throw new Error("The save code quiz difficulty is invalid.");
       const savedHeaderSettings=normalizeHeaderSettings(value.headerSettings);
       const savedNavigationSettings=normalizeNavigationSettings(value.navigationSettings);
+      const savedNavigationOrder=normalizeNavigationOrder(value.navigationOrder);
+      const savedNavigationLocked=normalizeNavigationLayoutLocked(value.navigationLocked);
+      const savedModuleOrder=normalizeModuleOrder(value.moduleOrder);
+      const savedModuleLocked=normalizeModuleLayoutLocked(value.moduleLocked);
       const savedStudyContentSelection=Object.hasOwn(value,"studyContentSelection")
         ?normalizeStudyContentSelection(value.studyContentSelection)
         :Object.hasOwn(value,"studyLevel")||Object.hasOwn(value,"studyExtraContent")
@@ -11713,10 +12284,14 @@
       const savedBadges=value.learningProgress.badges??{};
       assertSaveCodeObject(savedBadges,"Learning Path badges");
       Object.entries(savedBadges).forEach(([badgeId,earned])=>{
-        if(!allBadges.some(badge=>badge.id===badgeId)||earned!==true) {
+        if(earned!==true&&!(Number.isInteger(earned)&&earned>=1)) {
           throw new Error("Learning Path badges are invalid.");
         }
-        learningBadgesEarned[badgeId]=true;
+        const normalized=normalizeBadgeEntry(badgeId,typeof earned==="number"?earned:1);
+        if(!normalized) {
+          throw new Error("Learning Path badges are invalid.");
+        }
+        learningBadgesEarned[normalized.id]=Math.max(learningBadgesEarned[normalized.id]||0,normalized.target);
       });
       const learningSublessonLayouts=validateLearningSublessonLayouts(value.learningProgress.sublessonLayouts);
       const learningRun=validateSaveCodeRun(value.learningProgress.run,learningBanks,learningCompleted,"Learning Path");
@@ -11791,6 +12366,10 @@
         quizDifficulty:savedQuizDifficulty,
         headerSettings:savedHeaderSettings,
         navigationSettings:savedNavigationSettings,
+        navigationOrder:savedNavigationOrder,
+        navigationLocked:savedNavigationLocked,
+        moduleOrder:savedModuleOrder,
+        moduleLocked:savedModuleLocked,
         studyContentSelection:savedStudyContentSelection,
         studyStreak:{version:1,current:streak.current,longest:streak.longest,lastStudyDate:streak.lastStudyDate},
         missedQuestions:validateMissedQuestionRefs(value.missedQuestions??[]),
@@ -11849,6 +12428,10 @@
         language:activeLanguage,
         headerSettings:{...headerSettings},
         navigationSettings:{...navigationSettings},
+        navigationOrder:cloneNavigationOrder(navigationOrder),
+        navigationLocked:navigationLayoutLocked,
+        moduleOrder:cloneModuleOrder(moduleOrder),
+        moduleLocked:moduleLayoutLocked,
         studyContentSelection:[...studyContentSelection],
         studyStreak:{version:1,...studyStreakState},
         quizDifficulty,
@@ -11876,6 +12459,10 @@
         [quizDifficultyStorageKey,payload.quizDifficulty],
         [headerSettingsKey,JSON.stringify(payload.headerSettings)],
         [navigationSettingsKey,JSON.stringify(payload.navigationSettings)],
+        [navigationOrderKey,JSON.stringify(payload.navigationOrder)],
+        [navigationLayoutLockedKey,JSON.stringify(payload.navigationLocked)],
+        [moduleOrderKey,JSON.stringify(payload.moduleOrder)],
+        [moduleLayoutLockedKey,JSON.stringify(payload.moduleLocked)],
         [studyContentSelectionStorageKey,JSON.stringify(payload.studyContentSelection)],
         [studyStreakStorageKey,JSON.stringify(payload.studyStreak)],
         [missedQuestionStorageKey,JSON.stringify(payload.missedQuestions)],
@@ -11918,6 +12505,10 @@
       setQuizDifficulty(payload.quizDifficulty,{persist:false});
       headerSettings={...payload.headerSettings};
       navigationSettings={...payload.navigationSettings};
+      navigationOrder=cloneNavigationOrder(payload.navigationOrder);
+      navigationLayoutLocked=payload.navigationLocked;
+      moduleOrder=cloneModuleOrder(payload.moduleOrder);
+      moduleLayoutLocked=payload.moduleLocked;
       activeLearningLesson=null;
       activeQuizQuestions=null;
       activeQuizMode="path";
@@ -11927,7 +12518,12 @@
       document.getElementById("learningComplete").hidden=true;
       applyDisplaySettings();
       await setLanguage(payload.language,true);
+      renderNavigationLayoutControls();
+      renderNavigationSettings();
+      applyNavigationOrder();
       applyNavigationSettings();
+      applyModuleOrder();
+      updateModuleLayoutLockUI();
       applyStudyContentSelection({persist:false});
       applyHeaderSettings();
       renderLearningPath();
@@ -13723,6 +14319,7 @@
     initializeDisplaySettings();
     initializeHeaderSettings();
     initializeNavigationSettings();
+    initializeModuleLayout();
     initializeMoleculeTab();
     initializeBuilder();
     window.addEventListener("molecule3d:ready",()=>{
