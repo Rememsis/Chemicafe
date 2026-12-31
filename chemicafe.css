@@ -1668,8 +1668,8 @@
     .learning-badge-art { position: relative; width: 72px; height: 72px; }
     .learning-badge-canvas { display: block; width: 100%; height: 100%; }
     .learning-badge-fallback { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 38px; line-height: 1; }
-    #learningBadgeGrid[data-art="fallback"] .learning-badge-canvas { display: none; }
-    #learningBadgeGrid[data-art="fallback"] .learning-badge-fallback { display: flex; }
+    .learning-badge-grid[data-art="fallback"] .learning-badge-canvas { display: none; }
+    .learning-badge-grid[data-art="fallback"] .learning-badge-fallback { display: flex; }
     .learning-badge-title { margin: 0; font-size: 11px; line-height: 1.25; }
     .learning-badge-progress-box { display: flex; flex-direction: column; gap: 3px; width: 100%; margin-top: 1px; }
     .learning-badge-progress { width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: rgba(235,239,224,.13); }

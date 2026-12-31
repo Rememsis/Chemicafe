@@ -710,6 +710,7 @@
 
     function selectElement(number) {
       selectedNumber = number;
+      recordSectionBadgeActivity("element",number);
       const element = elements[number - 1];
       const isFBlock = (number >= 57 && number <= 71) || (number >= 89 && number <= 103);
       const period = element.period > 7 ? element.period - 2 : element.period;
@@ -4924,6 +4925,7 @@
           setStatus("Add two reactants before predicting.","error");
           return;
         }
+        recordSectionBadgeActivity("labPredictions");
         const [first,second]=selectedReactants.map(getVirtualReactant);
         if(!first||!second)throw new Error("The virtual vessel contains an unknown reactant.");
         try {
@@ -5790,6 +5792,7 @@
         const element=elements.find(item=>item.number===Number(bohrSelect.value));
         if(!element)throw new Error(`Unknown element number: ${bohrSelect.value}`);
         renderBohrModel(element);
+        recordSectionBadgeActivity("bohr",element.number);
       });
       const lewisSelect=document.getElementById("lewisMoleculeSelect");
       const moleculeGroup=document.createElement("optgroup");
@@ -7376,6 +7379,22 @@
       {id:"points-500",title:"500 Points",description:"Earn 500 points in the Learning Path.",emblem:"crown",tone:"silver",icon:"👑",target:500},
       {id:"points-1000",title:"1000 Points",description:"Earn 1000 points in the Learning Path.",emblem:"hex",tone:"gold",icon:"🏅",target:1000}
     ];
+    const sectionBadges=[
+      {id:"element-scout",title:"Element Scout",description:"Inspect 10 different elements in the periodic table.",emblem:"atom",tone:"bronze",icon:"🔬",target:10},
+      {id:"element-50",title:"Periodic Pro",description:"Inspect 50 different elements in the periodic table.",emblem:"hex",tone:"silver",icon:"🧪",target:50},
+      {id:"bohr-5",title:"Atom Viewer",description:"View 5 different atoms in the Bohr model.",emblem:"atom",tone:"silver",icon:"🔭",target:5},
+      {id:"lab-first",title:"Lab Technician",description:"Predict your first reaction in the Virtual lab.",emblem:"bolt",tone:"bronze",icon:"⚗️",target:1},
+      {id:"lab-10",title:"Virtual Chemist",description:"Predict 10 reactions in the Virtual lab.",emblem:"flame",tone:"silver",icon:"🧫",target:10},
+      {id:"flash-first",title:"Flashcard Starter",description:"Finish your first flashcard session.",emblem:"check",tone:"bronze",icon:"🗂️",target:1},
+      {id:"flash-5",title:"Flashcard Fan",description:"Finish 5 flashcard sessions.",emblem:"star",tone:"silver",icon:"🃏",target:5},
+      {id:"quiz-first",title:"Quiz Rookie",description:"Finish your first practice quiz.",emblem:"target",tone:"bronze",icon:"✏️",target:1},
+      {id:"quiz-5",title:"Quiz Champion",description:"Finish 5 practice quizzes.",emblem:"shield",tone:"gold",icon:"🏅",target:5},
+      {id:"quiz-perfect",title:"Perfect Practice",description:"Get 10 of 10 on a practice quiz.",emblem:"target",tone:"gold",icon:"🎯",target:10},
+      {id:"chema-first",title:"Curious Mind",description:"Ask Chema your first question.",emblem:"bolt",tone:"bronze",icon:"💬",target:1},
+      {id:"chema-10",title:"Chema Regular",description:"Ask Chema 10 questions.",emblem:"hex",tone:"gold",icon:"✳️",target:10},
+      {id:"puzzle-solver",title:"Puzzle Solver",description:"Solve the daily puzzle.",emblem:"gem",tone:"bronze",icon:"🧩",target:1}
+    ];
+    const allBadges=[...learningBadges,...sectionBadges];
     const learningBadgeTones={
       gold:{metal:"#ffcf70",dark:"#a26a16",glow:"#ffe7ad"},
       silver:{metal:"#cfd8e3",dark:"#6e7c8d",glow:"#f1f5fb"},
@@ -7383,6 +7402,57 @@
       locked:{metal:"#5f6a61",dark:"#313a34",glow:"#7f8c81"}
     };
     let learningState = {totalXp:0,completed:{},sublessons:{},rewardedSublessons:{},badges:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
+    const badgeActivityStorageKey="Chemicafe-badge-activity-v1";
+    let badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0};
+    function loadBadgeActivityState() {
+      try {
+        const stored=localStorage.getItem(badgeActivityStorageKey);
+        if(!stored)return;
+        const parsed=JSON.parse(stored);
+        if(!parsed||typeof parsed!=="object"||parsed.version!==1)return;
+        const seenMap=value=>{
+          const result={};
+          if(value&&typeof value==="object"&&!Array.isArray(value)) {
+            Object.keys(value).forEach(key=>{
+              const number=Number(key);
+              if(Number.isInteger(number)&&number>=1&&number<=118&&value[key]===true)result[number]=true;
+            });
+          }
+          return result;
+        };
+        const counter=value=>Number.isInteger(value)&&value>=0?Math.min(value,100000):0;
+        badgeActivityState={elements:seenMap(parsed.elements),bohr:seenMap(parsed.bohr),flashcards:counter(parsed.flashcards),labPredictions:counter(parsed.labPredictions),chemaQuestions:counter(parsed.chemaQuestions)};
+      } catch(error) {
+        console.error("Could not load badge activity; starting fresh.",error);
+        badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0};
+      }
+    }
+    function saveBadgeActivityState() {
+      try {
+        localStorage.setItem(badgeActivityStorageKey,JSON.stringify({version:1,...badgeActivityState}));
+      } catch(error) {
+        console.error("Could not save badge activity in this browser.",error);
+      }
+    }
+    function countBadgeKeys(map) {
+      return Object.keys(map||{}).length;
+    }
+    function recordSectionBadgeActivity(type,value) {
+      let changed=false;
+      if(type==="element"&&Number.isInteger(value)&&value>=1&&value<=118&&!badgeActivityState.elements[value]) {
+        badgeActivityState.elements[value]=true;
+        changed=true;
+      } else if(type==="bohr"&&Number.isInteger(value)&&value>=1&&value<=118&&!badgeActivityState.bohr[value]) {
+        badgeActivityState.bohr[value]=true;
+        changed=true;
+      } else if(type==="flashcards"||type==="labPredictions"||type==="chemaQuestions") {
+        badgeActivityState[type]=Math.min(100000,(Number(badgeActivityState[type])||0)+1);
+        changed=true;
+      }
+      if(!changed)return;
+      saveBadgeActivityState();
+      awardLearningBadges();
+    }
     let activeLearningUnitId=null;
     let lessonChallengeState = {completed:{},run:null};
     let missedQuestionRefs=[];
@@ -7467,6 +7537,10 @@
     function learningBadgeMeetsCondition(id) {
       const rewardedMiniLessons=Object.keys(learningState.rewardedSublessons||{}).length;
       const completedReviews=Object.values(learningState.completed||{}).filter(entry=>entry?.completed===true);
+      const completedPracticeQuizzes=Object.values(lessonChallengeState.completed||{}).filter(entry=>entry?.completed===true);
+      const bestPracticeScore=completedPracticeQuizzes.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
+      const viewedElements=countBadgeKeys(badgeActivityState.elements);
+      const viewedBohrAtoms=countBadgeKeys(badgeActivityState.bohr);
       switch(id) {
         case "first-steps": return rewardedMiniLessons>=1;
         case "mini-5": return rewardedMiniLessons>=5;
@@ -7488,6 +7562,19 @@
         case "points-100": return learningState.totalXp>=100;
         case "points-500": return learningState.totalXp>=500;
         case "points-1000": return learningState.totalXp>=1000;
+        case "element-scout": return viewedElements>=10;
+        case "element-50": return viewedElements>=50;
+        case "bohr-5": return viewedBohrAtoms>=5;
+        case "lab-first": return badgeActivityState.labPredictions>=1;
+        case "lab-10": return badgeActivityState.labPredictions>=10;
+        case "flash-first": return badgeActivityState.flashcards>=1;
+        case "flash-5": return badgeActivityState.flashcards>=5;
+        case "quiz-first": return completedPracticeQuizzes.length>=1;
+        case "quiz-5": return completedPracticeQuizzes.length>=5;
+        case "quiz-perfect": return bestPracticeScore>=lessonChallengeQuestionCount;
+        case "chema-first": return badgeActivityState.chemaQuestions>=1;
+        case "chema-10": return badgeActivityState.chemaQuestions>=10;
+        case "puzzle-solver": return dailyPuzzleState?.solved===true;
         default: return false;
       }
     }
@@ -7498,6 +7585,8 @@
       const bestReviewScore=completedReviews.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
       const unitCompleted=learningState.pathTest?.completed===true;
       const bestUnitScore=unitCompleted?(Number(learningState.pathTest.bestScore)||0):0;
+      const completedPracticeQuizzes=Object.values(lessonChallengeState.completed||{}).filter(entry=>entry?.completed===true);
+      const bestPracticeScore=completedPracticeQuizzes.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
       let current=0;
       switch(badge.id) {
         case "first-steps": case "mini-5": case "mini-10": case "mini-25": case "mini-50":
@@ -7511,6 +7600,14 @@
           current=studyStreakState.longest; break;
         case "points-50": case "points-100": case "points-500": case "points-1000":
           current=Number(learningState.totalXp)||0; break;
+        case "element-scout": case "element-50": current=countBadgeKeys(badgeActivityState.elements); break;
+        case "bohr-5": current=countBadgeKeys(badgeActivityState.bohr); break;
+        case "lab-first": case "lab-10": current=Number(badgeActivityState.labPredictions)||0; break;
+        case "flash-first": case "flash-5": current=Number(badgeActivityState.flashcards)||0; break;
+        case "quiz-first": case "quiz-5": current=completedPracticeQuizzes.length; break;
+        case "quiz-perfect": current=bestPracticeScore; break;
+        case "chema-first": case "chema-10": current=Number(badgeActivityState.chemaQuestions)||0; break;
+        case "puzzle-solver": current=dailyPuzzleState?.solved===true?1:0; break;
       }
       const target=Math.max(1,Number(badge.target)||1);
       const clamped=Math.max(0,Math.min(target,Math.floor(current)));
@@ -7520,7 +7617,7 @@
     function awardLearningBadges() {
       if(!learningState.badges)learningState.badges={};
       const newlyEarned=[];
-      learningBadges.forEach(badge=>{
+      allBadges.forEach(badge=>{
         if(learningState.badges[badge.id]||!learningBadgeMeetsCondition(badge.id))return;
         learningState.badges[badge.id]=true;
         newlyEarned.push(badge);
@@ -7555,16 +7652,15 @@
     let learningBadgeHoverState=null;
     let learningBadgeHoverFrame=null;
 
-    function renderLearningBadges() {
-      const grid=document.getElementById("learningBadgeGrid");
+    function renderBadgeGrid(grid,badges,countId) {
       if(!grid)return;
       if(!learningState.badges)learningState.badges={};
-      const earnedCount=learningBadges.filter(badge=>learningState.badges[badge.id]).length;
-      const count=document.getElementById("learningBadgeCount");
-      if(count)count.textContent=translateMessage("learning.badgeCount","{earned} of {total} badges earned",{earned:earnedCount,total:learningBadges.length});
+      const earnedCount=badges.filter(badge=>learningState.badges[badge.id]).length;
+      const count=document.getElementById(countId);
+      if(count)count.textContent=translateMessage("learning.badgeCount","{earned} of {total} badges earned",{earned:earnedCount,total:badges.length});
       grid.dataset.art="pending";
       grid.replaceChildren();
-      learningBadges.forEach(badge=>{
+      badges.forEach(badge=>{
         const earned=Boolean(learningState.badges[badge.id]);
         const card=document.createElement("article");
         card.className="learning-badge-card";
@@ -7623,6 +7719,11 @@
         }
         grid.append(card);
       });
+    }
+
+    function renderLearningBadges() {
+      renderBadgeGrid(document.getElementById("learningBadgeGrid"),learningBadges,"learningBadgeCount");
+      renderBadgeGrid(document.getElementById("sectionBadgeGrid"),sectionBadges,"sectionBadgeCount");
     }
 
     function loadLearningBadgeThree() {
@@ -7800,19 +7901,21 @@
     }
 
     function showLearningBadgeFallback() {
-      const grid=document.getElementById("learningBadgeGrid");
-      if(grid)grid.dataset.art="fallback";
+      ["learningBadgeGrid","sectionBadgeGrid"].forEach(id=>{
+        const grid=document.getElementById(id);
+        if(grid)grid.dataset.art="fallback";
+      });
     }
 
     function paintLearningBadgeCanvases() {
-      const canvases=[...document.querySelectorAll("#learningBadgeGrid canvas.learning-badge-canvas")];
+      const canvases=[...document.querySelectorAll("#learningBadgeGrid canvas.learning-badge-canvas, #sectionBadgeGrid canvas.learning-badge-canvas")];
       if(!canvases.length)return;
       const page=document.getElementById("badgesPage");
       if(page&&page.hidden)return;
       loadLearningBadgeThree().then(three=>{
-        const current=[...document.querySelectorAll("#learningBadgeGrid canvas.learning-badge-canvas")];
+        const current=[...document.querySelectorAll("#learningBadgeGrid canvas.learning-badge-canvas, #sectionBadgeGrid canvas.learning-badge-canvas")];
         current.forEach(canvas=>{
-          const badge=learningBadges.find(item=>item.id===canvas.dataset.badgeId);
+          const badge=allBadges.find(item=>item.id===canvas.dataset.badgeId);
           if(!badge)return;
           try {
             const entry=getLearningBadgeScene(three,badge,Boolean(learningState.badges[badge.id]));
@@ -8225,7 +8328,7 @@
           if(parsed.rewardedSublessons?.[id]===true)rewardedSublessons[id]=true;
         });
         const badges={};
-        learningBadges.forEach(badge=>{
+        allBadges.forEach(badge=>{
           if(parsed.badges?.[badge.id]===true)badges[badge.id]=true;
         });
         const parsedPathTest=parsed.pathTest;
@@ -9395,6 +9498,7 @@
         renderDailyPuzzle();
         if(dailyPuzzleState.completed) {
           recordStudyActivity();
+          awardLearningBadges();
           if(dailyPuzzleState.solved)celebrateLearningCompletion();
           document.getElementById("dailyPuzzleStatus").textContent=translateValue(dailyPuzzleState.solved
             ?`Correct! The ${puzzle.kind} was ${puzzle.answers[0]}. Your study streak was updated.`
@@ -10078,6 +10182,7 @@
         lessonChallengeState.run=null;
         saveLessonChallengeState();
         recordStudyActivity();
+        awardLearningBadges();
         document.getElementById("learningQuestionCard").hidden=true;
         document.getElementById("learningComplete").hidden=false;
         document.getElementById("learningCompleteTitle").textContent=translateValue(score===questions.length?"Challenge mastered!":"Challenge complete!");
@@ -10422,6 +10527,7 @@
         flashcardState.revealed=false;
         if(flashcardState.index>=flashcardState.cards.length) {
           flashcardState.phase="results";
+          recordSectionBadgeActivity("flashcards");
           renderFlashcardResults();
           document.getElementById("flashcardResultsTitle").focus({preventScroll:true});
           return;
@@ -10439,6 +10545,7 @@
 
     function initializeLearningPath() {
       loadLearningState();
+      loadBadgeActivityState();
       loadLessonChallengeState();
       loadStudyStreakState();
       loadMissedQuestionRefs();
@@ -11491,7 +11598,7 @@
       const savedBadges=value.learningProgress.badges??{};
       assertSaveCodeObject(savedBadges,"Learning Path badges");
       Object.entries(savedBadges).forEach(([badgeId,earned])=>{
-        if(!learningBadges.some(badge=>badge.id===badgeId)||earned!==true) {
+        if(!allBadges.some(badge=>badge.id===badgeId)||earned!==true) {
           throw new Error("Learning Path badges are invalid.");
         }
         learningBadgesEarned[badgeId]=true;
@@ -15513,6 +15620,7 @@
       const clear=document.getElementById("chemaClear");
       const status=document.getElementById("chemaStatus");
       if(send.disabled)return;
+      recordSectionBadgeActivity("chemaQuestions");
       appendChemaMessage("user",question);
       send.disabled=true;
       clear.disabled=true;
