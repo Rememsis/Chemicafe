@@ -7401,12 +7401,16 @@
     const PATH_TEST_ID="path-test";
     const PATH_TEST_QUESTION_COUNT=40;
     const pathTestLesson={id:PATH_TEST_ID,isPathTest:true,title:"Final unit test",subtitle:"Cover every topic in one 40-question test."};
+    const miniLessonCount=Object.values(learningSublessons).reduce((total,items)=>total+items.length,0);
     const learningBadges=[
       {id:"first-steps",title:"First Steps",description:"Finish your first mini-lesson.",emblem:"atom",tone:"bronze",icon:"⚛️",target:1},
       {id:"mini-5",title:"Warming Up",description:"Finish 5 mini-lessons.",emblem:"star",tone:"bronze",icon:"🌟",target:5},
       {id:"mini-10",title:"Mini-lesson Master",description:"Finish 10 mini-lessons.",emblem:"star",tone:"silver",icon:"⭐",target:10},
       {id:"mini-25",title:"Mini-lesson Legend",description:"Finish 25 mini-lessons.",emblem:"gem",tone:"gold",icon:"💎",target:25},
       {id:"mini-50",title:"Marathon Learner",description:"Finish 50 mini-lessons.",emblem:"crown",tone:"gold",icon:"🏆",target:50},
+      {id:"mini-75",title:"Mini-lesson Hero",description:"Finish 75 mini-lessons.",emblem:"star",tone:"gold",icon:"🌟",target:75},
+      {id:"mini-100",title:"Century Learner",description:"Finish 100 mini-lessons.",emblem:"gem",tone:"gold",icon:"💎",target:100},
+      {id:"mini-128",title:"Mini-lesson Grandmaster",description:`Finish all ${miniLessonCount} mini-lessons.`,emblem:"crown",tone:"gold",icon:"👑",target:miniLessonCount},
       {id:"review-first",title:"Review Ready",description:"Finish your first section review quiz.",emblem:"check",tone:"bronze",icon:"✅",target:1},
       {id:"review-5",title:"Review Regular",description:"Finish 5 section review quizzes.",emblem:"check",tone:"silver",icon:"📝",target:5},
       {id:"review-10",title:"Review Expert",description:"Finish 10 section review quizzes.",emblem:"shield",tone:"gold",icon:"📚",target:10},
@@ -7421,7 +7425,12 @@
       {id:"points-50",title:"50 Points",description:"Earn 50 points in the Learning Path.",emblem:"gem",tone:"bronze",icon:"✨",target:50},
       {id:"points-100",title:"100 Points",description:"Earn 100 points in the Learning Path.",emblem:"gem",tone:"silver",icon:"💎",target:100},
       {id:"points-500",title:"500 Points",description:"Earn 500 points in the Learning Path.",emblem:"crown",tone:"silver",icon:"👑",target:500},
-      {id:"points-1000",title:"1000 Points",description:"Earn 1000 points in the Learning Path.",emblem:"hex",tone:"gold",icon:"🏅",target:1000}
+      {id:"points-1000",title:"1000 Points",description:"Earn 1000 points in the Learning Path.",emblem:"hex",tone:"gold",icon:"🏅",target:1000},
+      {id:"review-16",title:"Review Master",description:"Finish all 16 section review quizzes.",emblem:"shield",tone:"gold",icon:"📚",target:16},
+      {id:"review-perfect-10",title:"Flawless Reviewer",description:"Get 10 of 10 on 10 section review quizzes.",emblem:"target",tone:"gold",icon:"🎯",target:10},
+      {id:"streak-60",title:"60-Day Streak",description:"Study for 60 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:60},
+      {id:"streak-100",title:"100-Day Streak",description:"Study for 100 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:100},
+      {id:"points-1500",title:"1500 Points",description:"Earn 1500 points in the Learning Path.",emblem:"crown",tone:"gold",icon:"👑",target:1500}
     ];
     const sectionBadges=[
       {id:"element-scout",title:"Element Scout",description:"Inspect 10 different elements in the periodic table.",emblem:"atom",tone:"bronze",icon:"🔬",target:10},
@@ -7446,8 +7455,21 @@
       {id:"chema-25",title:"Chema Scholar",description:"Ask Chema 25 questions.",emblem:"hex",tone:"silver",icon:"💬",target:25},
       {id:"puzzle-5",title:"Puzzle Pro",description:"Solve 5 daily puzzles.",emblem:"gem",tone:"gold",icon:"🧩",target:5},
       {id:"toolbox-first",title:"Tool Tester",description:"Use a Toolbox tool once.",emblem:"check",tone:"bronze",icon:"🧰",target:1},
-      {id:"toolbox-10",title:"Toolbox Pro",description:"Use Toolbox tools 10 times.",emblem:"gem",tone:"gold",icon:"🧰",target:10}
+      {id:"toolbox-10",title:"Toolbox Pro",description:"Use Toolbox tools 10 times.",emblem:"gem",tone:"gold",icon:"🧰",target:10},
+      {id:"bohr-50",title:"Atom Explorer",description:"View 50 different atoms in the Bohr model.",emblem:"atom",tone:"gold",icon:"🔭",target:50},
+      {id:"bohr-118",title:"Bohr Master",description:"View all 118 atoms in the Bohr model.",emblem:"crown",tone:"gold",icon:"🔬",target:118},
+      {id:"lab-50",title:"Lab Legend",description:"Predict 50 reactions in the Virtual lab.",emblem:"flame",tone:"gold",icon:"🧪",target:50},
+      {id:"lab-100",title:"Reaction Master",description:"Predict 100 reactions in the Virtual lab.",emblem:"crown",tone:"gold",icon:"⚗️",target:100},
+      {id:"flash-25",title:"Flashcard Legend",description:"Finish 25 flashcard sessions.",emblem:"star",tone:"gold",icon:"🗂️",target:25},
+      {id:"quiz-25",title:"Quiz Legend",description:"Finish 25 practice quizzes.",emblem:"shield",tone:"gold",icon:"📝",target:25},
+      {id:"chema-50",title:"Chema Expert",description:"Ask Chema 50 questions.",emblem:"hex",tone:"gold",icon:"💬",target:50},
+      {id:"chema-100",title:"Chema Master",description:"Ask Chema 100 questions.",emblem:"crown",tone:"gold",icon:"✳️",target:100},
+      {id:"puzzle-10",title:"Puzzle Master",description:"Solve 10 daily puzzles.",emblem:"gem",tone:"gold",icon:"🧩",target:10},
+      {id:"puzzle-25",title:"Puzzle Legend",description:"Solve 25 daily puzzles.",emblem:"crown",tone:"gold",icon:"🧩",target:25},
+      {id:"toolbox-25",title:"Toolbox Expert",description:"Use Toolbox tools 25 times.",emblem:"hex",tone:"silver",icon:"🧰",target:25},
+      {id:"toolbox-50",title:"Toolbox Master",description:"Use Toolbox tools 50 times.",emblem:"crown",tone:"gold",icon:"🧰",target:50}
     ];
+    sectionBadges.push({id:"chemicafe-legend",title:"Chemicafe Legend",description:"Earn every other badge.",emblem:"crown",tone:"gold",icon:"🏆",target:learningBadges.length+sectionBadges.length});
     const allBadges=[...learningBadges,...sectionBadges];
     const learningBadgeTones={
       gold:{metal:"#ffcf70",dark:"#a26a16",glow:"#ffe7ad"},
@@ -7595,16 +7617,22 @@
       const bestPracticeScore=completedPracticeQuizzes.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
       const viewedElements=countBadgeKeys(badgeActivityState.elements);
       const viewedBohrAtoms=countBadgeKeys(badgeActivityState.bohr);
+      if(id==="chemicafe-legend") return allBadges.every(badge=>badge.id===id||Boolean(learningState.badges?.[badge.id]));
       switch(id) {
         case "first-steps": return rewardedMiniLessons>=1;
         case "mini-5": return rewardedMiniLessons>=5;
         case "mini-10": return rewardedMiniLessons>=10;
         case "mini-25": return rewardedMiniLessons>=25;
         case "mini-50": return rewardedMiniLessons>=50;
+        case "mini-75": return rewardedMiniLessons>=75;
+        case "mini-100": return rewardedMiniLessons>=100;
+        case "mini-128": return rewardedMiniLessons>=miniLessonCount;
         case "review-first": return completedReviews.length>=1;
         case "review-5": return completedReviews.length>=5;
         case "review-10": return completedReviews.length>=10;
         case "review-perfect": return completedReviews.some(entry=>entry.score>=learningQuestionCount);
+        case "review-16": return completedReviews.length>=16;
+        case "review-perfect-10": return completedReviews.filter(entry=>entry.score>=learningQuestionCount).length>=10;
         case "unit-first": return learningState.pathTest?.completed===true;
         case "unit-strong": return learningState.pathTest?.completed===true&&learningState.pathTest.bestScore>=learningUnitTestStrongScore;
         case "unit-perfect": return learningState.pathTest?.completed===true&&learningState.pathTest.bestScore>=PATH_TEST_QUESTION_COUNT;
@@ -7612,33 +7640,48 @@
         case "streak-7": return studyStreakState.longest>=7;
         case "streak-14": return studyStreakState.longest>=14;
         case "streak-30": return studyStreakState.longest>=30;
+        case "streak-60": return studyStreakState.longest>=60;
+        case "streak-100": return studyStreakState.longest>=100;
         case "points-50": return learningState.totalXp>=50;
         case "points-100": return learningState.totalXp>=100;
         case "points-500": return learningState.totalXp>=500;
         case "points-1000": return learningState.totalXp>=1000;
+        case "points-1500": return learningState.totalXp>=1500;
         case "element-scout": return viewedElements>=10;
         case "element-50": return viewedElements>=50;
         case "element-100": return viewedElements>=100;
         case "element-118": return viewedElements>=118;
         case "bohr-5": return viewedBohrAtoms>=5;
         case "bohr-20": return viewedBohrAtoms>=20;
+        case "bohr-50": return viewedBohrAtoms>=50;
+        case "bohr-118": return viewedBohrAtoms>=118;
         case "lab-first": return badgeActivityState.labPredictions>=1;
         case "lab-10": return badgeActivityState.labPredictions>=10;
         case "lab-25": return badgeActivityState.labPredictions>=25;
+        case "lab-50": return badgeActivityState.labPredictions>=50;
+        case "lab-100": return badgeActivityState.labPredictions>=100;
         case "flash-first": return badgeActivityState.flashcards>=1;
         case "flash-5": return badgeActivityState.flashcards>=5;
         case "flash-10": return badgeActivityState.flashcards>=10;
+        case "flash-25": return badgeActivityState.flashcards>=25;
         case "quiz-first": return completedPracticeQuizzes.length>=1;
         case "quiz-5": return completedPracticeQuizzes.length>=5;
         case "quiz-10": return badgeActivityState.practiceQuizzes>=10;
+        case "quiz-25": return badgeActivityState.practiceQuizzes>=25;
         case "quiz-perfect": return bestPracticeScore>=lessonChallengeQuestionCount;
         case "chema-first": return badgeActivityState.chemaQuestions>=1;
         case "chema-10": return badgeActivityState.chemaQuestions>=10;
         case "chema-25": return badgeActivityState.chemaQuestions>=25;
+        case "chema-50": return badgeActivityState.chemaQuestions>=50;
+        case "chema-100": return badgeActivityState.chemaQuestions>=100;
         case "puzzle-solver": return dailyPuzzleState?.solved===true;
         case "puzzle-5": return badgeActivityState.dailyPuzzles>=5;
+        case "puzzle-10": return badgeActivityState.dailyPuzzles>=10;
+        case "puzzle-25": return badgeActivityState.dailyPuzzles>=25;
         case "toolbox-first": return badgeActivityState.toolboxUses>=1;
         case "toolbox-10": return badgeActivityState.toolboxUses>=10;
+        case "toolbox-25": return badgeActivityState.toolboxUses>=25;
+        case "toolbox-50": return badgeActivityState.toolboxUses>=50;
         default: return false;
       }
     }
@@ -7653,28 +7696,30 @@
       const bestPracticeScore=completedPracticeQuizzes.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
       let current=0;
       switch(badge.id) {
-        case "first-steps": case "mini-5": case "mini-10": case "mini-25": case "mini-50":
+        case "first-steps": case "mini-5": case "mini-10": case "mini-25": case "mini-50": case "mini-75": case "mini-100": case "mini-128":
           current=rewardedMiniLessons; break;
-        case "review-first": case "review-5": case "review-10":
+        case "review-first": case "review-5": case "review-10": case "review-16":
           current=completedReviews.length; break;
         case "review-perfect": current=bestReviewScore; break;
+        case "review-perfect-10": current=completedReviews.filter(entry=>entry.score>=learningQuestionCount).length; break;
         case "unit-first": current=unitCompleted?1:0; break;
         case "unit-strong": case "unit-perfect": current=bestUnitScore; break;
-        case "streak-3": case "streak-7": case "streak-14": case "streak-30":
+        case "streak-3": case "streak-7": case "streak-14": case "streak-30": case "streak-60": case "streak-100":
           current=studyStreakState.longest; break;
-        case "points-50": case "points-100": case "points-500": case "points-1000":
+        case "points-50": case "points-100": case "points-500": case "points-1000": case "points-1500":
           current=Number(learningState.totalXp)||0; break;
         case "element-scout": case "element-50": case "element-100": case "element-118": current=countBadgeKeys(badgeActivityState.elements); break;
-        case "bohr-5": case "bohr-20": current=countBadgeKeys(badgeActivityState.bohr); break;
-        case "lab-first": case "lab-10": case "lab-25": current=Number(badgeActivityState.labPredictions)||0; break;
-        case "flash-first": case "flash-5": case "flash-10": current=Number(badgeActivityState.flashcards)||0; break;
+        case "bohr-5": case "bohr-20": case "bohr-50": case "bohr-118": current=countBadgeKeys(badgeActivityState.bohr); break;
+        case "lab-first": case "lab-10": case "lab-25": case "lab-50": case "lab-100": current=Number(badgeActivityState.labPredictions)||0; break;
+        case "flash-first": case "flash-5": case "flash-10": case "flash-25": current=Number(badgeActivityState.flashcards)||0; break;
         case "quiz-first": case "quiz-5": current=completedPracticeQuizzes.length; break;
-        case "quiz-10": current=Number(badgeActivityState.practiceQuizzes)||0; break;
+        case "quiz-10": case "quiz-25": current=Number(badgeActivityState.practiceQuizzes)||0; break;
         case "quiz-perfect": current=bestPracticeScore; break;
-        case "chema-first": case "chema-10": case "chema-25": current=Number(badgeActivityState.chemaQuestions)||0; break;
+        case "chema-first": case "chema-10": case "chema-25": case "chema-50": case "chema-100": current=Number(badgeActivityState.chemaQuestions)||0; break;
         case "puzzle-solver": current=dailyPuzzleState?.solved===true?1:0; break;
-        case "puzzle-5": current=Number(badgeActivityState.dailyPuzzles)||0; break;
-        case "toolbox-first": case "toolbox-10": current=Number(badgeActivityState.toolboxUses)||0; break;
+        case "puzzle-5": case "puzzle-10": case "puzzle-25": current=Number(badgeActivityState.dailyPuzzles)||0; break;
+        case "toolbox-first": case "toolbox-10": case "toolbox-25": case "toolbox-50": current=Number(badgeActivityState.toolboxUses)||0; break;
+        case "chemicafe-legend": current=allBadges.filter(item=>item.id!==badge.id&&learningState.badges?.[item.id]).length; break;
       }
       const target=Math.max(1,Number(badge.target)||1);
       const clamped=Math.max(0,Math.min(target,Math.floor(current)));
@@ -16571,13 +16616,13 @@
       else if(!startsOnHome)showIfNewRelease();
     }
 
-    /* UPDATE LOG: keep the newest card open and fold older releases into
+    /* UPDATE LOG: keep the two newest cards open and fold older releases into
        expandable rows so the page stays short. */
     function initializeUpdateLogCollapse() {
       const entries=Array.from(document.querySelectorAll("#updatesPage .update-list > .update-entry"));
       if(entries.length<2)return;
       const folded=[];
-      entries.slice(1).forEach(entry=>{
+      entries.slice(2).forEach(entry=>{
         if(entry.tagName!=="ARTICLE")return;
         const version=entry.querySelector(":scope > p");
         const title=entry.querySelector(":scope > h2");
@@ -16613,7 +16658,7 @@
       archiveBody.className="update-archive-body";
       archiveBody.append(...folded);
       archive.append(archiveSummary,archiveBody);
-      entries[0].after(archive);
+      entries[1].after(archive);
     }
 
     /* HOME START BUTTON: opens the periodic table, then the welcome dialog
