@@ -10,7 +10,7 @@
    ============================================================ */
 const CACHE_PREFIX = "chemicafe-";
 // Bump this version (v30 -> v31) after you change cached files.
-const PRECACHE_NAME = `${CACHE_PREFIX}precache-v90`;
+const PRECACHE_NAME = `${CACHE_PREFIX}precache-v92`;
 const RUNTIME_NAME = `${CACHE_PREFIX}runtime-v2`;
 // Files saved for offline use. Add new static files here.
 const PRECACHE_URLS = [
@@ -35,7 +35,10 @@ const PRECACHE_URLS = [
   "./translations/ja.json",
   "./translations/ko.json",
   "./translations/zh-CN.json",
-  "./translations/zh-TW.json"
+  "./translations/zh-TW.json",
+  "./translations/de.json",
+  "./translations/vi.json",
+  "./translations/hi.json"
 ];
 
 // ---- DO NOT EDIT BELOW unless you are fixing offline caching. ----

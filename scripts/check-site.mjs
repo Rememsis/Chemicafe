@@ -26,7 +26,7 @@ process.chdir(root);
 const problems = [];
 const fail = message => problems.push(message);
 const read = file => fs.readFileSync(file, 'utf8');
-const langs = ['en', 'es', 'fr', 'ja', 'ko', 'zh-CN', 'zh-TW'];
+const langs = ['en', 'es', 'fr', 'ja', 'ko', 'zh-CN', 'zh-TW', 'de', 'vi', 'hi'];
 const html = read('index.html');
 
 // 1. Translation files: valid JSON and valid structure.

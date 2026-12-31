@@ -8958,3 +8958,25 @@
       .seasonal-april-shade { display: none !important; }
     }
     body.worksheet-print-active .seasonal-april-shade, body.reference-print-active .seasonal-april-shade { display: none !important; }
+
+/* TOOLBOX AND ELEMENT COMPARE — added in Version 4.0 */
+.detail-compare-label { display: grid; gap: 6px; margin-top: 4px; font-size: 10px; color: var(--muted); }
+.detail-compare-label select { width: 100%; }
+.detail-compare-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 10px; }
+.detail-compare-table th, .detail-compare-table td { padding: 5px 4px; text-align: left; border-top: 1px solid rgba(255,255,255,.06); }
+.detail-compare-table thead th { border-top: 0; color: var(--accent); font-weight: 700; }
+.detail-compare-table tbody th { color: var(--muted); font-weight: 600; }
+.detail-compare-table td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.toolbox-slider-label { display: grid; gap: 6px; margin-top: 12px; color: var(--muted); font-size: 10px; }
+.toolbox-slider-label input { width: 100%; }
+.toolbox-meter { height: 10px; margin-top: 10px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.08); }
+.toolbox-meter span { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #83d8c4); transition: width .2s ease; }
+.percent-composition-output { margin-top: 12px; }
+.percent-composition-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.percent-composition-table th, .percent-composition-table td { padding: 6px 4px; text-align: left; border-top: 1px solid rgba(255,255,255,.06); }
+.percent-composition-table thead th { border-top: 0; color: var(--muted); }
+.percent-composition-table td:last-child, .percent-composition-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+.toolbox-unit-label { align-self: center; padding: 0 8px; color: var(--muted); font-size: 11px; }
+
+#halfLifeCustomField[hidden] { display: none; }

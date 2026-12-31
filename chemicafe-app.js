@@ -4,7 +4,7 @@
        Do not edit: storage keys (Chemicafe-*), tab ids in setPageTab,
        pageRouteByTab, navigationSettingItems, or ids used by the HTML.
        If you remove an element from the HTML, remove its entry here too. */
-    const supportedLanguages=["en","es","zh-CN","zh-TW","fr","ko","ja"];
+    const supportedLanguages=["en","es","zh-CN","zh-TW","fr","ko","ja","de","vi","hi"];
     let activeLanguage="en";
     const requestedPopoutTool=new URLSearchParams(window.location.search).get("popout");
     const categoryColors = {
@@ -714,6 +714,14 @@
       const element = elements[number - 1];
       const isFBlock = (number >= 57 && number <= 71) || (number >= 89 && number <= 103);
       const period = element.period > 7 ? element.period - 2 : element.period;
+      const elementElectronegativity = electronegativityBySymbol[element.symbol];
+      const elementIonization = ionizationBySymbol[element.symbol];
+      const elementRadius = atomicRadiusBySymbol[element.symbol];
+      const elementValence = valenceElectronCount(element);
+      const elementBlock = (number >= 57 && number <= 71) || (number >= 89 && number <= 103) ? "f"
+        : number === 2 ? "s"
+        : element.group >= 3 && element.group <= 12 ? "d"
+        : element.group <= 2 ? "s" : "p";
       document.querySelectorAll(".element").forEach(tile => tile.classList.toggle("is-selected", Number(tile.dataset.number) === number));
       document.getElementById("detailPanel").innerHTML = `
         <aside class="detail-side">
@@ -763,7 +771,17 @@
               <div class="detail-card-heading"><span>Key facts</span><small>Quick reference</small></div>
               <div class="detail-info-row"><span class="detail-info-label">Electron configuration</span><span class="detail-info-value">${element.configuration}</span></div>
               <div class="detail-info-row"><span class="detail-info-label">Density</span><span class="detail-info-value">${elementDensities[element.symbol] || (element.number > 103 ? "Not reliably measured" : "Data unavailable")}</span></div>
+              <div class="detail-info-row"><span class="detail-info-label">Electronegativity</span><span class="detail-info-value">${elementElectronegativity ? `${elementElectronegativity.toFixed(2)} (Pauling)` : "Not listed"}</span></div>
+              <div class="detail-info-row"><span class="detail-info-label">First ionization energy</span><span class="detail-info-value">${elementIonization ? `${elementIonization.toFixed(1)} eV` : "Data unavailable"}</span></div>
+              <div class="detail-info-row"><span class="detail-info-label">Atomic radius</span><span class="detail-info-value">${elementRadius ? `${elementRadius} pm` : "Data unavailable"}</span></div>
+              <div class="detail-info-row"><span class="detail-info-label">Valence electrons</span><span class="detail-info-value">${elementValence}</span></div>
+              <div class="detail-info-row"><span class="detail-info-label">Element block</span><span class="detail-info-value">${elementBlock}-block</span></div>
               <p class="detail-extra-copy"><strong>Where it occurs</strong>${elementOccurrence(element)}</p>
+            </section>
+            <section class="detail-info-card detail-compare-card" aria-label="Compare elements">
+              <div class="detail-card-heading"><span>Compare elements</span><small>Side by side</small></div>
+              <label class="detail-compare-label" for="elementCompareSelect"><span>Compare with</span><select id="elementCompareSelect" aria-label="Compare with another element"></select></label>
+              <div id="elementCompareOutput" aria-live="polite"></div>
             </section>
             <section class="detail-story-card" aria-label="Notable fact">
               <span class="detail-story-kicker">Notable fact</span>
@@ -882,6 +900,32 @@
       const updateNuclide = () => initializeAtomModel(element, Number(isotopeSelect.value), Number(chargeSelect.value));
       isotopeSelect.addEventListener("change", updateNuclide);
       chargeSelect.addEventListener("change", updateNuclide);
+      const compareSelect = document.getElementById("elementCompareSelect");
+      const compareOutput = document.getElementById("elementCompareOutput");
+      elements.forEach(other => {
+        if (other.number === number) return;
+        const option = document.createElement("option");
+        option.value = String(other.number);
+        option.textContent = translateValue(`${other.number}. ${other.name} (${other.symbol})`);
+        compareSelect.append(option);
+      });
+      compareSelect.value = String(number === 1 ? 2 : 1);
+      const compareValue = (target, key) => {
+        if (key === "mass") return `${target.mass} u`;
+        if (key === "electronegativity") return electronegativityBySymbol[target.symbol] ? electronegativityBySymbol[target.symbol].toFixed(2) : "—";
+        if (key === "ionization") return ionizationBySymbol[target.symbol] ? `${ionizationBySymbol[target.symbol].toFixed(1)} eV` : "—";
+        if (key === "radius") return atomicRadiusBySymbol[target.symbol] ? `${atomicRadiusBySymbol[target.symbol]} pm` : "—";
+        if (key === "valence") return String(valenceElectronCount(target));
+        return "—";
+      };
+      const renderCompare = () => {
+        const other = elements[Number(compareSelect.value) - 1];
+        if (!other) return;
+        const rows = [["Atomic mass", "mass"], ["Electronegativity", "electronegativity"], ["First ionization energy", "ionization"], ["Atomic radius", "radius"], ["Valence electrons", "valence"]];
+        compareOutput.innerHTML = `<table class="detail-compare-table"><thead><tr><th scope="col"></th><th scope="col">${element.symbol}</th><th scope="col">${other.symbol}</th></tr></thead><tbody>${rows.map(([label, key]) => `<tr><th scope="row">${label}</th><td>${compareValue(element, key)}</td><td>${compareValue(other, key)}</td></tr>`).join("")}</tbody></table>`;
+      };
+      compareSelect.addEventListener("change", renderCompare);
+      renderCompare();
       updateNuclide();
     }
 
@@ -6514,7 +6558,7 @@
 
     /* READ-ALOUD LESSONS: safe to change the voice language map. Do not edit the
        start/stop logic unless a browser reads the wrong text or does not stop. */
-    const speechLanguageBySiteLanguage={en:"en-US",es:"es-ES",fr:"fr-FR",ja:"ja-JP",ko:"ko-KR","zh-CN":"zh-CN","zh-TW":"zh-TW"};
+    const speechLanguageBySiteLanguage={en:"en-US",es:"es-ES",fr:"fr-FR",ja:"ja-JP",ko:"ko-KR","zh-CN":"zh-CN","zh-TW":"zh-TW",de:"de-DE",vi:"vi-VN",hi:"hi-IN"};
     let activeSpeechButton=null;
     let pendingSpeechTimer=null;
 
@@ -7392,7 +7436,17 @@
       {id:"quiz-perfect",title:"Perfect Practice",description:"Get 10 of 10 on a practice quiz.",emblem:"target",tone:"gold",icon:"🎯",target:10},
       {id:"chema-first",title:"Curious Mind",description:"Ask Chema your first question.",emblem:"bolt",tone:"bronze",icon:"💬",target:1},
       {id:"chema-10",title:"Chema Regular",description:"Ask Chema 10 questions.",emblem:"hex",tone:"gold",icon:"✳️",target:10},
-      {id:"puzzle-solver",title:"Puzzle Solver",description:"Solve the daily puzzle.",emblem:"gem",tone:"bronze",icon:"🧩",target:1}
+      {id:"puzzle-solver",title:"Puzzle Solver",description:"Solve the daily puzzle.",emblem:"gem",tone:"bronze",icon:"🧩",target:1},
+      {id:"element-100",title:"Periodic Master",description:"Inspect 100 different elements in the periodic table.",emblem:"hex",tone:"gold",icon:"🧪",target:100},
+      {id:"element-118",title:"Master of the Elements",description:"Inspect all 118 elements in the periodic table.",emblem:"crown",tone:"gold",icon:"👑",target:118},
+      {id:"bohr-20",title:"Atom Specialist",description:"View 20 different atoms in the Bohr model.",emblem:"atom",tone:"gold",icon:"🔬",target:20},
+      {id:"lab-25",title:"Lab Master",description:"Predict 25 reactions in the Virtual lab.",emblem:"flame",tone:"gold",icon:"🧪",target:25},
+      {id:"flash-10",title:"Flashcard Master",description:"Finish 10 flashcard sessions.",emblem:"star",tone:"gold",icon:"🗂️",target:10},
+      {id:"quiz-10",title:"Practice Pro",description:"Finish 10 practice quizzes.",emblem:"shield",tone:"gold",icon:"📝",target:10},
+      {id:"chema-25",title:"Chema Scholar",description:"Ask Chema 25 questions.",emblem:"hex",tone:"silver",icon:"💬",target:25},
+      {id:"puzzle-5",title:"Puzzle Pro",description:"Solve 5 daily puzzles.",emblem:"gem",tone:"gold",icon:"🧩",target:5},
+      {id:"toolbox-first",title:"Tool Tester",description:"Use a Toolbox tool once.",emblem:"check",tone:"bronze",icon:"🧰",target:1},
+      {id:"toolbox-10",title:"Toolbox Pro",description:"Use Toolbox tools 10 times.",emblem:"gem",tone:"gold",icon:"🧰",target:10}
     ];
     const allBadges=[...learningBadges,...sectionBadges];
     const learningBadgeTones={
@@ -7403,7 +7457,7 @@
     };
     let learningState = {totalXp:0,completed:{},sublessons:{},rewardedSublessons:{},badges:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
     const badgeActivityStorageKey="Chemicafe-badge-activity-v1";
-    let badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0};
+    let badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0,practiceQuizzes:0,dailyPuzzles:0,toolboxUses:0};
     function loadBadgeActivityState() {
       try {
         const stored=localStorage.getItem(badgeActivityStorageKey);
@@ -7421,10 +7475,10 @@
           return result;
         };
         const counter=value=>Number.isInteger(value)&&value>=0?Math.min(value,100000):0;
-        badgeActivityState={elements:seenMap(parsed.elements),bohr:seenMap(parsed.bohr),flashcards:counter(parsed.flashcards),labPredictions:counter(parsed.labPredictions),chemaQuestions:counter(parsed.chemaQuestions)};
+        badgeActivityState={elements:seenMap(parsed.elements),bohr:seenMap(parsed.bohr),flashcards:counter(parsed.flashcards),labPredictions:counter(parsed.labPredictions),chemaQuestions:counter(parsed.chemaQuestions),practiceQuizzes:counter(parsed.practiceQuizzes),dailyPuzzles:counter(parsed.dailyPuzzles),toolboxUses:counter(parsed.toolboxUses)};
       } catch(error) {
         console.error("Could not load badge activity; starting fresh.",error);
-        badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0};
+        badgeActivityState={elements:{},bohr:{},flashcards:0,labPredictions:0,chemaQuestions:0,practiceQuizzes:0,dailyPuzzles:0,toolboxUses:0};
       }
     }
     function saveBadgeActivityState() {
@@ -7445,7 +7499,7 @@
       } else if(type==="bohr"&&Number.isInteger(value)&&value>=1&&value<=118&&!badgeActivityState.bohr[value]) {
         badgeActivityState.bohr[value]=true;
         changed=true;
-      } else if(type==="flashcards"||type==="labPredictions"||type==="chemaQuestions") {
+      } else if(["flashcards","labPredictions","chemaQuestions","practiceQuizzes","dailyPuzzles","toolboxUses"].includes(type)) {
         badgeActivityState[type]=Math.min(100000,(Number(badgeActivityState[type])||0)+1);
         changed=true;
       }
@@ -7564,17 +7618,27 @@
         case "points-1000": return learningState.totalXp>=1000;
         case "element-scout": return viewedElements>=10;
         case "element-50": return viewedElements>=50;
+        case "element-100": return viewedElements>=100;
+        case "element-118": return viewedElements>=118;
         case "bohr-5": return viewedBohrAtoms>=5;
+        case "bohr-20": return viewedBohrAtoms>=20;
         case "lab-first": return badgeActivityState.labPredictions>=1;
         case "lab-10": return badgeActivityState.labPredictions>=10;
+        case "lab-25": return badgeActivityState.labPredictions>=25;
         case "flash-first": return badgeActivityState.flashcards>=1;
         case "flash-5": return badgeActivityState.flashcards>=5;
+        case "flash-10": return badgeActivityState.flashcards>=10;
         case "quiz-first": return completedPracticeQuizzes.length>=1;
         case "quiz-5": return completedPracticeQuizzes.length>=5;
+        case "quiz-10": return badgeActivityState.practiceQuizzes>=10;
         case "quiz-perfect": return bestPracticeScore>=lessonChallengeQuestionCount;
         case "chema-first": return badgeActivityState.chemaQuestions>=1;
         case "chema-10": return badgeActivityState.chemaQuestions>=10;
+        case "chema-25": return badgeActivityState.chemaQuestions>=25;
         case "puzzle-solver": return dailyPuzzleState?.solved===true;
+        case "puzzle-5": return badgeActivityState.dailyPuzzles>=5;
+        case "toolbox-first": return badgeActivityState.toolboxUses>=1;
+        case "toolbox-10": return badgeActivityState.toolboxUses>=10;
         default: return false;
       }
     }
@@ -7600,14 +7664,17 @@
           current=studyStreakState.longest; break;
         case "points-50": case "points-100": case "points-500": case "points-1000":
           current=Number(learningState.totalXp)||0; break;
-        case "element-scout": case "element-50": current=countBadgeKeys(badgeActivityState.elements); break;
-        case "bohr-5": current=countBadgeKeys(badgeActivityState.bohr); break;
-        case "lab-first": case "lab-10": current=Number(badgeActivityState.labPredictions)||0; break;
-        case "flash-first": case "flash-5": current=Number(badgeActivityState.flashcards)||0; break;
+        case "element-scout": case "element-50": case "element-100": case "element-118": current=countBadgeKeys(badgeActivityState.elements); break;
+        case "bohr-5": case "bohr-20": current=countBadgeKeys(badgeActivityState.bohr); break;
+        case "lab-first": case "lab-10": case "lab-25": current=Number(badgeActivityState.labPredictions)||0; break;
+        case "flash-first": case "flash-5": case "flash-10": current=Number(badgeActivityState.flashcards)||0; break;
         case "quiz-first": case "quiz-5": current=completedPracticeQuizzes.length; break;
+        case "quiz-10": current=Number(badgeActivityState.practiceQuizzes)||0; break;
         case "quiz-perfect": current=bestPracticeScore; break;
-        case "chema-first": case "chema-10": current=Number(badgeActivityState.chemaQuestions)||0; break;
+        case "chema-first": case "chema-10": case "chema-25": current=Number(badgeActivityState.chemaQuestions)||0; break;
         case "puzzle-solver": current=dailyPuzzleState?.solved===true?1:0; break;
+        case "puzzle-5": current=Number(badgeActivityState.dailyPuzzles)||0; break;
+        case "toolbox-first": case "toolbox-10": current=Number(badgeActivityState.toolboxUses)||0; break;
       }
       const target=Math.max(1,Number(badge.target)||1);
       const clamped=Math.max(0,Math.min(target,Math.floor(current)));
@@ -9498,6 +9565,7 @@
         renderDailyPuzzle();
         if(dailyPuzzleState.completed) {
           recordStudyActivity();
+          if(dailyPuzzleState.solved)recordSectionBadgeActivity("dailyPuzzles");
           awardLearningBadges();
           if(dailyPuzzleState.solved)celebrateLearningCompletion();
           document.getElementById("dailyPuzzleStatus").textContent=translateValue(dailyPuzzleState.solved
@@ -10182,6 +10250,7 @@
         lessonChallengeState.run=null;
         saveLessonChallengeState();
         recordStudyActivity();
+        recordSectionBadgeActivity("practiceQuizzes");
         awardLearningBadges();
         document.getElementById("learningQuestionCard").hidden=true;
         document.getElementById("learningComplete").hidden=false;
@@ -10731,7 +10800,8 @@
         {key:"statesMatterTab",elementId:"statesMatterTab",label:"States of Matter"},
         {key:"ionsTab",elementId:"ionsTab",label:"Ions"},
         {key:"acidsBasesTab",elementId:"acidsBasesTab",label:"Acids, Bases & pH"},
-        {key:"solutionsTab",elementId:"solutionsTab",label:"Solutions & Solubility"}
+        {key:"solutionsTab",elementId:"solutionsTab",label:"Solutions & Solubility"},
+        {key:"toolboxTab",elementId:"toolboxTab",label:"Toolbox"}
       ]},
       {label:"Study",items:[
         {key:"virtualLabTab",elementId:"virtualLabTab",label:"Virtual Lab"},
@@ -12972,7 +13042,7 @@
       periodic:"periodic-table",bohr:"bohr-model",lewis:"lewis-diagrams",molecule:"molecular-shapes",
       thermo:"thermochemistry",lab:"science-lab",bonds:"bond-types",
       properties:"properties",reactions:"chemical-reactions",stoichiometry:"stoichiometry",
-      statesMatter:"states-of-matter",ions:"ions",acidsBases:"acids-bases",solutions:"solutions",
+      statesMatter:"states-of-matter",ions:"ions",acidsBases:"acids-bases",solutions:"solutions",toolbox:"toolbox",
       virtualLab:"virtual-lab",studyLessons:"topic-lessons",flashcards:"flashcards",learning:"learning-path",
       lessons:"practice-quizzes",chemai:"chema",badges:"badges",updates:"updates",feedback:"feedback",about:"about",
       support:"support",settings:"settings"
@@ -13126,7 +13196,7 @@
       if(tab==="badges"){renderLearningBadges();requestAnimationFrame(()=>paintLearningBadgeCanvases());}
       const currentTab=document.querySelector(".page-tab[aria-selected=\"true\"]");
       const pageChanged=currentTab?.id!==`${tab}Tab`;
-      ["periodic","bohr","lewis","molecule","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","badges","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
+      ["periodic","bohr","lewis","molecule","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","toolbox","virtualLab","studyLessons","flashcards","learning","badges","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
         const selected = name===tab;
         document.getElementById(`${name}Tab`).setAttribute("aria-selected",String(selected));
         document.getElementById(`${name}Tab`).tabIndex = selected ? 0 : -1;
@@ -13594,6 +13664,7 @@
     document.getElementById("ionsTab").addEventListener("click",()=>setPageTab("ions"));
     document.getElementById("acidsBasesTab").addEventListener("click",()=>setPageTab("acidsBases"));
     document.getElementById("solutionsTab").addEventListener("click",()=>setPageTab("solutions"));
+    document.getElementById("toolboxTab").addEventListener("click",()=>setPageTab("toolbox"));
     document.getElementById("updatesFooterLink").addEventListener("click",event=>{event.preventDefault();setPageTab("updates");document.getElementById("updatesTab").focus();});
     document.querySelector(".page-tabs").addEventListener("keydown",event=>{
       if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
@@ -13706,7 +13777,7 @@
     }
 
     function chemaJumpLabel(tab) {
-      const pageName=({periodic:"Periodic table",bohr:"Bohr model",lewis:"Lewis diagrams",molecule:"Molecular shapes",thermo:"Thermochemistry",lab:"Science lab",bonds:"Types of bonds",properties:"Properties",reactions:"Chemical reactions",stoichiometry:"Stoichiometry",statesMatter:"States of Matter",ions:"Ions",acidsBases:"Acids, bases & pH",solutions:"Solutions & solubility",learning:"Learning path"})[tab]||"guide";
+      const pageName=({periodic:"Periodic table",bohr:"Bohr model",lewis:"Lewis diagrams",molecule:"Molecular shapes",thermo:"Thermochemistry",lab:"Science lab",bonds:"Types of bonds",properties:"Properties",reactions:"Chemical reactions",stoichiometry:"Stoichiometry",statesMatter:"States of Matter",ions:"Ions",acidsBases:"Acids, bases & pH",solutions:"Solutions & solubility",toolbox:"Toolbox",learning:"Learning path"})[tab]||"guide";
       return translateMessage("chema.openPage","Open {pageName}",{pageName:translateValue(pageName)});
     }
 
@@ -16153,6 +16224,7 @@
       renderMatterState(activeMatterState);
       renderIonExplorer();
       refreshSolutionTools();
+      window.refreshToolbox?.();
       refreshPercentYield();
       refreshVirtualLab();
       refreshChargedLewisExplorer();
@@ -17104,6 +17176,190 @@
       });
     }
 
+    function initializeToolbox() {
+      const markToolboxUse=()=>recordSectionBadgeActivity("toolboxUses");
+      const numberText=(value,digits=2)=>{
+        if(!Number.isFinite(value))return "—";
+        return String(Number(value.toFixed(digits)));
+      };
+      let refreshHalfLife=null,refreshTemperature=null,refreshComposition=null;
+      const halfLifeIsotope=document.getElementById("halfLifeIsotope");
+      if(halfLifeIsotope) {
+        const presets={
+          "I-131":{halfLife:8.02,unit:"days"},
+          "Co-60":{halfLife:5.27,unit:"years"},
+          "C-14":{halfLife:5730,unit:"years"},
+          "U-238":{halfLife:4470000000,unit:"years"}
+        };
+        const massInput=document.getElementById("halfLifeMass");
+        const customField=document.getElementById("halfLifeCustomField");
+        const customValue=document.getElementById("halfLifeCustomValue");
+        const customUnit=document.getElementById("halfLifeCustomUnit");
+        const elapsedInput=document.getElementById("halfLifeElapsed");
+        const unitLabel=document.getElementById("halfLifeUnitLabel");
+        const slider=document.getElementById("halfLifeSlider");
+        const sliderOutput=document.getElementById("halfLifeSliderOutput");
+        const barFill=document.getElementById("halfLifeBarFill");
+        const result=document.getElementById("halfLifeResult");
+        const status=document.getElementById("halfLifeResultStatus");
+        const halfLifeInfo=()=>{
+          const choice=halfLifeIsotope.value;
+          if(choice==="custom") {
+            const value=Number(customValue.value);
+            return {halfLife:Number.isFinite(value)&&value>0?value:0,unit:customUnit.value,isCustom:true};
+          }
+          const preset=presets[choice]||presets["I-131"];
+          return {halfLife:preset.halfLife,unit:preset.unit,isCustom:false};
+        };
+        const updateHalfLife=()=>{
+          const info=halfLifeInfo();
+          customField.hidden=!info.isCustom;
+          unitLabel.textContent=translateValue(info.unit);
+          const initial=Number(massInput.value);
+          const elapsed=Number(elapsedInput.value);
+          if(!info.halfLife||info.halfLife<=0) {
+            result.textContent="—";
+            status.textContent=translateMessage("toolbox.halfLife.invalidHalfLife","Enter a half-life greater than zero.",{});
+            barFill.style.width="0%";
+            return;
+          }
+          if(!Number.isFinite(initial)||initial<0||!Number.isFinite(elapsed)||elapsed<0) {
+            result.textContent="—";
+            status.textContent=translateMessage("toolbox.halfLife.invalidInput","Enter a mass of zero or more and a time of zero or more.",{});
+            barFill.style.width="0%";
+            return;
+          }
+          status.textContent="";
+          const halfLives=elapsed/info.halfLife;
+          const fraction=Math.pow(0.5,halfLives);
+          const remaining=initial*fraction;
+          const decayed=(1-fraction)*100;
+          barFill.style.width=`${Math.max(0,Math.min(100,fraction*100)).toFixed(2)}%`;
+          result.textContent=translateMessage("toolbox.halfLife.result","{time} {unit} elapsed. Half-lives: {halfLives}. {remaining} g of {initial} g remains, and {percent}% has decayed.",{
+            time:numberText(elapsed,3),unit:translateValue(info.unit),halfLives:numberText(halfLives,2),
+            remaining:numberText(remaining,3),initial:numberText(initial,3),percent:numberText(decayed,1)
+          });
+        };
+        const syncSliderToElapsed=()=>{
+          const info=halfLifeInfo();
+          const elapsed=Number(elapsedInput.value);
+          const halfLives=info.halfLife>0&&Number.isFinite(elapsed)?elapsed/info.halfLife:0;
+          const clamped=Math.max(0,Math.min(10,halfLives));
+          slider.value=String(clamped);
+          sliderOutput.textContent=numberText(clamped,2);
+        };
+        const syncElapsedToSlider=()=>{
+          const info=halfLifeInfo();
+          const halfLives=Number(slider.value);
+          sliderOutput.textContent=numberText(halfLives,2);
+          if(info.halfLife>0)elapsedInput.value=String(Number((halfLives*info.halfLife).toPrecision(10)));
+          updateHalfLife();
+        };
+        halfLifeIsotope.addEventListener("change",()=>{
+          const info=halfLifeInfo();
+          if(!info.isCustom&&info.halfLife>0) {
+            elapsedInput.value=String(info.halfLife);
+            slider.value="1";
+            sliderOutput.textContent="1";
+          }
+          updateHalfLife();
+          markToolboxUse();
+        });
+        massInput.addEventListener("input",updateHalfLife);
+        massInput.addEventListener("change",markToolboxUse);
+        elapsedInput.addEventListener("input",()=>{syncSliderToElapsed();updateHalfLife();});
+        elapsedInput.addEventListener("change",markToolboxUse);
+        slider.addEventListener("input",syncElapsedToSlider);
+        slider.addEventListener("change",markToolboxUse);
+        customValue.addEventListener("input",updateHalfLife);
+        customValue.addEventListener("change",markToolboxUse);
+        customUnit.addEventListener("change",()=>{updateHalfLife();markToolboxUse();});
+        refreshHalfLife=updateHalfLife;
+        updateHalfLife();
+      }
+      const tempC=document.getElementById("tempC");
+      if(tempC) {
+        const tempF=document.getElementById("tempF");
+        const tempK=document.getElementById("tempK");
+        const result=document.getElementById("temperatureResult");
+        const status=document.getElementById("temperatureStatus");
+        const setValues=(c,f,k,source)=>{
+          if(source!==tempC)tempC.value=numberText(c,2);
+          if(source!==tempF)tempF.value=numberText(f,2);
+          if(source!==tempK)tempK.value=numberText(k,2);
+          result.textContent=translateMessage("toolbox.temperature.result","{c} °C = {f} °F = {k} K",{c:numberText(c,2),f:numberText(f,2),k:numberText(k,2)});
+          status.textContent=c<-273.15?translateMessage("toolbox.temperature.belowZero","Below absolute zero. The lowest possible temperature is −273.15 °C (0 K).",{}):"";
+        };
+        const updateFrom=(source)=>{
+          const raw=String(source.value).trim();
+          const value=Number(raw);
+          if(raw===""||!Number.isFinite(value)) {
+            result.textContent="—";
+            status.textContent="";
+            return;
+          }
+          if(source===tempC)setValues(value,value*9/5+32,value+273.15,source);
+          else if(source===tempF){const c=(value-32)*5/9;setValues(c,value,c+273.15,source);}
+          else {const c=value-273.15;setValues(c,c*9/5+32,value,source);}
+        };
+        [tempC,tempF,tempK].forEach(input=>{
+          input.addEventListener("input",()=>updateFrom(input));
+          input.addEventListener("change",markToolboxUse);
+        });
+        refreshTemperature=()=>updateFrom(tempC);
+        updateFrom(tempC);
+      }
+      const formulaInput=document.getElementById("percentFormula");
+      if(formulaInput) {
+        const output=document.getElementById("percentCompositionOutput");
+        const status=document.getElementById("percentCompositionStatus");
+        const updateComposition=()=>{
+          try {
+            const {composition,total}=calculateFormulaMass(formulaInput.value);
+            if(!(total>0))throw new Error("Invalid formula.");
+            const table=document.createElement("table");
+            table.className="percent-composition-table";
+            const head=document.createElement("thead");
+            const headRow=document.createElement("tr");
+            ["Element","Atoms","Mass percent"].forEach(label=>{
+              const cell=document.createElement("th");
+              cell.scope="col";
+              cell.textContent=translateValue(label);
+              headRow.append(cell);
+            });
+            head.append(headRow);
+            const body=document.createElement("tbody");
+            composition.forEach(item=>{
+              const row=document.createElement("tr");
+              const nameCell=document.createElement("td");
+              nameCell.textContent=`${translateValue(item.name)} (${item.symbol})`;
+              const countCell=document.createElement("td");
+              countCell.textContent=String(item.count);
+              const percentCell=document.createElement("td");
+              percentCell.textContent=`${numberText(item.contribution/total*100,2)}%`;
+              row.append(nameCell,countCell,percentCell);
+              body.append(row);
+            });
+            table.append(head,body);
+            output.replaceChildren(table);
+            status.textContent=translateMessage("toolbox.composition.total","Molar mass: {mass} g/mol",{mass:numberText(total,4)});
+          } catch(error) {
+            output.replaceChildren();
+            status.textContent=translateMessage("toolbox.composition.error","Enter a valid chemical formula, such as H2O or Ca(OH)2.",{});
+          }
+        };
+        formulaInput.addEventListener("input",updateComposition);
+        formulaInput.addEventListener("change",markToolboxUse);
+        refreshComposition=updateComposition;
+        updateComposition();
+      }
+      window.refreshToolbox=()=>{
+        refreshHalfLife?.();
+        refreshTemperature?.();
+        refreshComposition?.();
+      };
+    }
+
     function initializeInteractiveTools() {
       const byId=id=>document.getElementById(id);
       const formatSubscripts=value=>String(value).replace(/\d+/g,digits=>digits.replace(/\d/g,digit=>"₀₁₂₃₄₅₆₇₈₉"[Number(digit)]));
@@ -17705,6 +17961,7 @@
     }
 
     initializeInteractiveTools();
+    initializeToolbox();
     initializeGlobalSearch();
     initializeStudyContentSelection();
     initializeFlashcards();

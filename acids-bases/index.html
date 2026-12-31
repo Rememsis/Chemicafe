@@ -91,6 +91,9 @@
         <option value="fr">Français</option>
         <option value="ko">한국어</option>
         <option value="ja">日本語</option>
+        <option value="de">Deutsch</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="hi">हिन्दी</option>
       </select></span></div><span class="language-load-status" id="languageLoadStatus" data-header-setting="language" role="status" aria-live="polite" hidden></span>
       <button class="menu-button popout-tool-button" id="popoutToolButton" data-header-setting="popout" type="button" aria-label="Pop out current tool" title="Pop out current tool">↗</button>
       <button class="menu-button" id="topReset" data-header-setting="reset" aria-label="Reset filters" title="Reset table">↺</button>
@@ -356,6 +359,7 @@
       <button class="page-tab" id="ionsTab" type="button" role="tab" aria-label="Ions" data-icon="⊕" aria-controls="ionsPage" aria-selected="false" tabindex="-1"><span class="page-tab-label">Ions</span></button>
       <button class="page-tab" id="acidsBasesTab" type="button" role="tab" aria-label="Acids, bases &amp; pH" data-icon="pH" aria-controls="acidsBasesPage" aria-selected="true"><span class="page-tab-label">Acids, bases &amp; pH</span></button>
       <button class="page-tab" id="solutionsTab" type="button" role="tab" aria-label="Solutions &amp; solubility" data-icon="∿" aria-controls="solutionsPage" aria-selected="false" tabindex="-1"><span class="page-tab-label">Solutions &amp; solubility</span></button>
+      <button class="page-tab" id="toolboxTab" type="button" role="tab" aria-label="Toolbox" data-icon="⚒" aria-controls="toolboxPage" aria-selected="false" tabindex="-1"><span class="page-tab-label">Toolbox<span class="update-badge">New!</span></span></button>
     </div>
     <div class="nav-section" id="studyNavSection" role="presentation">
       <span class="nav-section-label" aria-hidden="true">Study</span>
@@ -2242,6 +2246,62 @@
 
   <!-- UPDATE LOG: add new release cards at the top of .update-list.
        Keep the newest entry first and keep the same article structure. -->
+  <main id="toolboxPage" role="tabpanel" aria-labelledby="toolboxTab" hidden>
+    <section class="intro thermo-intro">
+      <div>
+        <p class="eyebrow">Quick calculations · live feedback</p>
+        <h1>Chemicafe <em>Toolbox.</em></h1>
+        <p class="intro-copy">Run fast checks with a half-life explorer, a temperature converter, and a percent composition calculator. Every tool updates as you change the values.</p>
+      </div>
+      <div class="intro-aside" aria-label="Toolbox essentials">
+        <div class="stat"><strong>3</strong><span>interactive tools</span></div>
+        <div class="stat"><strong>N = N₀(½)ⁿ</strong><span>half-life model</span></div>
+      </div>
+    </section>
+    <section class="topic-tool-grid" aria-label="Toolbox tools">
+      <article class="chem-interactive advanced-tool-card" id="halfLifeTool">
+        <header class="advanced-tool-heading"><div><p class="eyebrow">Radioactive decay</p><h2>Half-life explorer</h2></div><span class="tool-level-tag">All levels</span></header>
+        <p>Choose a radioisotope and a starting mass. Move the slider to see how much of the sample remains after each half-life.</p>
+        <div class="solution-fields">
+          <label class="thermo-field" for="halfLifeIsotope"><span>Radioisotope</span><select class="thermo-input" id="halfLifeIsotope">
+            <option value="I-131">Iodine-131 (8.02 days)</option>
+            <option value="Co-60">Cobalt-60 (5.27 years)</option>
+            <option value="C-14">Carbon-14 (5730 years)</option>
+            <option value="U-238">Uranium-238 (4.47 billion years)</option>
+            <option value="custom">Custom half-life</option>
+          </select></label>
+          <label class="thermo-field" for="halfLifeMass"><span>Starting mass (g)</span><input class="thermo-input" id="halfLifeMass" type="number" min="0" step="any" inputmode="decimal" value="80"></label>
+          <label class="thermo-field" for="halfLifeCustomValue" id="halfLifeCustomField" hidden><span>Custom half-life</span><div class="unit-input"><input class="thermo-input" id="halfLifeCustomValue" type="number" min="0" step="any" inputmode="decimal" value="10"><select class="thermo-input" id="halfLifeCustomUnit" aria-label="Custom half-life unit"><option value="seconds">seconds</option><option value="minutes">minutes</option><option value="hours">hours</option><option value="days">days</option><option value="years">years</option></select></div></label>
+          <label class="thermo-field" for="halfLifeElapsed"><span>Time elapsed</span><div class="unit-input"><input class="thermo-input" id="halfLifeElapsed" type="number" min="0" step="any" inputmode="decimal" value="8.02"><span class="toolbox-unit-label" id="halfLifeUnitLabel">days</span></div></label>
+        </div>
+        <label class="toolbox-slider-label" for="halfLifeSlider"><span>Elapsed half-lives</span><input id="halfLifeSlider" type="range" min="0" max="10" step="0.25" value="1"><output id="halfLifeSliderOutput" for="halfLifeSlider">1</output></label>
+        <div class="toolbox-meter" aria-hidden="true"><span id="halfLifeBarFill"></span></div>
+        <p class="solution-result" id="halfLifeResult" aria-live="polite">—</p>
+        <p class="solution-status" id="halfLifeResultStatus" role="status" aria-live="polite"></p>
+      </article>
+      <article class="chem-interactive advanced-tool-card" id="temperatureTool">
+        <header class="advanced-tool-heading"><div><p class="eyebrow">Three scales</p><h2>Temperature converter</h2></div><span class="tool-level-tag">All levels</span></header>
+        <p>Type a temperature in any scale. The other two scales update as you type.</p>
+        <div class="solution-fields">
+          <label class="thermo-field" for="tempC"><span>Celsius (°C)</span><input class="thermo-input" id="tempC" type="number" step="any" inputmode="decimal" value="25"></label>
+          <label class="thermo-field" for="tempF"><span>Fahrenheit (°F)</span><input class="thermo-input" id="tempF" type="number" step="any" inputmode="decimal" value="77"></label>
+          <label class="thermo-field" for="tempK"><span>Kelvin (K)</span><input class="thermo-input" id="tempK" type="number" step="any" inputmode="decimal" value="298.15"></label>
+        </div>
+        <p class="solution-result" id="temperatureResult" aria-live="polite">25 °C = 77 °F = 298.15 K</p>
+        <p class="solution-status" id="temperatureStatus" role="status" aria-live="polite"></p>
+      </article>
+      <article class="chem-interactive advanced-tool-card" id="percentCompositionTool">
+        <header class="advanced-tool-heading"><div><p class="eyebrow">Percent by mass</p><h2>Percent composition calculator</h2></div><span class="tool-level-tag">All levels</span></header>
+        <p>Type a chemical formula to see the molar mass and the mass percent of each element.</p>
+        <div class="solution-fields">
+          <label class="thermo-field" for="percentFormula"><span>Chemical formula</span><input class="thermo-input" id="percentFormula" type="text" value="H2O" autocomplete="off" spellcheck="false" placeholder="e.g. Ca(OH)2"></label>
+        </div>
+        <div class="percent-composition-output" id="percentCompositionOutput" aria-live="polite"></div>
+        <p class="solution-status" id="percentCompositionStatus" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+  </main>
+
   <main id="badgesPage" role="tabpanel" aria-labelledby="badgesTab" hidden>
     <section class="intro thermo-intro">
       <div>
@@ -2279,7 +2339,7 @@
       <div><p class="eyebrow">Fresh from the lab</p><h1>Update <em>log.</em></h1><p class="intro-copy">A quick record of what’s new in your chemistry guide.</p></div>
     </section>
     <section class="update-list" aria-label="Website updates">
-      <article class="molecule-card update-entry"><p>Version 3.8</p><h2>Collectible Badges, Seasonal Events, and a New Points System<span class="update-badge">LATEST</span><span class="update-badge">NEW FEATURES</span></h2><p>The Learning Path now has 20 collectible badges, and 13 more badges cover other sections, all with 3D models you can drag to turn. Each badge shows your progress and how to get it, and the new Badges page under More shows two groups: Learning Path badges and Explore and tool badges. The tool badges cover the periodic table, the Bohr model, the Virtual lab, flashcards, practice quizzes, Chema, and the daily puzzle. Finishing a lesson now sets off confetti, and the finish page has a Blast confetti button. Points are now fairer: each mini-lesson gives up to 5 points based on your first-try correct answers, each section review quiz gives 10 points, and the final unit test gives 40 points. Replays still give no duplicate points. Seasonal effects now have an updated version with more seasonal surprises. You can turn seasonal effects off in Settings.</p></article>
+      <article class="molecule-card update-entry"><p>Version 4.0</p><h2>Chemicafe 4.0: Toolbox, More Badges, Three New Languages, and Richer Element Popups<span class="update-badge">LATEST</span><span class="update-badge">NEW FEATURES</span></h2><p>Version 4.0 adds a new Toolbox page with interactive tools: a half-life explorer, a temperature converter, and a percent composition calculator. The periodic table element popups now show electronegativity, first ionization energy, atomic radius, valence electrons, and the element block, plus a comparison table that checks the selected element against any other element. Ten more badges joined the Badges page, covering 100 and all 118 elements, 20 Bohr atoms, 25 lab predictions, 10 flashcard sessions, 10 practice quizzes, 25 Chema questions, 5 daily puzzles, and Toolbox use. Chemicafe now speaks German, Vietnamese, and Hindi, in addition to English, Spanish, French, Japanese, Korean, and both Chinese scripts. The Learning Path now has 20 collectible badges, and 23 more badges cover other sections, all with 3D models you can drag to turn. Finishing a lesson now sets off confetti, and the finish page has a Blast confetti button. Points are now fairer: each mini-lesson gives up to 5 points based on your first-try correct answers, each section review quiz gives 10 points, and the final unit test gives 40 points. Replays still give no duplicate points. Seasonal effects now have an updated version with more seasonal surprises. You can turn seasonal effects off in Settings.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.7.2</p><h2>Final Learning Path Unit Test, Score Summary, iPhone Fix, and Collapsible Update Log<span class="update-badge">MINOR UPDATE</span></h2><p>The Learning Path now ends with a final unit test that covers every selected topic in one 40-question test. It unlocks after all topic units are complete and saves your progress. The finish page for every quiz now shows a score circle with the percent correct, counts for correct and wrong answers, and a colored score bar. The Periodic Table no longer crashes on iPhone and iPad: on those devices, the heavy glass effect is replaced with a soft blur. The Update log now folds older updates into one collapsible Older updates section, so the page stays short and you can open any older update when you want.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.7.1</p><h2>Clean Page URLs for Search Engines<span class="update-badge">MINOR UPDATE</span></h2><p>Every tool page, lesson, and section now has its own clean web address without a # symbol, such as /periodic-table/ and /lesson/atoms/. Old # links still work and open the same page. Each page now has its own title, description, and canonical link, and the sitemap lists every main page and lesson so search engines can index pages separately.</p></article>
       <article class="molecule-card update-entry"><p>Version 3.7</p><h2>Seasonal Effects, a Home Page Refresh, and Smarter Chema<span class="update-badge">NEW FEATURES</span></h2><p>New seasonal effects appear automatically on special dates: snow from December 20 to 26, New Year fireworks from December 31 to January 2, an Easter egg hunt with decorated eggs and hidden surprises from 2 days before to 2 days after Easter, a fake April Fools paywall (clearly marked as a joke), summer sunshine and bubbles from June 1 to July 30, pumpkins and bats from October 26 to November 1, and turkeys with fall leaves from November 21 to 28. Everything is built into Chemicafe and works offline. Each theme also has its own full-page background, with snow piles in winter and leaf piles for fall and Halloween. You can turn seasonal effects off in Settings, under Effects and performance. The home page has a fresh look with glass cards, a bento feature grid, orbit art, and a glowing call-to-action panel. Every Explore page now has a Key terms and lessons guide, sidebar tabs show Updated! tags, and Chema solves more problems step by step, including pH, dilution, gas laws, stoichiometry, oxidation numbers, significant figures, half-life, and empirical formulas, with new example prompts.</p></article>
@@ -3874,6 +3934,9 @@
         <option value="fr">Français</option>
         <option value="ko">한국어</option>
         <option value="ja">日本語</option>
+        <option value="de">Deutsch</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="hi">हिन्दी</option>
       </select></label>
       <section class="welcome-study-selection" aria-labelledby="welcomeStudyExtrasTitle">
         <h3 id="welcomeStudyExtrasTitle">Choose your topics and sections</h3>

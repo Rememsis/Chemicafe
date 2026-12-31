@@ -12,7 +12,7 @@ This file explains where to edit and what to leave alone. JSON files cannot hold
 | `chemicafe-seasonal.js` | Seasonal effects, their dates, and seasonal messages | Text uses `ui` keys starting with `seasonal.` in `translations/*.json`. Add new files here to `PRECACHE_URLS` in `sw.js`. |
 | `index.html` — tool pages | Headings, paragraphs, labels, and help text inside each `<main id="...Page">` | Keep ids, names, `data-*` attributes, buttons, inputs, and output elements. |
 | `index.html` — update log | Add new release cards at the top of `.update-list` in `#updatesPage` | Keep the newest entry first and copy the same `<article>` structure. |
-| `translations/*.json` | Add or change text values | Add the same key to all 7 files. Keep valid JSON: no comments, double quotes, and correct commas. |
+| `translations/*.json` | Add or change text values | Add the same key to all 10 files. Keep valid JSON: no comments, double quotes, and correct commas. |
 | `learning-mini-lessons.js` | Lesson text and questions inside `lessonContent` | Keep existing keys such as `"lab-safety"` and keep the same structure. |
 
 ## Do not edit unless you mean to
