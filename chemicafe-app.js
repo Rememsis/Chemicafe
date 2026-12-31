@@ -7405,22 +7405,22 @@
     const miniLessonCount=Object.values(learningSublessons).reduce((total,items)=>total+items.length,0);
     const learningBadges=[
       {id:"mini-lessons",title:"Mini-lesson Master",description:"Finish mini-lessons to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"star",icon:"🌟",metric:"miniLessons",tiers:[{target:1,tone:"bronze"},{target:5,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:75,tone:"gold"},{target:100,tone:"diamond"},{target:miniLessonCount,tone:"diamond"}]},
-      {id:"section-reviews",title:"Review Master",description:"Finish section review quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"shield",icon:"📚",metric:"reviews",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:16,tone:"diamond"}]},
-      {id:"perfect-reviews",title:"Perfect Review",description:"Get 10 of 10 on section review quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"target",icon:"🎯",metric:"perfectReviews",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"diamond"}]},
+      {id:"section-reviews",title:"Review Master",description:"Finish section review quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"book",icon:"📚",metric:"reviews",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:16,tone:"diamond"}]},
+      {id:"perfect-reviews",title:"Perfect Review",description:"Get 10 of 10 on section review quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"medal",icon:"💯",metric:"perfectReviews",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"diamond"}]},
       {id:"final-test",title:"Final Test Finisher",description:"Finish the final unit test and improve your score to upgrade this badge.",emblem:"bolt",icon:"⚡",metric:"unitTest",tiers:[{target:1,tone:"bronze"},{target:learningUnitTestStrongScore,tone:"silver"},{target:PATH_TEST_QUESTION_COUNT,tone:"diamond"}]},
       {id:"study-streak",title:"Study Streak",description:"Study on more days in a row to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"flame",icon:"🔥",metric:"streak",tiers:[{target:3,tone:"bronze"},{target:7,tone:"silver"},{target:14,tone:"silver"},{target:30,tone:"gold"},{target:60,tone:"gold"},{target:100,tone:"diamond"}]},
       {id:"path-points",title:"Learning Points",description:"Earn Learning Path points to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"gem",icon:"💎",metric:"points",tiers:[{target:50,tone:"bronze"},{target:100,tone:"silver"},{target:500,tone:"gold"},{target:1000,tone:"gold"},{target:1500,tone:"diamond"}]}
     ];
     const sectionBadges=[
-      {id:"periodic-elements",title:"Element Scout",description:"Inspect different elements in the periodic table to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"atom",icon:"🔬",metric:"elements",tiers:[{target:10,tone:"bronze"},{target:50,tone:"silver"},{target:100,tone:"gold"},{target:118,tone:"diamond"}]},
+      {id:"periodic-elements",title:"Element Scout",description:"Inspect different elements in the periodic table to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"table",icon:"🔬",metric:"elements",tiers:[{target:10,tone:"bronze"},{target:50,tone:"silver"},{target:100,tone:"gold"},{target:118,tone:"diamond"}]},
       {id:"bohr-atoms",title:"Atom Viewer",description:"View different atoms in the Bohr model to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"atom",icon:"🔭",metric:"bohr",tiers:[{target:5,tone:"bronze"},{target:20,tone:"silver"},{target:50,tone:"gold"},{target:118,tone:"diamond"}]},
-      {id:"virtual-lab",title:"Virtual Chemist",description:"Predict reactions in the Virtual lab to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"flame",icon:"🧫",metric:"lab",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:100,tone:"diamond"}]},
-      {id:"flashcard-sessions",title:"Flashcard Master",description:"Finish flashcard sessions to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"star",icon:"🗂️",metric:"flashcards",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
-      {id:"practice-quiz",title:"Practice Pro",description:"Finish practice quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"shield",icon:"📝",metric:"practiceQuizzes",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
+      {id:"virtual-lab",title:"Virtual Chemist",description:"Predict reactions in the Virtual lab to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"flask",icon:"⚗️",metric:"lab",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:100,tone:"diamond"}]},
+      {id:"flashcard-sessions",title:"Flashcard Master",description:"Finish flashcard sessions to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"cards",icon:"🗂️",metric:"flashcards",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
+      {id:"practice-quiz",title:"Practice Pro",description:"Finish practice quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"pencil",icon:"✏️",metric:"practiceQuizzes",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
       {id:"perfect-practice",title:"Perfect Practice",description:"Get 10 of 10 on practice quizzes to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"target",icon:"🎯",metric:"perfectPractice",tiers:[{target:1,tone:"bronze"},{target:3,tone:"silver"},{target:5,tone:"gold"},{target:10,tone:"diamond"}]},
-      {id:"chema-questions",title:"Chema Expert",description:"Ask Chema questions to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"hex",icon:"💬",metric:"chema",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:100,tone:"diamond"}]},
-      {id:"daily-puzzle",title:"Puzzle Master",description:"Solve daily puzzles to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"gem",icon:"🧩",metric:"puzzles",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
-      {id:"toolbox",title:"Toolbox Master",description:"Use Toolbox tools to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"hex",icon:"🧰",metric:"toolbox",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"gold"},{target:50,tone:"diamond"}]}
+      {id:"chema-questions",title:"Chema Expert",description:"Ask Chema questions to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"chat",icon:"💬",metric:"chema",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"silver"},{target:50,tone:"gold"},{target:100,tone:"diamond"}]},
+      {id:"daily-puzzle",title:"Puzzle Master",description:"Solve daily puzzles to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"puzzle",icon:"🧩",metric:"puzzles",tiers:[{target:1,tone:"bronze"},{target:5,tone:"silver"},{target:10,tone:"gold"},{target:25,tone:"diamond"}]},
+      {id:"toolbox",title:"Toolbox Master",description:"Use Toolbox tools to upgrade this badge through bronze, silver, gold, and diamond.",emblem:"toolbox",icon:"🧰",metric:"toolbox",tiers:[{target:1,tone:"bronze"},{target:10,tone:"silver"},{target:25,tone:"gold"},{target:50,tone:"diamond"}]}
     ];
     sectionBadges.push({id:"chemicafe-legend",title:"Chemicafe Legend",description:"Earn every other badge.",emblem:"crown",icon:"🏆",metric:"legend",tiers:[{target:learningBadges.length+sectionBadges.length,tone:"legend"}]});
     const allBadges=[...learningBadges,...sectionBadges];
@@ -7919,6 +7919,131 @@
         shape.lineTo(-0.38,0.32);
         shape.closePath();
         emblem.add(extruded(shape));
+      } else if(badge.emblem==="book") {
+        const shape=new THREE.Shape();
+        shape.moveTo(0,-0.34);
+        shape.quadraticCurveTo(-0.24,-0.26,-0.46,-0.32);
+        shape.lineTo(-0.46,0.3);
+        shape.quadraticCurveTo(-0.24,0.34,0,0.42);
+        shape.quadraticCurveTo(0.24,0.34,0.46,0.3);
+        shape.lineTo(0.46,-0.32);
+        shape.quadraticCurveTo(0.24,-0.26,0,-0.34);
+        shape.closePath();
+        emblem.add(extruded(shape));
+        const spine=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.68,0.18),metalMaterial);
+        spine.position.set(0,0.02,0.01);
+        emblem.add(spine);
+      } else if(badge.emblem==="medal") {
+        const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.27,0.1,32),accentMaterial);
+        disc.rotation.x=Math.PI/2;
+        disc.position.set(0,-0.14,0);
+        emblem.add(disc);
+        const inner=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.13,24),metalMaterial);
+        inner.rotation.x=Math.PI/2;
+        inner.position.set(0,-0.14,0);
+        emblem.add(inner);
+        [-1,1].forEach(side=>{
+          const ribbon=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.38,0.06),accentMaterial);
+          ribbon.position.set(side*0.13,0.27,-0.02);
+          ribbon.rotation.z=side*0.24;
+          emblem.add(ribbon);
+        });
+      } else if(badge.emblem==="table") {
+        for(let row=0;row<3;row++) {
+          for(let col=0;col<4;col++) {
+            const cell=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.12),(row+col)%2===0?accentMaterial:metalMaterial);
+            cell.position.set(-0.27+col*0.18,0.21-row*0.21,0);
+            emblem.add(cell);
+          }
+        }
+      } else if(badge.emblem==="flask") {
+        const shape=new THREE.Shape();
+        shape.moveTo(-0.12,0.42);
+        shape.lineTo(-0.12,0.14);
+        shape.lineTo(-0.4,-0.34);
+        shape.quadraticCurveTo(-0.44,-0.42,-0.34,-0.42);
+        shape.lineTo(0.34,-0.42);
+        shape.quadraticCurveTo(0.44,-0.42,0.4,-0.34);
+        shape.lineTo(0.12,0.14);
+        shape.lineTo(0.12,0.42);
+        shape.closePath();
+        emblem.add(extruded(shape));
+        const liquid=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.11,0.18),metalMaterial);
+        liquid.position.set(0,-0.28,0);
+        emblem.add(liquid);
+      } else if(badge.emblem==="cards") {
+        const back=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.58,0.06),metalMaterial);
+        back.position.set(-0.13,0.02,-0.04);
+        back.rotation.z=0.2;
+        emblem.add(back);
+        const front=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.58,0.08),accentMaterial);
+        front.position.set(0.09,-0.02,0.04);
+        front.rotation.z=-0.12;
+        emblem.add(front);
+        const mark=new THREE.Mesh(new THREE.OctahedronGeometry(0.1,0),metalMaterial);
+        mark.position.set(0.09,-0.02,0.11);
+        emblem.add(mark);
+      } else if(badge.emblem==="pencil") {
+        const pencil=new THREE.Group();
+        const body=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.56,6),accentMaterial);
+        body.position.y=0.06;
+        pencil.add(body);
+        const tip=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.22,6),metalMaterial);
+        tip.position.y=-0.34;
+        tip.rotation.x=Math.PI;
+        pencil.add(tip);
+        const eraser=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.1,16),metalMaterial);
+        eraser.position.y=0.39;
+        pencil.add(eraser);
+        pencil.rotation.z=-0.72;
+        emblem.add(pencil);
+      } else if(badge.emblem==="chat") {
+        const shape=new THREE.Shape();
+        shape.moveTo(-0.34,0.36);
+        shape.lineTo(0.34,0.36);
+        shape.quadraticCurveTo(0.44,0.36,0.44,0.26);
+        shape.lineTo(0.44,-0.12);
+        shape.quadraticCurveTo(0.44,-0.22,0.34,-0.22);
+        shape.lineTo(-0.08,-0.22);
+        shape.lineTo(-0.38,-0.44);
+        shape.lineTo(-0.3,-0.22);
+        shape.lineTo(-0.34,-0.22);
+        shape.quadraticCurveTo(-0.44,-0.22,-0.44,-0.12);
+        shape.lineTo(-0.44,0.26);
+        shape.quadraticCurveTo(-0.44,0.36,-0.34,0.36);
+        shape.closePath();
+        emblem.add(extruded(shape));
+        [-0.2,0,0.2].forEach(x=>{
+          const dot=new THREE.Mesh(new THREE.SphereGeometry(0.05,14,10),metalMaterial);
+          dot.position.set(x,0.06,0.1);
+          emblem.add(dot);
+        });
+      } else if(badge.emblem==="puzzle") {
+        const shape=new THREE.Shape();
+        shape.moveTo(-0.36,-0.36);
+        shape.lineTo(0.36,-0.36);
+        shape.lineTo(0.36,-0.14);
+        shape.quadraticCurveTo(0.62,-0.14,0.62,0.04);
+        shape.quadraticCurveTo(0.62,0.22,0.36,0.22);
+        shape.lineTo(0.36,0.36);
+        shape.lineTo(-0.36,0.36);
+        shape.lineTo(-0.36,0.16);
+        shape.quadraticCurveTo(-0.14,0.16,-0.14,0.02);
+        shape.quadraticCurveTo(-0.14,-0.12,-0.36,-0.12);
+        shape.closePath();
+        emblem.add(extruded(shape));
+      } else if(badge.emblem==="toolbox") {
+        const body=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.54,0.18),accentMaterial);
+        body.position.y=-0.08;
+        emblem.add(body);
+        const handle=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.045,12,28,Math.PI),metalMaterial);
+        handle.position.y=0.19;
+        emblem.add(handle);
+        [-0.22,0.22].forEach(x=>{
+          const clasp=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.15,0.06),metalMaterial);
+          clasp.position.set(x,0.02,0.12);
+          emblem.add(clasp);
+        });
       } else if(badge.emblem==="hex") {
         const plate=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.14,6),accentMaterial);
         plate.rotation.x=Math.PI/2;
