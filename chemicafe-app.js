@@ -7205,6 +7205,10 @@
     });
 
     const learningQuestionCount = 10;
+    const learningSublessonMaxPoints = 5;
+    const learningReviewQuizPoints = 10;
+    const learningUnitTestPoints = 40;
+    const learningUnitTestStrongScore = 30;
     const learningQuestionPools = new Map(learningLessons.map(lesson=>[
       lesson.id,(()=>{
         const questions=[...lesson.questions,...(lessonChallengeQuestions[lesson.id]||[])];
@@ -7350,7 +7354,35 @@
     const PATH_TEST_ID="path-test";
     const PATH_TEST_QUESTION_COUNT=40;
     const pathTestLesson={id:PATH_TEST_ID,isPathTest:true,title:"Final unit test",subtitle:"Cover every topic in one 40-question test."};
-    let learningState = {totalXp:0,completed:{},sublessons:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
+    const learningBadges=[
+      {id:"first-steps",title:"First Steps",description:"Finish your first mini-lesson.",emblem:"atom",tone:"bronze",icon:"⚛️",target:1},
+      {id:"mini-5",title:"Warming Up",description:"Finish 5 mini-lessons.",emblem:"star",tone:"bronze",icon:"🌟",target:5},
+      {id:"mini-10",title:"Mini-lesson Master",description:"Finish 10 mini-lessons.",emblem:"star",tone:"silver",icon:"⭐",target:10},
+      {id:"mini-25",title:"Mini-lesson Legend",description:"Finish 25 mini-lessons.",emblem:"gem",tone:"gold",icon:"💎",target:25},
+      {id:"mini-50",title:"Marathon Learner",description:"Finish 50 mini-lessons.",emblem:"crown",tone:"gold",icon:"🏆",target:50},
+      {id:"review-first",title:"Review Ready",description:"Finish your first section review quiz.",emblem:"check",tone:"bronze",icon:"✅",target:1},
+      {id:"review-5",title:"Review Regular",description:"Finish 5 section review quizzes.",emblem:"check",tone:"silver",icon:"📝",target:5},
+      {id:"review-10",title:"Review Expert",description:"Finish 10 section review quizzes.",emblem:"shield",tone:"gold",icon:"📚",target:10},
+      {id:"review-perfect",title:"Perfect Review",description:"Get 10 of 10 on a section review quiz.",emblem:"target",tone:"gold",icon:"🎯",target:10},
+      {id:"unit-first",title:"Final Test Finisher",description:"Finish the final unit test.",emblem:"bolt",tone:"silver",icon:"⚡",target:1},
+      {id:"unit-strong",title:"Strong Final Test",description:"Score 30 or higher on the final unit test.",emblem:"target",tone:"silver",icon:"🎯",target:30},
+      {id:"unit-perfect",title:"Perfect Unit Test",description:"Get 40 of 40 on the final unit test.",emblem:"star",tone:"gold",icon:"⭐",target:40},
+      {id:"streak-3",title:"3-Day Streak",description:"Study for 3 days in a row.",emblem:"flame",tone:"bronze",icon:"🔥",target:3},
+      {id:"streak-7",title:"7-Day Streak",description:"Study for 7 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:7},
+      {id:"streak-14",title:"14-Day Streak",description:"Study for 14 days in a row.",emblem:"flame",tone:"silver",icon:"🔥",target:14},
+      {id:"streak-30",title:"30-Day Streak",description:"Study for 30 days in a row.",emblem:"flame",tone:"gold",icon:"🔥",target:30},
+      {id:"points-50",title:"50 Points",description:"Earn 50 points in the Learning Path.",emblem:"gem",tone:"bronze",icon:"✨",target:50},
+      {id:"points-100",title:"100 Points",description:"Earn 100 points in the Learning Path.",emblem:"gem",tone:"silver",icon:"💎",target:100},
+      {id:"points-500",title:"500 Points",description:"Earn 500 points in the Learning Path.",emblem:"crown",tone:"silver",icon:"👑",target:500},
+      {id:"points-1000",title:"1000 Points",description:"Earn 1000 points in the Learning Path.",emblem:"hex",tone:"gold",icon:"🏅",target:1000}
+    ];
+    const learningBadgeTones={
+      gold:{metal:"#ffcf70",dark:"#a26a16",glow:"#ffe7ad"},
+      silver:{metal:"#cfd8e3",dark:"#6e7c8d",glow:"#f1f5fb"},
+      bronze:{metal:"#e0a06a",dark:"#7f4a20",glow:"#f8d0a8"},
+      locked:{metal:"#5f6a61",dark:"#313a34",glow:"#7f8c81"}
+    };
+    let learningState = {totalXp:0,completed:{},sublessons:{},rewardedSublessons:{},badges:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
     let activeLearningUnitId=null;
     let lessonChallengeState = {completed:{},run:null};
     let missedQuestionRefs=[];
@@ -7369,8 +7401,12 @@
     let activeLearningSublessonChoiceIndexes=[];
     let activeLearningSublessonQuestionIndex=0;
     let learningSublessonAnswered=false;
+    let learningSublessonQuestionMissed=false;
+    let learningSublessonFirstTryCorrect=0;
     let completionConfettiCanvas = null;
     let completionConfettiFrame = null;
+    const lessonConfettiAutoKey = "Chemicafe-lesson-confetti-first-v1";
+    let lessonConfettiAutoShown = false;
 
     function getLocalStudyDate(date=new Date()) {
       return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
@@ -7428,6 +7464,623 @@
       badge.setAttribute("aria-label",translateValue(`Study streak: ${visibleStreak} ${visibleStreak===1?"day":"days"}`));
     }
 
+    function learningBadgeMeetsCondition(id) {
+      const rewardedMiniLessons=Object.keys(learningState.rewardedSublessons||{}).length;
+      const completedReviews=Object.values(learningState.completed||{}).filter(entry=>entry?.completed===true);
+      switch(id) {
+        case "first-steps": return rewardedMiniLessons>=1;
+        case "mini-5": return rewardedMiniLessons>=5;
+        case "mini-10": return rewardedMiniLessons>=10;
+        case "mini-25": return rewardedMiniLessons>=25;
+        case "mini-50": return rewardedMiniLessons>=50;
+        case "review-first": return completedReviews.length>=1;
+        case "review-5": return completedReviews.length>=5;
+        case "review-10": return completedReviews.length>=10;
+        case "review-perfect": return completedReviews.some(entry=>entry.score>=learningQuestionCount);
+        case "unit-first": return learningState.pathTest?.completed===true;
+        case "unit-strong": return learningState.pathTest?.completed===true&&learningState.pathTest.bestScore>=learningUnitTestStrongScore;
+        case "unit-perfect": return learningState.pathTest?.completed===true&&learningState.pathTest.bestScore>=PATH_TEST_QUESTION_COUNT;
+        case "streak-3": return studyStreakState.longest>=3;
+        case "streak-7": return studyStreakState.longest>=7;
+        case "streak-14": return studyStreakState.longest>=14;
+        case "streak-30": return studyStreakState.longest>=30;
+        case "points-50": return learningState.totalXp>=50;
+        case "points-100": return learningState.totalXp>=100;
+        case "points-500": return learningState.totalXp>=500;
+        case "points-1000": return learningState.totalXp>=1000;
+        default: return false;
+      }
+    }
+
+    function learningBadgeProgress(badge) {
+      const rewardedMiniLessons=Object.keys(learningState.rewardedSublessons||{}).length;
+      const completedReviews=Object.values(learningState.completed||{}).filter(entry=>entry?.completed===true);
+      const bestReviewScore=completedReviews.reduce((best,entry)=>Math.max(best,Number(entry.score)||0),0);
+      const unitCompleted=learningState.pathTest?.completed===true;
+      const bestUnitScore=unitCompleted?(Number(learningState.pathTest.bestScore)||0):0;
+      let current=0;
+      switch(badge.id) {
+        case "first-steps": case "mini-5": case "mini-10": case "mini-25": case "mini-50":
+          current=rewardedMiniLessons; break;
+        case "review-first": case "review-5": case "review-10":
+          current=completedReviews.length; break;
+        case "review-perfect": current=bestReviewScore; break;
+        case "unit-first": current=unitCompleted?1:0; break;
+        case "unit-strong": case "unit-perfect": current=bestUnitScore; break;
+        case "streak-3": case "streak-7": case "streak-14": case "streak-30":
+          current=studyStreakState.longest; break;
+        case "points-50": case "points-100": case "points-500": case "points-1000":
+          current=Number(learningState.totalXp)||0; break;
+      }
+      const target=Math.max(1,Number(badge.target)||1);
+      const clamped=Math.max(0,Math.min(target,Math.floor(current)));
+      return {current:clamped,target,fraction:clamped/target};
+    }
+
+    function awardLearningBadges() {
+      if(!learningState.badges)learningState.badges={};
+      const newlyEarned=[];
+      learningBadges.forEach(badge=>{
+        if(learningState.badges[badge.id]||!learningBadgeMeetsCondition(badge.id))return;
+        learningState.badges[badge.id]=true;
+        newlyEarned.push(badge);
+      });
+      if(newlyEarned.length) {
+        saveLearningState();
+        renderLearningBadges();
+        showLearningBadgeToast(newlyEarned);
+      }
+      return newlyEarned;
+    }
+
+    let learningBadgeToastTimer=null;
+    function showLearningBadgeToast(badges) {
+      const message=translateMessage("learning.badgeUnlocked","Badge unlocked: {badge}",{badge:badges.map(badge=>translateValue(badge.title)).join(", ")});
+      const status=document.getElementById("learningBadgesStatus");
+      if(status)status.textContent=message;
+      document.querySelectorAll(".learning-badge-toast").forEach(node=>node.remove());
+      const toast=document.createElement("div");
+      toast.className="learning-badge-toast";
+      toast.setAttribute("role","status");
+      toast.textContent=`🏅 ${message}`;
+      const host=document.querySelector("dialog[open]")||document.body;
+      host.append(toast);
+      clearTimeout(learningBadgeToastTimer);
+      learningBadgeToastTimer=setTimeout(()=>toast.remove(),4200);
+    }
+
+    let learningBadgeThree=null;
+    let learningBadgeThreePromise=null;
+    let learningBadgeSceneCache=new Map();
+    let learningBadgeHoverState=null;
+    let learningBadgeHoverFrame=null;
+
+    function renderLearningBadges() {
+      const grid=document.getElementById("learningBadgeGrid");
+      if(!grid)return;
+      if(!learningState.badges)learningState.badges={};
+      const earnedCount=learningBadges.filter(badge=>learningState.badges[badge.id]).length;
+      const count=document.getElementById("learningBadgeCount");
+      if(count)count.textContent=translateMessage("learning.badgeCount","{earned} of {total} badges earned",{earned:earnedCount,total:learningBadges.length});
+      grid.dataset.art="pending";
+      grid.replaceChildren();
+      learningBadges.forEach(badge=>{
+        const earned=Boolean(learningState.badges[badge.id]);
+        const card=document.createElement("article");
+        card.className="learning-badge-card";
+        card.dataset.earned=String(earned);
+        card.dataset.badgeId=badge.id;
+        const art=document.createElement("div");
+        art.className="learning-badge-art";
+        const canvas=document.createElement("canvas");
+        canvas.width=128;
+        canvas.height=128;
+        canvas.className="learning-badge-canvas";
+        canvas.dataset.badgeId=badge.id;
+        canvas.setAttribute("aria-hidden","true");
+        const fallback=document.createElement("span");
+        fallback.className="learning-badge-fallback";
+        fallback.setAttribute("aria-hidden","true");
+        fallback.textContent=badge.icon;
+        art.append(canvas,fallback);
+        const title=document.createElement("h3");
+        title.className="learning-badge-title";
+        title.textContent=translateValue(badge.title);
+        const progress=learningBadgeProgress(badge);
+        const progressBox=document.createElement("div");
+        progressBox.className="learning-badge-progress-box";
+        const progressBar=document.createElement("div");
+        progressBar.className="learning-badge-progress";
+        progressBar.setAttribute("role","progressbar");
+        progressBar.setAttribute("aria-valuemin","0");
+        progressBar.setAttribute("aria-valuemax",String(progress.target));
+        progressBar.setAttribute("aria-valuenow",String(progress.current));
+        const progressFill=document.createElement("span");
+        progressFill.className="learning-badge-progress-fill";
+        progressFill.style.width=`${Math.round(progress.fraction*100)}%`;
+        progressBar.append(progressFill);
+        const progressText=document.createElement("span");
+        progressText.className="learning-badge-progress-text";
+        progressText.textContent=`${progress.current} / ${progress.target}`;
+        progressBox.append(progressBar,progressText);
+        const state=document.createElement("span");
+        state.className="learning-badge-state";
+        state.textContent=translateValue(earned?"Earned":"Locked");
+        card.setAttribute("role","button");
+        card.setAttribute("tabindex","0");
+        card.setAttribute("aria-haspopup","dialog");
+        card.setAttribute("aria-label",translateMessage("learning.badgeOpen","{badge}: {progress}. Open badge details.",{badge:translateValue(badge.title),progress:`${progress.current} / ${progress.target}`}));
+        card.append(art,title,progressBox,state);
+        card.addEventListener("click",()=>openLearningBadgeDialog(badge));
+        card.addEventListener("keydown",event=>{
+          if(event.key!=="Enter"&&event.key!==" ")return;
+          event.preventDefault();
+          openLearningBadgeDialog(badge);
+        });
+        if(earned) {
+          card.addEventListener("pointerenter",()=>startLearningBadgeHover(canvas,badge));
+          card.addEventListener("pointerleave",()=>stopLearningBadgeHover(canvas));
+        }
+        grid.append(card);
+      });
+    }
+
+    function loadLearningBadgeThree() {
+      if(learningBadgeThree)return Promise.resolve(learningBadgeThree);
+      if(learningBadgeThreePromise)return learningBadgeThreePromise;
+      learningBadgeThreePromise=(async()=>{
+        let THREE;
+        try {
+          THREE=atomThreeModulePromise||(atomThreeModulePromise=import("./vendor/three.module.js"));
+          THREE=await THREE;
+        } catch(error) {
+          throw new Error("Three.js could not be loaded for the badges.");
+        }
+        const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+        renderer.setPixelRatio(1);
+        renderer.setSize(128,128,false);
+        renderer.outputColorSpace=THREE.SRGBColorSpace;
+        renderer.toneMapping=THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure=1.08;
+        renderer.setClearColor(0x000000,0);
+        learningBadgeThree={THREE,renderer};
+        return learningBadgeThree;
+      })().catch(error=>{
+        learningBadgeThreePromise=null;
+        throw error;
+      });
+      return learningBadgeThreePromise;
+    }
+
+    function buildLearningBadgeScene(THREE,badge,earned) {
+      const scene=new THREE.Scene();
+      const camera=new THREE.PerspectiveCamera(30,1,0.1,20);
+      camera.position.set(0,0,5.1);
+      scene.add(new THREE.AmbientLight(0xffffff,1.25));
+      const keyLight=new THREE.DirectionalLight(0xffffff,2.6);
+      keyLight.position.set(-2.4,2.8,4.2);
+      scene.add(keyLight);
+      const rimLight=new THREE.PointLight(0x9ad8ff,14,12);
+      rimLight.position.set(2.6,-2,3);
+      scene.add(rimLight);
+      const tone=learningBadgeTones[earned?badge.tone:"locked"];
+      const root=new THREE.Group();
+      root.rotation.set(0.12,-0.32,0);
+      const metalMaterial=new THREE.MeshPhysicalMaterial({color:tone.metal,metalness:0.82,roughness:0.3,clearcoat:0.7,clearcoatRoughness:0.22,emissive:tone.dark,emissiveIntensity:0.16});
+      const accentMaterial=new THREE.MeshPhysicalMaterial({color:tone.glow,metalness:0.62,roughness:0.24,clearcoat:0.85,clearcoatRoughness:0.18,emissive:tone.metal,emissiveIntensity:0.38});
+      const darkMaterial=new THREE.MeshStandardMaterial({color:tone.dark,metalness:0.72,roughness:0.42});
+      const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.92,0.92,0.16,48),metalMaterial);
+      disc.rotation.x=Math.PI/2;
+      root.add(disc);
+      [0.09,-0.09].forEach(z=>{
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.07,18,64),accentMaterial);
+        rim.position.z=z;
+        root.add(rim);
+      });
+      const face=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.03,44),darkMaterial);
+      face.rotation.x=Math.PI/2;
+      face.position.z=0.085;
+      root.add(face);
+      const emblem=new THREE.Group();
+      emblem.position.z=0.24;
+      const extruded=shape=>{
+        const geometry=new THREE.ExtrudeGeometry(shape,{depth:0.11,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:2,curveSegments:12});
+        geometry.center();
+        return new THREE.Mesh(geometry,accentMaterial);
+      };
+      if(badge.emblem==="star") {
+        const shape=new THREE.Shape();
+        for(let i=0;i<10;i++){
+          const radius=i%2===0?0.46:0.2;
+          const angle=Math.PI/2+i*Math.PI/5;
+          const x=Math.cos(angle)*radius;
+          const y=Math.sin(angle)*radius;
+          if(i===0)shape.moveTo(x,y);
+          else shape.lineTo(x,y);
+        }
+        shape.closePath();
+        emblem.add(extruded(shape));
+      } else if(badge.emblem==="gem") {
+        const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.4,0),accentMaterial);
+        gem.scale.set(0.82,1.15,0.82);
+        emblem.add(gem);
+      } else if(badge.emblem==="atom") {
+        for(let i=0;i<3;i++){
+          const ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.045,14,48),accentMaterial);
+          ring.rotation.set(i===0?Math.PI/2:0,i===1?Math.PI/2:0,i===2?Math.PI/4:0);
+          emblem.add(ring);
+        }
+        emblem.add(new THREE.Mesh(new THREE.SphereGeometry(0.15,20,16),metalMaterial));
+      } else if(badge.emblem==="check") {
+        const shape=new THREE.Shape();
+        shape.moveTo(-0.5,0.02);
+        shape.lineTo(-0.34,-0.16);
+        shape.lineTo(-0.14,0.04);
+        shape.lineTo(0.24,0.46);
+        shape.lineTo(0.42,0.28);
+        shape.lineTo(-0.14,-0.36);
+        shape.closePath();
+        emblem.add(extruded(shape));
+      } else if(badge.emblem==="target") {
+        emblem.add(new THREE.Mesh(new THREE.TorusGeometry(0.4,0.085,18,48),accentMaterial));
+        emblem.add(new THREE.Mesh(new THREE.TorusGeometry(0.2,0.06,16,40),metalMaterial));
+        emblem.add(new THREE.Mesh(new THREE.SphereGeometry(0.085,18,14),accentMaterial));
+      } else if(badge.emblem==="bolt") {
+        const shape=new THREE.Shape();
+        shape.moveTo(0.14,0.5);
+        shape.lineTo(-0.28,0.02);
+        shape.lineTo(-0.02,0.02);
+        shape.lineTo(-0.16,-0.5);
+        shape.lineTo(0.28,-0.02);
+        shape.lineTo(0.02,-0.02);
+        shape.closePath();
+        emblem.add(extruded(shape));
+      } else if(badge.emblem==="flame") {
+        const profile=[];
+        for(let i=0;i<=16;i++){
+          const t=i/16;
+          const radius=Math.sin(Math.PI*Math.pow(t,0.8))*0.27;
+          profile.push(new THREE.Vector2(Math.max(0.001,radius),-0.44+t*0.9));
+        }
+        emblem.add(new THREE.Mesh(new THREE.LatheGeometry(profile,28),accentMaterial));
+        const core=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),metalMaterial);
+        core.position.set(0,-0.16,0.02);
+        core.scale.set(0.9,1.25,0.6);
+        emblem.add(core);
+      } else if(badge.emblem==="crown") {
+        const shape=new THREE.Shape();
+        shape.moveTo(-0.42,-0.28);
+        shape.lineTo(-0.46,0.26);
+        shape.lineTo(-0.22,0.06);
+        shape.lineTo(0,0.42);
+        shape.lineTo(0.22,0.06);
+        shape.lineTo(0.46,0.26);
+        shape.lineTo(0.42,-0.28);
+        shape.closePath();
+        emblem.add(extruded(shape));
+      } else if(badge.emblem==="shield") {
+        const shape=new THREE.Shape();
+        shape.moveTo(0,0.48);
+        shape.lineTo(0.38,0.32);
+        shape.lineTo(0.38,-0.04);
+        shape.quadraticCurveTo(0.36,-0.36,0,-0.5);
+        shape.quadraticCurveTo(-0.36,-0.36,-0.38,-0.04);
+        shape.lineTo(-0.38,0.32);
+        shape.closePath();
+        emblem.add(extruded(shape));
+      } else if(badge.emblem==="hex") {
+        const plate=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.14,6),accentMaterial);
+        plate.rotation.x=Math.PI/2;
+        emblem.add(plate);
+        emblem.add(new THREE.Mesh(new THREE.SphereGeometry(0.16,20,16),metalMaterial));
+      } else {
+        emblem.add(new THREE.Mesh(new THREE.SphereGeometry(0.22,24,18),accentMaterial));
+      }
+      root.add(emblem);
+      scene.add(root);
+      return {scene,camera,root};
+    }
+
+    function getLearningBadgeScene(three,badge,earned) {
+      const key=`${badge.id}:${earned?"1":"0"}`;
+      let entry=learningBadgeSceneCache.get(key);
+      if(!entry) {
+        entry=buildLearningBadgeScene(three.THREE,badge,earned);
+        learningBadgeSceneCache.set(key,entry);
+      }
+      return entry;
+    }
+
+    function drawLearningBadgeFrame(three,entry,canvas) {
+      three.renderer.render(entry.scene,entry.camera);
+      const context=canvas.getContext("2d");
+      if(!context)return;
+      context.clearRect(0,0,canvas.width,canvas.height);
+      context.drawImage(three.renderer.domElement,0,0,canvas.width,canvas.height);
+    }
+
+    function showLearningBadgeFallback() {
+      const grid=document.getElementById("learningBadgeGrid");
+      if(grid)grid.dataset.art="fallback";
+    }
+
+    function paintLearningBadgeCanvases() {
+      const canvases=[...document.querySelectorAll("#learningBadgeGrid canvas.learning-badge-canvas")];
+      if(!canvases.length)return;
+      const page=document.getElementById("badgesPage");
+      if(page&&page.hidden)return;
+      loadLearningBadgeThree().then(three=>{
+        const current=[...document.querySelectorAll("#learningBadgeGrid canvas.learning-badge-canvas")];
+        current.forEach(canvas=>{
+          const badge=learningBadges.find(item=>item.id===canvas.dataset.badgeId);
+          if(!badge)return;
+          try {
+            const entry=getLearningBadgeScene(three,badge,Boolean(learningState.badges[badge.id]));
+            entry.root.rotation.set(0.12,-0.32,0);
+            three.renderer.render(entry.scene,entry.camera);
+            const context=canvas.getContext("2d");
+            if(!context)throw new Error("A 2D canvas context is unavailable.");
+            context.clearRect(0,0,canvas.width,canvas.height);
+            context.drawImage(three.renderer.domElement,0,0,canvas.width,canvas.height);
+            canvas.dataset.rendered="true";
+          } catch(error) {
+            console.error("Could not render a learning badge with Three.js.",error);
+            showLearningBadgeFallback();
+          }
+        });
+      }).catch(error=>{
+        console.error("Could not load Three.js for the learning badges.",error);
+        showLearningBadgeFallback();
+      });
+    }
+
+    function startLearningBadgeHover(canvas,badge) {
+      if(isReduceLagEnabled()||!learningBadgeThree||canvas.dataset.rendered!=="true")return;
+      stopLearningBadgeHover();
+      const three=learningBadgeThree;
+      const entry=getLearningBadgeScene(three,badge,true);
+      learningBadgeHoverState={entry,canvas};
+      const started=performance.now();
+      const tick=now=>{
+        if(!learningBadgeHoverState||learningBadgeHoverState.canvas!==canvas||!canvas.isConnected) {
+          learningBadgeHoverFrame=null;
+          return;
+        }
+        const elapsed=now-started;
+        entry.root.rotation.set(0.12+Math.sin(elapsed/700)*0.06,-0.32+Math.sin(elapsed/420)*0.55,0);
+        drawLearningBadgeFrame(three,entry,canvas);
+        learningBadgeHoverFrame=requestAnimationFrame(tick);
+      };
+      learningBadgeHoverFrame=requestAnimationFrame(tick);
+    }
+
+    function stopLearningBadgeHover(canvas) {
+      if(learningBadgeHoverFrame!==null) {
+        cancelAnimationFrame(learningBadgeHoverFrame);
+        learningBadgeHoverFrame=null;
+      }
+      const active=learningBadgeHoverState;
+      learningBadgeHoverState=null;
+      if(active&&(!canvas||active.canvas===canvas)&&active.canvas.isConnected&&learningBadgeThree) {
+        active.entry.root.rotation.set(0.12,-0.32,0);
+        drawLearningBadgeFrame(learningBadgeThree,active.entry,active.canvas);
+      }
+    }
+
+    let learningBadgeDialogActive=null;
+    let learningBadgeDialogScene=null;
+    let learningBadgeDialogFrame=null;
+    let learningBadgeDialogRenderer=null;
+
+    function getLearningBadgeDialogRenderer(three) {
+      if(learningBadgeDialogRenderer)return learningBadgeDialogRenderer;
+      const renderer=new three.THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+      renderer.setPixelRatio(1);
+      renderer.setSize(360,360,false);
+      renderer.outputColorSpace=three.THREE.SRGBColorSpace;
+      renderer.toneMapping=three.THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure=1.08;
+      renderer.setClearColor(0x000000,0);
+      learningBadgeDialogRenderer=renderer;
+      return renderer;
+    }
+
+    function stopLearningBadgeDialogScene() {
+      if(learningBadgeDialogFrame!==null) {
+        cancelAnimationFrame(learningBadgeDialogFrame);
+        learningBadgeDialogFrame=null;
+      }
+      learningBadgeDialogActive=null;
+      learningBadgeDialogScene=null;
+    }
+
+    function updateLearningBadgeDialogInfo(badge) {
+      const dialog=document.getElementById("learningBadgeDialog");
+      if(!dialog)return;
+      const earned=Boolean(learningState.badges?.[badge.id]);
+      const progress=learningBadgeProgress(badge);
+      dialog.dataset.earned=String(earned);
+      const stateEl=document.getElementById("learningBadgeDialogState");
+      if(stateEl)stateEl.textContent=translateValue(earned?"Earned":"Locked");
+      const titleEl=document.getElementById("learningBadgeDialogTitle");
+      if(titleEl)titleEl.textContent=translateValue(badge.title);
+      const descEl=document.getElementById("learningBadgeDialogDescription");
+      if(descEl)descEl.textContent=translateValue(badge.description);
+      const howEl=document.getElementById("learningBadgeDialogHowTitle");
+      if(howEl)howEl.textContent=translateValue("How to get it");
+      const progressTitleEl=document.getElementById("learningBadgeDialogProgressTitle");
+      if(progressTitleEl)progressTitleEl.textContent=translateValue("Progress");
+      const hintEl=document.getElementById("learningBadgeDialogHint");
+      if(hintEl)hintEl.textContent=translateValue("Drag the badge to turn it.");
+      const closeBtn=document.getElementById("learningBadgeDialogClose");
+      if(closeBtn)closeBtn.setAttribute("aria-label",translateValue("Close badge details"));
+      const fallbackEl=document.getElementById("learningBadgeDialogFallback");
+      if(fallbackEl)fallbackEl.textContent=badge.icon;
+      const canvas=document.getElementById("learningBadgeDialogCanvas");
+      if(canvas)canvas.setAttribute("aria-label",translateValue(badge.title));
+      const bar=document.getElementById("learningBadgeDialogProgress");
+      if(bar) {
+        bar.setAttribute("aria-valuemax",String(progress.target));
+        bar.setAttribute("aria-valuenow",String(progress.current));
+      }
+      const fill=document.getElementById("learningBadgeDialogProgressFill");
+      if(fill)fill.style.width=`${Math.round(progress.fraction*100)}%`;
+      const text=document.getElementById("learningBadgeDialogProgressText");
+      if(text)text.textContent=`${progress.current} / ${progress.target}`;
+    }
+
+    function openLearningBadgeDialog(badge) {
+      const dialog=document.getElementById("learningBadgeDialog");
+      const canvas=document.getElementById("learningBadgeDialogCanvas");
+      if(!dialog||!badge)return;
+      stopLearningBadgeHover();
+      stopLearningBadgeDialogScene();
+      dialog.dataset.art="three";
+      updateLearningBadgeDialogInfo(badge);
+      if(!dialog.open)dialog.showModal();
+      if(!canvas)return;
+      const earned=Boolean(learningState.badges?.[badge.id]);
+      const token={badgeId:badge.id};
+      learningBadgeDialogActive=token;
+      loadLearningBadgeThree().then(three=>{
+        if(learningBadgeDialogActive!==token||!dialog.open)return;
+        let entry;
+        let renderer;
+        let context;
+        try {
+          renderer=getLearningBadgeDialogRenderer(three);
+          entry=buildLearningBadgeScene(three.THREE,badge,earned);
+          context=canvas.getContext("2d");
+          if(!context)throw new Error("A 2D canvas context is unavailable.");
+        } catch(error) {
+          console.error("Could not start the interactive learning badge.",error);
+          dialog.dataset.art="fallback";
+          return;
+        }
+        const root=entry.root;
+        root.rotation.set(0.12,-0.32,0);
+        let dirty=true;
+        const scene={dialog,canvas,context,renderer,entry,token,dragging:false,spinY:0,spinX:0};
+        learningBadgeDialogScene=scene;
+        const draw=()=>{
+          renderer.render(entry.scene,entry.camera);
+          context.clearRect(0,0,canvas.width,canvas.height);
+          context.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
+        };
+        scene.requestDraw=()=>{dirty=true;};
+        draw();
+        let lastTime=performance.now();
+        const tick=now=>{
+          if(learningBadgeDialogActive!==token||learningBadgeDialogScene!==scene||!dialog.open) {
+            learningBadgeDialogFrame=null;
+            return;
+          }
+          const dt=Math.min(48,Math.max(0,now-lastTime));
+          lastTime=now;
+          if(!scene.dragging) {
+            if(Math.abs(scene.spinY)>0.003) {
+              root.rotation.y+=scene.spinY*dt*0.001;
+              scene.spinY*=Math.pow(0.9,dt/16);
+              dirty=true;
+            } else {
+              scene.spinY=0;
+            }
+            if(Math.abs(scene.spinX)>0.003) {
+              root.rotation.x=Math.max(-0.9,Math.min(0.9,root.rotation.x+scene.spinX*dt*0.001));
+              scene.spinX*=Math.pow(0.9,dt/16);
+              dirty=true;
+            } else {
+              scene.spinX=0;
+            }
+            if(!isReduceLagEnabled()&&scene.spinY===0) {
+              root.rotation.y+=dt*0.00034;
+              dirty=true;
+            }
+          }
+          if(dirty) {
+            draw();
+            dirty=false;
+          }
+          learningBadgeDialogFrame=requestAnimationFrame(tick);
+        };
+        learningBadgeDialogFrame=requestAnimationFrame(tick);
+      }).catch(error=>{
+        console.error("Could not load Three.js for the learning badge popup.",error);
+        dialog.dataset.art="fallback";
+      });
+    }
+
+    (function initializeLearningBadgeDialog() {
+      const dialog=document.getElementById("learningBadgeDialog");
+      const canvas=document.getElementById("learningBadgeDialogCanvas");
+      if(!dialog)return;
+      dialog.addEventListener("click",event=>{
+        if(event.target===dialog)dialog.close();
+      });
+      dialog.addEventListener("close",()=>stopLearningBadgeDialogScene());
+      document.getElementById("learningBadgeDialogClose")?.addEventListener("click",()=>dialog.close());
+      if(!canvas)return;
+      let drag=null;
+      const endDrag=event=>{
+        if(!drag||(event&&event.pointerId!==undefined&&event.pointerId!==drag.pointerId))return;
+        if(drag.scene===learningBadgeDialogScene)drag.scene.dragging=false;
+        if(event&&event.pointerId!==undefined) {
+          try {
+            if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+          } catch(error) {
+            // The pointer capture may already be released.
+          }
+        }
+        drag=null;
+      };
+      canvas.addEventListener("pointerdown",event=>{
+        const scene=learningBadgeDialogScene;
+        if(!scene||!scene.entry)return;
+        drag={scene,pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+        scene.dragging=true;
+        scene.spinY=0;
+        scene.spinX=0;
+        try {
+          canvas.setPointerCapture(event.pointerId);
+        } catch(error) {
+          // Pointer capture is optional.
+        }
+        event.preventDefault();
+      });
+      canvas.addEventListener("pointermove",event=>{
+        if(!drag||event.pointerId!==drag.pointerId||drag.scene!==learningBadgeDialogScene)return;
+        const scene=drag.scene;
+        const dx=event.clientX-drag.x;
+        const dy=event.clientY-drag.y;
+        drag.x=event.clientX;
+        drag.y=event.clientY;
+        const root=scene.entry.root;
+        root.rotation.y+=dx*0.011;
+        root.rotation.x=Math.max(-0.9,Math.min(0.9,root.rotation.x+dy*0.008));
+        scene.spinY=dx*0.18;
+        scene.spinX=dy*0.12;
+        scene.requestDraw();
+      });
+      canvas.addEventListener("pointerup",endDrag);
+      canvas.addEventListener("pointercancel",endDrag);
+      canvas.addEventListener("lostpointercapture",endDrag);
+      canvas.addEventListener("keydown",event=>{
+        const scene=learningBadgeDialogScene;
+        if(!scene||!scene.entry)return;
+        const root=scene.entry.root;
+        const step=0.22;
+        if(event.key==="ArrowLeft")root.rotation.y-=step;
+        else if(event.key==="ArrowRight")root.rotation.y+=step;
+        else if(event.key==="ArrowUp")root.rotation.x=Math.max(-0.9,root.rotation.x-step*0.6);
+        else if(event.key==="ArrowDown")root.rotation.x=Math.min(0.9,root.rotation.x+step*0.6);
+        else return;
+        event.preventDefault();
+        scene.spinY=0;
+        scene.spinX=0;
+        scene.requestDraw();
+      });
+    })();
+
     function recordStudyActivity() {
       const today=getLocalStudyDate();
       if(studyStreakState.lastStudyDate!==today) {
@@ -7440,6 +8093,7 @@
         saveStudyStreakState();
       }
       renderStudyStreak();
+      awardLearningBadges();
     }
 
     function celebrateLearningCompletion() {
@@ -7529,6 +8183,18 @@
       completionConfettiFrame=requestAnimationFrame(animate);
     }
 
+    function celebrateLessonCompletionOnce() {
+      if(lessonConfettiAutoShown)return;
+      lessonConfettiAutoShown=true;
+      try {
+        if(localStorage.getItem(lessonConfettiAutoKey)==="1")return;
+        localStorage.setItem(lessonConfettiAutoKey,"1");
+      } catch(error) {
+        // Storage can be blocked; the one-time confetti still works for this page visit.
+      }
+      celebrateLearningCompletion();
+    }
+
     function saveLearningState() {
       try {
         localStorage.setItem(learningStorageKey,JSON.stringify({version:1,...learningState}));
@@ -7553,6 +8219,14 @@
         const sublessons={};
         learningSublessonById.forEach((_,id)=>{
           if(parsed.sublessons?.[id]===true)sublessons[id]=true;
+        });
+        const rewardedSublessons={};
+        learningSublessonById.forEach((_,id)=>{
+          if(parsed.rewardedSublessons?.[id]===true)rewardedSublessons[id]=true;
+        });
+        const badges={};
+        learningBadges.forEach(badge=>{
+          if(parsed.badges?.[badge.id]===true)badges[badge.id]=true;
         });
         const parsedPathTest=parsed.pathTest;
         const pathTest={
@@ -7589,7 +8263,7 @@
         }
         learningState={
           totalXp:Number.isFinite(parsed.totalXp)&&parsed.totalXp>=0?parsed.totalXp:0,
-          completed,sublessons,
+          completed,sublessons,rewardedSublessons,badges,
           sublessonLayouts:validateLearningSublessonLayouts(parsed.sublessonLayouts),
           run:null,pathTest,pathTestRun
         };
@@ -7612,7 +8286,7 @@
         }
       } catch(error) {
         console.error("Could not load saved learning progress; starting with a new path.",error);
-        learningState={totalXp:0,completed:{},sublessons:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
+        learningState={totalXp:0,completed:{},sublessons:{},rewardedSublessons:{},badges:{},sublessonLayouts:{},run:null,pathTest:{completed:false,bestScore:null},pathTestRun:null};
       }
     }
 
@@ -8139,6 +8813,7 @@
       selectedLearningSublessonChoice=null;
       activeLearningSublessonChoiceIndexes=selectRandomQuestionIndexes(question[1].length,question[1].length);
       learningSublessonAnswered=completed;
+      learningSublessonQuestionMissed=false;
       document.getElementById("learningSublessonQuestionCount").textContent=translateMessage(
         "learning.sublessonQuestionCount","Question {current} of {total}",
         {current:activeLearningSublessonQuestionIndex+1,total:questions.length}
@@ -8185,6 +8860,7 @@
       if(questions.length===0)throw new Error(`No ${studyLevelLabels[quizDifficulty]} checks are available for ${lesson.id}:${sublesson.id}.`);
       activeLearningSublesson={...detail,questions};
       activeLearningSublessonQuestionIndex=0;
+      learningSublessonFirstTryCorrect=0;
       const completed=Boolean(learningState.sublessons[`${lesson.id}:${sublesson.id}`]);
       document.getElementById("learningSublessonTopic").textContent=translateValue(lesson.title);
       document.getElementById("learningSublessonTitle").textContent=translateValue(sublesson.title);
@@ -8238,18 +8914,27 @@
       });
       if(!correct) {
         document.getElementById("learningSublessonStatus").textContent=translateValue("Not quite. Try again.")+" "+translateValue(question[3]);
+        learningSublessonQuestionMissed=true;
         selectedLearningSublessonChoice=null;
         document.getElementById("learningSublessonCheck").disabled=true;
         return;
       }
       options.forEach(option=>{option.disabled=true;});
       learningSublessonAnswered=true;
+      if(!learningSublessonQuestionMissed)learningSublessonFirstTryCorrect++;
       const finalQuestion=activeLearningSublessonQuestionIndex===questions.length-1;
       document.getElementById("learningSublessonStatus").textContent=translateValue("Correct!")+" "+translateValue(question[3]);
       document.getElementById("learningSublessonCheck").disabled=false;
       document.getElementById("learningSublessonCheck").textContent=translateValue(finalQuestion?"Complete mini-lesson":"Next question");
       if(finalQuestion) {
-        learningState.sublessons[`${lessonId}:${id}`]=true;
+        const sublessonKey=`${lessonId}:${id}`;
+        learningState.sublessons[sublessonKey]=true;
+        if(!learningState.rewardedSublessons[sublessonKey]) {
+          const earnedPoints=Math.round(learningSublessonMaxPoints*learningSublessonFirstTryCorrect/questions.length);
+          learningState.rewardedSublessons[sublessonKey]=true;
+          learningState.totalXp+=earnedPoints;
+          if(earnedPoints>0)document.getElementById("learningSublessonStatus").textContent+=" "+translateMessage("learning.sublessonPoints","+{points} points!",{points:earnedPoints});
+        }
         saveLearningState();
         recordStudyActivity();
         document.getElementById("learningSublessonCheck").disabled=true;
@@ -8710,6 +9395,7 @@
         renderDailyPuzzle();
         if(dailyPuzzleState.completed) {
           recordStudyActivity();
+          if(dailyPuzzleState.solved)celebrateLearningCompletion();
           document.getElementById("dailyPuzzleStatus").textContent=translateValue(dailyPuzzleState.solved
             ?`Correct! The ${puzzle.kind} was ${puzzle.answers[0]}. Your study streak was updated.`
             :`The clues are complete. The ${puzzle.kind} was ${puzzle.answers[0]}. Your study streak was updated.`);
@@ -9102,6 +9788,8 @@
       renderStudyStreak();
       updateMissedQuestionButtons();
       renderLessonCatalogActions();
+      awardLearningBadges();
+      renderLearningBadges();
     }
 
     function showLearningPath() {
@@ -9356,26 +10044,30 @@
         );
         document.getElementById("learningCompleteButton").textContent=translateValue(customQuizOrigin==="path"?"Back to the path":"Back to Practice Quizzes");
         renderLearningCompleteScore(run.correct,questions.length);
+        celebrateLessonCompletionOnce();
         return;
       }
       if(activeQuizMode==="pathTest") {
         const score=run.correct;
+        const firstTestCompletion=!learningState.pathTest.completed;
         const previousBest=learningState.pathTest.bestScore;
+        const earnedXp=firstTestCompletion?learningUnitTestPoints:0;
         learningState.pathTest={completed:true,bestScore:Math.max(score,previousBest??0)};
         learningState.pathTestRun=null;
+        learningState.totalXp+=earnedXp;
         saveLearningState();
         recordStudyActivity();
         document.getElementById("learningQuestionCard").hidden=true;
         document.getElementById("learningComplete").hidden=false;
         document.getElementById("learningCompleteTitle").textContent=translateValue(score===questions.length?"Perfect unit test!":"Unit test complete!");
         document.getElementById("learningCompleteText").textContent=translateMessage(
-          "learning.pathTest.complete",
-          "You got {score} of {total} correct on the final unit test.",
-          {score,total:questions.length}
+          earnedXp?"learning.pathTest.earned":"learning.pathTest.complete",
+          earnedXp?"You got {score} of {total} correct and earned {xp} points on the final unit test.":"You got {score} of {total} correct on the final unit test.",
+          {score,total:questions.length,xp:earnedXp}
         );
         document.getElementById("learningCompleteButton").textContent=translateValue("Back to the path");
         renderLearningCompleteScore(score,questions.length);
-        celebrateLearningCompletion();
+        celebrateLessonCompletionOnce();
         renderLearningPath();
         return;
       }
@@ -9397,13 +10089,13 @@
           {score,total:questions.length,best:Math.max(score,previousBest)}
         );
         renderLearningCompleteScore(score,questions.length);
-        celebrateLearningCompletion();
+        celebrateLessonCompletionOnce();
         renderLessonCatalogActions();
         return;
       }
       const firstCompletion=!learningState.completed[lesson.id]?.completed;
       const score=run.correct;
-      const earnedXp=firstCompletion?score*10:0;
+      const earnedXp=firstCompletion?learningReviewQuizPoints:0;
       learningState.completed[lesson.id]={completed:true,score:Math.max(score,learningState.completed[lesson.id]?.score||0)};
       learningState.totalXp+=earnedXp;
       learningState.run=null;
@@ -9427,7 +10119,7 @@
         {score,total:questions.length,xp:earnedXp,lesson:nextLesson?translateValue(nextLesson.title):""}
       );
       renderLearningCompleteScore(score,questions.length);
-      celebrateLearningCompletion();
+      celebrateLessonCompletionOnce();
       renderLearningPath();
     }
 
@@ -9844,6 +10536,7 @@
       document.getElementById("learningBack").addEventListener("click",showLearningPath);
       document.getElementById("learningSubmit").addEventListener("click",submitLearningAnswer);
       document.getElementById("learningCompleteButton").addEventListener("click",showLearningPath);
+      document.getElementById("learningConfettiButton")?.addEventListener("click",()=>{ celebrateLearningCompletion(); });
       document.getElementById("learningHintButton").addEventListener("click",()=>{
         const hintPanel=document.getElementById("learningHint");
         hintPanel.hidden=!hintPanel.hidden;
@@ -9942,6 +10635,7 @@
         {key:"chemaiTab",elementId:"chemaiTab",label:"Chema"}
       ]},
       {label:"More",items:[
+        {key:"badgesTab",elementId:"badgesTab",label:"Badges"},
         {key:"updatesTab",elementId:"updatesTab",label:"Update Log"},
         {key:"feedbackTab",elementId:"feedbackTab",label:"Feedback"},
         {key:"aboutTab",elementId:"aboutTab",label:"About Me"},
@@ -10769,9 +11463,9 @@
           :normalizeStudyContentSelection(allStudyContentIds());
       const learningBanks=new Map(learningLessons.map(lesson=>[lesson.id,learningSectionQuestionPools.get(lesson.id)]));
       const challengeBanks=new Map(Object.entries(lessonChallengeQuestions));
-      assertSaveCodeObject(value.learningProgress,"Learning Path progress",["version","totalXp","completed","sublessons","sublessonLayouts","run","pathTest","pathTestRun"]);
+      assertSaveCodeObject(value.learningProgress,"Learning Path progress",["version","totalXp","completed","sublessons","rewardedSublessons","badges","sublessonLayouts","run","pathTest","pathTestRun"]);
       if(value.learningProgress.version!==1||!Number.isInteger(value.learningProgress.totalXp)
-        ||value.learningProgress.totalXp<0||value.learningProgress.totalXp>learningLessons.length*learningQuestionCount*10) {
+        ||value.learningProgress.totalXp<0||value.learningProgress.totalXp>learningLessons.length*learningQuestionCount*10+learningSublessonById.size*learningSublessonMaxPoints+learningUnitTestPoints) {
         throw new Error("Learning Path points are invalid.");
       }
       const learningCompleted=validateSaveCodeCompletions(value.learningProgress.completed,learningBanks,"Learning Path progress");
@@ -10783,6 +11477,24 @@
           throw new Error("Learning Path mini-lesson progress is invalid.");
         }
         learningSublessonCompletions[sublessonId]=true;
+      });
+      const learningRewardedSublessons={};
+      const savedRewardedSublessons=value.learningProgress.rewardedSublessons??{};
+      assertSaveCodeObject(savedRewardedSublessons,"Learning Path mini-lesson points");
+      Object.entries(savedRewardedSublessons).forEach(([sublessonId,rewarded])=>{
+        if(!learningSublessonById.has(sublessonId)||rewarded!==true) {
+          throw new Error("Learning Path mini-lesson points are invalid.");
+        }
+        learningRewardedSublessons[sublessonId]=true;
+      });
+      const learningBadgesEarned={};
+      const savedBadges=value.learningProgress.badges??{};
+      assertSaveCodeObject(savedBadges,"Learning Path badges");
+      Object.entries(savedBadges).forEach(([badgeId,earned])=>{
+        if(!learningBadges.some(badge=>badge.id===badgeId)||earned!==true) {
+          throw new Error("Learning Path badges are invalid.");
+        }
+        learningBadgesEarned[badgeId]=true;
       });
       const learningSublessonLayouts=validateLearningSublessonLayouts(value.learningProgress.sublessonLayouts);
       const learningRun=validateSaveCodeRun(value.learningProgress.run,learningBanks,learningCompleted,"Learning Path");
@@ -10835,7 +11547,7 @@
         version:1,
         learningProgress:{
           version:1,totalXp:value.learningProgress.totalXp,completed:learningCompleted,
-          sublessons:learningSublessonCompletions,sublessonLayouts:learningSublessonLayouts,run:learningRun,
+          sublessons:learningSublessonCompletions,rewardedSublessons:learningRewardedSublessons,badges:learningBadgesEarned,sublessonLayouts:learningSublessonLayouts,run:learningRun,
           pathTest:learningPathTest,pathTestRun:learningPathTestRun
         },
         lessonChallenges:{version:1,completed:challengeCompleted,run:challengeRun},
@@ -10968,6 +11680,8 @@
       learningState={
         totalXp:payload.learningProgress.totalXp,completed:payload.learningProgress.completed,
         sublessons:payload.learningProgress.sublessons,
+        rewardedSublessons:payload.learningProgress.rewardedSublessons??{},
+        badges:payload.learningProgress.badges??{},
         sublessonLayouts:payload.learningProgress.sublessonLayouts,run:payload.learningProgress.run,
         pathTest:payload.learningProgress.pathTest??{completed:false,bestScore:null},
         pathTestRun:payload.learningProgress.pathTestRun??null
@@ -12153,7 +12867,7 @@
       properties:"properties",reactions:"chemical-reactions",stoichiometry:"stoichiometry",
       statesMatter:"states-of-matter",ions:"ions",acidsBases:"acids-bases",solutions:"solutions",
       virtualLab:"virtual-lab",studyLessons:"topic-lessons",flashcards:"flashcards",learning:"learning-path",
-      lessons:"practice-quizzes",chemai:"chema",updates:"updates",feedback:"feedback",about:"about",
+      lessons:"practice-quizzes",chemai:"chema",badges:"badges",updates:"updates",feedback:"feedback",about:"about",
       support:"support",settings:"settings"
     };
     const tabByPageRoute=new Map(Object.entries(pageRouteByTab).map(([tab,route])=>[route,tab]));
@@ -12208,7 +12922,7 @@
 
     function pageTitleForTab(tab) {
       const tabElement=document.getElementById(`${tab}Tab`);
-      const label=tabElement?.getAttribute("aria-label")||tabElement?.querySelector(".page-tab-label")?.textContent.replace(/Updated!|Beta \d+/g,"").trim()||"Chemicafe";
+      const label=tabElement?.getAttribute("aria-label")||tabElement?.querySelector(".page-tab-label")?.textContent.replace(/Updated!|New!|Beta \d+/g,"").trim()||"Chemicafe";
       return `${label} · Chemicafe`;
     }
 
@@ -12302,9 +13016,10 @@
       if(tab!=="studyLessons")stopLessonSpeech();
       // 3D VIEWS: Three.js loads the first time one of these tabs opens.
       if(["bohr","molecule","ions"].includes(tab))window.loadChemicafe3D?.();
+      if(tab==="badges"){renderLearningBadges();requestAnimationFrame(()=>paintLearningBadgeCanvases());}
       const currentTab=document.querySelector(".page-tab[aria-selected=\"true\"]");
       const pageChanged=currentTab?.id!==`${tab}Tab`;
-      ["periodic","bohr","lewis","molecule","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
+      ["periodic","bohr","lewis","molecule","thermo","lab","bonds","properties","reactions","stoichiometry","statesMatter","ions","acidsBases","solutions","virtualLab","studyLessons","flashcards","learning","badges","lessons","chemai","updates","feedback","about","support","settings"].forEach(name=>{
         const selected = name===tab;
         document.getElementById(`${name}Tab`).setAttribute("aria-selected",String(selected));
         document.getElementById(`${name}Tab`).tabIndex = selected ? 0 : -1;
@@ -12758,6 +13473,7 @@
     document.getElementById("studyLessonsTab").addEventListener("click",()=>setPageTab("studyLessons"));
     document.getElementById("flashcardsTab").addEventListener("click",()=>setPageTab("flashcards"));
     document.getElementById("learningTab").addEventListener("click",()=>setPageTab("learning"));
+    document.getElementById("badgesTab").addEventListener("click",()=>setPageTab("badges"));
     document.getElementById("lessonsTab").addEventListener("click",()=>setPageTab("lessons"));
     document.getElementById("chemaiTab").addEventListener("click",()=>setPageTab("chemai"));
     document.getElementById("updatesTab").addEventListener("click",()=>setPageTab("updates"));
